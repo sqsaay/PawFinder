@@ -1,0 +1,217 @@
+import {
+    getApiResponse,
+    getErrorResponse,
+    parseId,
+    readJsonBody,
+    getValidationErrorResponse,
+    protectedEndpointUnavailable,
+    runAccountOperation,
+} from "@/lib/utils/helpers";
+import { isValidPositiveInteger, validateNewData } from "@/lib/utils/validate";
+import {
+    getReportById as findReportById,
+    getReportsCount as findReportsCount,
+    getPaginatedReports as findPaginatedReports,
+    ITEMS_PER_PAGE,
+    getReportsByAuthor as findReportsByAuthor,
+    createReport as insertReport,
+    updateReportById as replaceReport,
+    deleteReportById as removeReport,
+} from "@/lib/db/models/reports-models";
+
+export async function getAllReports(request: Request) {
+    try {
+        const { searchParams } = new URL(request.url);
+        const pageParam = searchParams.get("page");
+        const limitParam = searchParams.get("limit");
+        let page = 1;
+        let limit = ITEMS_PER_PAGE;
+        if (pageParam !== null) {
+            if (!isValidPositiveInteger(pageParam) || Number(pageParam) < 1) {
+                return getErrorResponse(
+                    "INVALID_PAGE",
+                    "Page must be a positive whole number.",
+                    400,
+                );
+            }
+            page = Number(pageParam);
+        }
+        if (limitParam !== null) {
+            if (
+                !isValidPositiveInteger(limitParam) ||
+                Number(limitParam) < 1 ||
+                Number(limitParam) > 50
+            ) {
+                return getErrorResponse(
+                    "INVALID_LIMIT",
+                    "Limit must be a whole number between 1 and 50.",
+                    400,
+                );
+            }
+            limit = Number(limitParam);
+        }
+        const offset = (page - 1) * limit;
+        if (!Number.isSafeInteger(offset)) {
+            return getErrorResponse(
+                "INVALID_PAGE",
+                "Page number is too large.",
+                400,
+            );
+        }
+        const query = searchParams.get("query") || "";
+        const [reports, totalItems] = await Promise.all([
+            findPaginatedReports(query, page, limit),
+            findReportsCount(query),
+        ]);
+        const totalPages = Math.ceil(totalItems / limit);
+        let startItem = 0;
+        let endItem = 0;
+        if (reports.length > 0) {
+            startItem = offset + 1;
+            endItem = offset + reports.length;
+        }
+        let message = "No reports found for the requested page and search.";
+        if (reports.length > 0) {
+            message = "Reports retrieved successfully.";
+        }
+        let queryFilter: { query?: string } = {};
+        if (query) {
+            queryFilter = { query };
+        }
+        return getApiResponse(200, message, {
+            reports,
+            query: queryFilter,
+            sort: { field: "date", order: "desc" },
+            pagination: {
+                page,
+                limit,
+                totalItems,
+                startItem,
+                endItem,
+                totalPages,
+                hasNextPage: page < totalPages,
+                hasPreviousPage: page > 1,
+                totalReports: totalItems,
+            },
+        });
+    } catch (error) {
+        console.error("Failed to retrieve reports:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "Reports could not be retrieved.",
+            500,
+        );
+    }
+}
+
+export async function getReportById(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    try {
+        const id = parseId((await params).id);
+        if (id === null) {
+            return getErrorResponse(
+                "INVALID_REPORT_ID",
+                "The report ID is invalid.",
+                400,
+            );
+        }
+        const report = await findReportById(id);
+        if (!report) {
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No report was found with that ID.",
+                404,
+            );
+        }
+        return getApiResponse(200, "Report retrieved successfully.", report);
+    } catch (error) {
+        console.error("Failed to retrieve report:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The report could not be retrieved.",
+            500,
+        );
+    }
+}
+export async function getReportsByAccountId(accountId: number) {
+    return runAccountOperation(accountId, async () => {
+        const reports = await findReportsByAuthor(accountId);
+        return getApiResponse(200, "Reports retrieved successfully.", reports);
+    });
+}
+
+export async function createReportForAccount(
+    request: Request,
+    accountId: number,
+) {
+    return runAccountOperation(accountId, async () => {
+        const body = await readJsonBody(request);
+        if ("response" in body) return body.response;
+        const parsed = validateNewData("report", body.data);
+        if (!parsed.success)
+            return getValidationErrorResponse("INVALID_REPORT", parsed.error);
+        const report = await insertReport(accountId, parsed.data);
+        return getApiResponse(201, "Report created successfully.", report);
+    });
+}
+
+export async function updateReportByAccountId(
+    request: Request,
+    idParam: string,
+    accountId: number,
+) {
+    return runAccountOperation(accountId, async () => {
+        const id = parseId(idParam);
+        if (id === null)
+            return getErrorResponse(
+                "INVALID_REPORT_ID",
+                "The report ID is invalid.",
+                400,
+            );
+        const body = await readJsonBody(request);
+        if ("response" in body) return body.response;
+        const parsed = validateNewData("report", body.data);
+        if (!parsed.success)
+            return getValidationErrorResponse("INVALID_REPORT", parsed.error);
+        const report = await replaceReport(id, accountId, parsed.data);
+        if (!report)
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        return getApiResponse(200, "Report updated successfully.", report);
+    });
+}
+
+export async function deleteReportForAccount(
+    idParam: string,
+    accountId: number,
+) {
+    return runAccountOperation(accountId, async () => {
+        const id = parseId(idParam);
+        if (id === null)
+            return getErrorResponse(
+                "INVALID_REPORT_ID",
+                "The report ID is invalid.",
+                400,
+            );
+        const deleted = await removeReport(id, accountId);
+        if (!deleted)
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        return getApiResponse(200, "Report deleted successfully.", null);
+    });
+}
+
+export const getReports = getAllReports;
+export const getReport = getReportById;
+export const createReport = protectedEndpointUnavailable;
+export const updateReport = protectedEndpointUnavailable;
+export const deleteReport = protectedEndpointUnavailable;
+export const getMyReports = protectedEndpointUnavailable;
