@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getReportById } from "@/lib/db/models/reports-models";
@@ -12,7 +13,21 @@ const typeLabels = {
     TEMPORARY_CARE: "In temporary care",
 } as const;
 
-export default async function ReportDetailsPage({ params }: PageProps) {
+export default function ReportDetailsPage({ params }: PageProps) {
+    return (
+        <Suspense
+            fallback={
+                <p role="status" className="py-12 text-center text-muted">
+                    Loading report details...
+                </p>
+            }
+        >
+            <ReportDetailsContent params={params} />
+        </Suspense>
+    );
+}
+
+async function ReportDetailsContent({ params }: PageProps) {
     const { id: idParam } = await params;
     if (!/^[1-9]\d*$/.test(idParam)) notFound();
 
