@@ -52,10 +52,10 @@ export default function LocationSearch({
 
     return (
         <div className="space-y-2">
-            <label htmlFor={inputId} className="block text-sm font-medium">
+            <label htmlFor={inputId} className="block text-sm font-semibold">
                 Search for a place or address
             </label>
-            <p id={hintId} className="text-sm text-slate-600">
+            <p id={hintId} className="text-sm leading-6 text-muted">
                 Search for a public location. Leave out private pickup or care
                 addresses.
             </p>
@@ -82,13 +82,13 @@ export default function LocationSearch({
                             void search();
                         }
                     }}
-                    className="min-h-11 min-w-44 flex-1 rounded-md border border-slate-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-teal-700"
+                    className="paw-field min-w-44 flex-1"
                 />
                 <button
                     type="button"
                     disabled={pending || query.trim().length < 3}
                     onClick={search}
-                    className="min-h-11 rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-60"
+                    className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-60"
                 >
                     Search
                 </button>
@@ -99,7 +99,7 @@ export default function LocationSearch({
             {results.length > 0 && (
                 <ul
                     aria-label="Search results"
-                    className="divide-y divide-slate-200 rounded-md border border-slate-300 bg-white"
+                    className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-white shadow-sm"
                 >
                     {results.map((place) => (
                         <li key={place.id}>
@@ -113,7 +113,7 @@ export default function LocationSearch({
                                         "Place selected. Click the map to place your pin.",
                                     );
                                 }}
-                                className="min-h-11 w-full px-3 py-2 text-left text-sm hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700"
+                                className="min-h-11 w-full px-4 py-3 text-left text-sm transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
                             >
                                 {place.label}
                             </button>
@@ -121,7 +121,7 @@ export default function LocationSearch({
                     ))}
                 </ul>
             )}
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-muted">
                 Search data &copy;{" "}
                 <a
                     href="https://www.openstreetmap.org/copyright"

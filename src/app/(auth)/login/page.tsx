@@ -4,12 +4,12 @@ export default function LoginPage() {
     return (
         <section
             aria-labelledby="login-title"
-            className="w-full rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8"
+            className="paw-panel w-full p-6 sm:p-9"
         >
-            <p className="text-sm font-semibold text-brand">Welcome back</p>
+            <p className="paw-eyebrow">Welcome back</p>
             <h1
                 id="login-title"
-                className="mt-2 text-3xl font-bold tracking-tight"
+                className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
             >
                 Sign in to PawFinder
             </h1>
@@ -33,7 +33,7 @@ export default function LoginPage() {
                         name="email"
                         type="email"
                         autoComplete="email"
-                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        className="paw-field"
                         placeholder="you@example.com"
                     />
                 </div>
@@ -49,14 +49,14 @@ export default function LoginPage() {
                         name="password"
                         type="password"
                         autoComplete="current-password"
-                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        className="paw-field"
                         placeholder="Enter your password"
                     />
                 </div>
                 <button
                     type="button"
                     disabled
-                    className="min-h-11 w-full cursor-not-allowed rounded-lg bg-brand px-4 py-2.5 font-semibold text-white opacity-60"
+                    className="paw-button-primary w-full"
                 >
                     Sign in
                 </button>

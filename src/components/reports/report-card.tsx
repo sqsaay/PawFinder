@@ -4,18 +4,21 @@ import type { ExistingReport } from "@/types/reports-types";
 const reportLabels = {
     MISSING: {
         label: "Missing",
-        style: "border-amber-600 bg-amber-50 text-amber-950",
+        style: "border-amber-200 bg-alert-soft text-amber-900",
         dateLabel: "Last seen",
+        accent: "border-l-amber-500",
     },
     SPOTTED: {
         label: "Spotted",
-        style: "border-sky-600 bg-sky-50 text-sky-950",
+        style: "border-sky-200 bg-sky-50 text-sky-900",
         dateLabel: "Observed",
+        accent: "border-l-sky-500",
     },
     TEMPORARY_CARE: {
         label: "In temporary care",
-        style: "border-emerald-600 bg-emerald-50 text-emerald-950",
+        style: "border-emerald-200 bg-emerald-50 text-emerald-900",
         dateLabel: "Observed",
+        accent: "border-l-emerald-500",
     },
 } as const;
 
@@ -24,7 +27,9 @@ export default function ReportCard({ report }: { report: ExistingReport }) {
     const occurredAt = new Date(report.occurredAt);
 
     return (
-        <article className="flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm transition-shadow hover:shadow-md">
+        <article
+            className={`flex h-full flex-col rounded-[1.75rem] border border-l-4 border-border bg-white p-5 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg ${type.accent}`}
+        >
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
                     className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${type.style}`}
@@ -34,14 +39,14 @@ export default function ReportCard({ report }: { report: ExistingReport }) {
                 <span
                     className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
                         report.caseStatus === "ACTIVE"
-                            ? "border-slate-300 bg-slate-50 text-slate-800"
-                            : "border-emerald-600 bg-emerald-50 text-emerald-950"
+                            ? "border-teal-100 bg-brand-soft text-brand"
+                            : "border-emerald-200 bg-emerald-50 text-emerald-900"
                     }`}
                 >
                     {report.caseStatus === "ACTIVE" ? "Active" : "Resolved"}
                 </span>
             </div>
-            <h2 className="mt-4 text-xl font-bold text-foreground">
+            <h2 className="mt-4 text-xl font-bold tracking-tight text-foreground">
                 {report.petName || report.species}
             </h2>
             <p className="mt-1 text-sm font-medium text-muted">
@@ -64,7 +69,7 @@ export default function ReportCard({ report }: { report: ExistingReport }) {
             </dl>
             <Link
                 href={`/reports/${report.id}`}
-                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-teal-50 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                className="paw-button-secondary mt-5 w-full focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
                 View report
             </Link>

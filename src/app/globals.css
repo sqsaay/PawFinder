@@ -11,6 +11,8 @@
     --alert: #d97706;
     --success: #059669;
     --info: #0284c7;
+    --brand-soft: #f0fdfa;
+    --alert-soft: #fffbeb;
 }
 
 @theme inline {
@@ -23,6 +25,8 @@
     --color-alert: var(--alert);
     --color-success: var(--success);
     --color-info: var(--info);
+    --color-brand-soft: var(--brand-soft);
+    --color-alert-soft: var(--alert-soft);
     --color-status-missing: var(--alert);
     --color-status-temporary-care: var(--success);
     --color-status-resolved: var(--success);
@@ -33,7 +37,18 @@
 
 @layer base {
     body {
-        background: var(--background);
+        background:
+            radial-gradient(
+                circle at 90% 0%,
+                rgb(15 118 110 / 5%),
+                transparent 30rem
+            ),
+            radial-gradient(
+                circle at 5% 38%,
+                rgb(217 119 6 / 4%),
+                transparent 26rem
+            ),
+            var(--background);
         color: var(--foreground);
         font-family: var(--font-inter), sans-serif;
     }
@@ -72,5 +87,125 @@
 
     .skip-link:focus {
         transform: translateY(0);
+    }
+
+    .paw-panel {
+        border: 1px solid var(--border);
+        border-radius: 1.75rem;
+        background: var(--surface);
+        box-shadow: 0 16px 40px rgb(15 23 42 / 6%);
+    }
+
+    .paw-panel-soft {
+        border: 1px solid rgb(15 118 110 / 14%);
+        border-radius: 2rem;
+        background: linear-gradient(135deg, #f0fdfa 0%, #fff 72%);
+    }
+
+    .paw-eyebrow {
+        display: inline-flex;
+        min-height: 2.25rem;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid rgb(15 118 110 / 16%);
+        border-radius: 9999px;
+        background: var(--brand-soft);
+        padding: 0.375rem 0.75rem;
+        color: var(--brand);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .paw-field {
+        min-height: 2.75rem;
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.875rem;
+        background: var(--surface);
+        padding: 0.625rem 0.875rem;
+        color: var(--foreground);
+        font-size: 0.9375rem;
+    }
+
+    .paw-field::placeholder {
+        color: #64748b;
+    }
+
+    .paw-field:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+    }
+
+    .paw-button-primary {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 9999px;
+        background: var(--brand);
+        padding: 0.625rem 1.25rem;
+        color: white;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        transition:
+            background-color 150ms ease,
+            transform 150ms ease;
+    }
+
+    .paw-button-primary:hover {
+        background: #115e59;
+        transform: translateY(-1px);
+    }
+
+    .paw-button-primary:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        transform: none;
+    }
+
+    .paw-button-secondary {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        border-radius: 9999px;
+        background: var(--surface);
+        padding: 0.625rem 1.25rem;
+        color: var(--foreground);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        transition:
+            border-color 150ms ease,
+            background-color 150ms ease;
+    }
+
+    .paw-button-secondary:hover {
+        border-color: var(--brand);
+        background: var(--brand-soft);
+    }
+
+    .mascot-float {
+        animation: mascot-float 4s ease-in-out infinite;
+    }
+
+    @keyframes mascot-float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-4px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mascot-float {
+            animation: none;
+        }
     }
 }

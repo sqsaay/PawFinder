@@ -7,6 +7,8 @@ import {
 } from "@/lib/db/models/reports-models";
 import { parseReportFilters } from "@/lib/reports/report-filters";
 import type { ReportFilters, ReportSection } from "@/types/reports-types";
+import PawIcon from "@/components/branding/PawIcon";
+import PetIllustration from "@/components/branding/PetIllustration";
 import ReportCard from "./report-card";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -48,11 +50,18 @@ function ReportFiltersForm({
     const action = section === "missing" ? "/missing" : "/spotted";
 
     return (
-        <form
-            action={action}
-            method="get"
-            className="rounded-2xl border border-border bg-surface p-5 shadow-sm"
-        >
+        <form action={action} method="get" className="paw-panel p-5 sm:p-6">
+            <div className="mb-5 flex items-start gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+                    <PawIcon className="h-6 w-6" />
+                </span>
+                <div>
+                    <h2 className="text-lg font-bold">Find nearby reports</h2>
+                    <p className="mt-1 text-sm text-muted">
+                        Narrow results by location, pet, status, or date.
+                    </p>
+                </div>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                     <label
@@ -69,7 +78,7 @@ function ReportFiltersForm({
                         defaultValue={filters.city ?? ""}
                         maxLength={120}
                         placeholder="All locations"
-                        className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-brand"
+                        className="paw-field"
                     />
                     <datalist id={`${section}-cities`}>
                         {cities.map((city) => (
@@ -91,7 +100,7 @@ function ReportFiltersForm({
                         id={`${section}-species`}
                         name="species"
                         defaultValue={filters.species ?? ""}
-                        className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-brand"
+                        className="paw-field"
                     >
                         <option value="">All species</option>
                         {species.map((value) => (
@@ -112,7 +121,7 @@ function ReportFiltersForm({
                         id={`${section}-status`}
                         name="caseStatus"
                         defaultValue={filters.caseStatus ?? ""}
-                        className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-brand"
+                        className="paw-field"
                     >
                         <option value="">All statuses</option>
                         <option value="ACTIVE">Active</option>
@@ -132,7 +141,7 @@ function ReportFiltersForm({
                         type="date"
                         max={filters.dateTo}
                         defaultValue={filters.dateFrom ?? ""}
-                        className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-brand"
+                        className="paw-field"
                     />
                 </div>
                 <div>
@@ -148,20 +157,20 @@ function ReportFiltersForm({
                         type="date"
                         min={filters.dateFrom}
                         defaultValue={filters.dateTo ?? ""}
-                        className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-brand"
+                        className="paw-field"
                     />
                 </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button
                     type="submit"
-                    className="min-h-11 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 >
                     Apply filters
                 </button>
                 <Link
                     href={action}
-                    className="inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold text-brand underline underline-offset-4 hover:text-teal-900 focus-visible:ring-2 focus-visible:ring-brand"
+                    className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 >
                     Clear filters
                 </Link>
@@ -195,11 +204,12 @@ export default async function PublicReportListing({
 
     return (
         <section className="space-y-8">
-            <header className="space-y-3">
-                <p className="text-sm font-bold uppercase tracking-[0.16em] text-brand">
+            <header className="max-w-3xl space-y-3">
+                <p className="paw-eyebrow">
+                    <PawIcon className="h-4 w-4" />
                     Community reports
                 </p>
-                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
                     {title}
                 </h1>
                 <p className="max-w-2xl text-base leading-7 text-muted">
@@ -219,7 +229,7 @@ export default async function PublicReportListing({
             {!parsedFilters.success && (
                 <p
                     role="alert"
-                    className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+                    className="rounded-2xl border border-amber-300 bg-alert-soft p-4 text-sm text-amber-950"
                 >
                     {parsedFilters.message} Clear the filters and try again.
                 </p>
@@ -227,14 +237,22 @@ export default async function PublicReportListing({
 
             {parsedFilters.success && (
                 <>
-                    <p className="text-sm text-muted" role="status">
-                        {totalItems === 0
-                            ? "No reports match the selected filters."
-                            : `Showing ${(page - 1) * ITEMS_PER_PAGE + 1}–${Math.min(
-                                  page * ITEMS_PER_PAGE,
-                                  totalItems,
-                              )} of ${totalItems} reports`}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h2 className="text-xl font-bold tracking-tight">
+                            Recent reports
+                        </h2>
+                        <p
+                            className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-muted shadow-sm ring-1 ring-border"
+                            role="status"
+                        >
+                            {totalItems === 0
+                                ? "No reports match the selected filters."
+                                : `Showing ${(page - 1) * ITEMS_PER_PAGE + 1}–${Math.min(
+                                      page * ITEMS_PER_PAGE,
+                                      totalItems,
+                                  )} of ${totalItems} reports`}
+                        </p>
+                    </div>
                     {reports.length > 0 ? (
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {reports.map((report) => (
@@ -242,19 +260,24 @@ export default async function PublicReportListing({
                             ))}
                         </div>
                     ) : (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-surface p-8 text-center">
-                            <h2 className="text-lg font-bold">
-                                No matching reports
-                            </h2>
-                            <p className="mt-2 text-sm text-muted">
-                                Try changing your filters or view all locations.
-                            </p>
-                            <Link
-                                href={pagePath}
-                                className="mt-4 inline-flex min-h-11 items-center rounded-lg px-4 py-2 font-semibold text-brand underline underline-offset-4"
-                            >
-                                Clear filters
-                            </Link>
+                        <div className="paw-panel-soft flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+                            <PetIllustration className="w-36 shrink-0" />
+                            <div>
+                                <h2 className="text-xl font-bold">
+                                    No matching reports
+                                </h2>
+                                <p className="mt-2 max-w-md text-sm leading-6 text-muted">
+                                    Try changing your filters, or take a look
+                                    across all locations. Your next clue could
+                                    be just around the corner.
+                                </p>
+                                <Link
+                                    href={pagePath}
+                                    className="paw-button-primary mt-4 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                                >
+                                    Clear filters
+                                </Link>
+                            </div>
                         </div>
                     )}
                     {totalPages > 1 && (
@@ -265,7 +288,7 @@ export default async function PublicReportListing({
                             {page > 1 ? (
                                 <Link
                                     href={pageHref(pagePath, filters, page - 1)}
-                                    className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+                                    className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                                 >
                                     Previous
                                 </Link>
@@ -278,7 +301,7 @@ export default async function PublicReportListing({
                             {page < totalPages ? (
                                 <Link
                                     href={pageHref(pagePath, filters, page + 1)}
-                                    className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+                                    className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                                 >
                                     Next
                                 </Link>

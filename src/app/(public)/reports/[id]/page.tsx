@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import PawIcon from "@/components/branding/PawIcon";
 import { getReportById } from "@/lib/db/models/reports-models";
 
 type PageProps = {
@@ -46,15 +47,16 @@ async function ReportDetailsContent({ params }: PageProps) {
         <article className="mx-auto max-w-3xl space-y-6">
             <Link
                 href={report.type === "MISSING" ? "/missing" : "/spotted"}
-                className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-brand"
+                className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-brand hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand"
             >
                 Back to reports
             </Link>
-            <header className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-                <p className="text-sm font-bold uppercase tracking-[0.16em] text-brand">
+            <header className="paw-panel-soft p-6 sm:p-8">
+                <p className="paw-eyebrow">
+                    <PawIcon className="h-4 w-4" />
                     {typeLabels[report.type]} report
                 </p>
-                <h1 className="mt-3 text-3xl font-bold">
+                <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                     {report.petName || report.species}
                 </h1>
                 <p className="mt-2 text-muted">{report.species}</p>
@@ -62,7 +64,7 @@ async function ReportDetailsContent({ params }: PageProps) {
             </header>
             <section
                 aria-labelledby="report-details-heading"
-                className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8"
+                className="paw-panel p-6 sm:p-8"
             >
                 <h2 id="report-details-heading" className="text-xl font-bold">
                     Report details
@@ -105,7 +107,7 @@ async function ReportDetailsContent({ params }: PageProps) {
                     href={mapUrl.toString()}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-brand px-5 py-2 font-semibold text-white hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    className="paw-button-primary mt-6 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 >
                     View public map point
                 </a>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
+import PawIcon from "@/components/branding/PawIcon";
 import NavLinks from "./NavLinks";
 
 export default function Header() {
@@ -52,10 +53,10 @@ export default function Header() {
     return (
         <header
             onFocusCapture={() => setIsHidden(false)}
-            className={`sticky top-0 z-10 border-b border-border bg-surface transition-transform duration-300 ease-out motion-reduce:transition-none lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-72 lg:translate-y-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0 lg:transition-none ${isHidden ? "-translate-y-full" : "translate-y-0"}`}
+            className={`sticky top-0 z-10 border-b border-border bg-white/95 shadow-sm backdrop-blur-xl transition-transform duration-300 ease-out motion-reduce:transition-none lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-72 lg:translate-y-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0 lg:shadow-none lg:transition-none ${isHidden ? "-translate-y-full" : "translate-y-0"}`}
         >
             <div className="flex items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:block lg:px-7 lg:py-9">
-                <div>
+                <div className="min-w-0">
                     <Link
                         href="/"
                         aria-label="PawFinder home"
@@ -63,11 +64,16 @@ export default function Header() {
                     >
                         <span
                             aria-hidden="true"
-                            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-sm font-bold text-white"
+                            className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand shadow-inner"
                         >
-                            PF
+                            <PawIcon className="h-7 w-7" />
                         </span>
-                        <span>PawFinder</span>
+                        <span className="min-w-0">
+                            <span className="block">PawFinder</span>
+                            <span className="mt-0.5 hidden text-xs font-medium tracking-normal text-muted lg:block">
+                                Neighbors helping pets get home
+                            </span>
+                        </span>
                     </Link>
                 </div>
                 <Suspense fallback={<div className="h-10 w-10 lg:hidden" />}>
