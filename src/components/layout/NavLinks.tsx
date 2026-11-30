@@ -4,6 +4,9 @@ import MobileMenu from "./MobileMenu";
 
 const links = [
     { href: "/", label: "Home" },
+    { href: "/dashboard", label: "Dashboard" },
+    { href: "/login", label: "Sign in" },
+    { href: "/register", label: "Create account" },
 ];
 
 
