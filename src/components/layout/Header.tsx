@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense, useEffect, useState } from "react";
 import NavLinks from "./NavLinks";
 
@@ -17,7 +16,7 @@ export default function Header() {
         function handleScroll() {
             const maxY = Math.max(
                 0,
-                document.documentElement.scrollHeight - window.innerHeight
+                document.documentElement.scrollHeight - window.innerHeight,
             );
             const currentY = Math.max(0, Math.min(window.scrollY, maxY));
             const nextDirection = Math.sign(currentY - lastY);
@@ -59,19 +58,17 @@ export default function Header() {
                 <div>
                     <Link
                         href="/"
+                        aria-label="PawFinder home"
                         className="flex items-center gap-3 text-lg font-bold tracking-tight text-foreground"
                     >
-                        <Image
-                            src="/images/logoGoesHere"
-                            alt="logoGoesHere"
-                            width={44}
-                            height={44}
-                            className="shrink-0"
-                        />
+                        <span
+                            aria-hidden="true"
+                            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-sm font-bold text-white"
+                        >
+                            PF
+                        </span>
+                        <span>PawFinder</span>
                     </Link>
-                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-                        PawFinder
-                    </p>
                 </div>
                 <Suspense fallback={<div className="h-10 w-10 lg:hidden" />}>
                     <NavLinks />

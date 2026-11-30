@@ -39,13 +39,17 @@ test("the standalone message read route is unavailable", async () => {
     assert.equal(response.status, 404);
 });
 
-test("public endpoints reject invalid IDs and pagination before querying the database", async () => {
+test("public endpoints reject invalid IDs, pagination, and report filters before querying the database", async () => {
     for (const path of [
         "/api/reports/0",
         "/api/reports/2147483648",
         "/api/reports/invalid/photos",
         "/api/reports?page=0",
         "/api/reports?limit=51",
+        "/api/reports?section=other",
+        "/api/reports?caseStatus=UNKNOWN",
+        "/api/reports?dateFrom=2025-02-30",
+        "/api/reports?dateFrom=2025-02-02&dateTo=2025-02-01",
     ]) {
         const response = await fetch(`${baseUrl}${path}`);
         assert.equal(response.status, 400, path);

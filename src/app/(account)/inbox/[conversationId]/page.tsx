@@ -9,7 +9,7 @@ export default function ConversationPage() {
             <header className="space-y-2">
                 <Link
                     href="/inbox"
-                    className="text-sm font-semibold text-brand underline-offset-2 hover:underline"
+                    className="inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-brand underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 >
                     ← Back to inbox
                 </Link>

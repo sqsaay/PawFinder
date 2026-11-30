@@ -10,10 +10,10 @@ export async function getAllConversations(
 ): Promise<ExistingConversation[]> {
     const sql = getDatabase();
     const rows = await sql`
-        SELECT id, report_id AS "reportId", initiator_id AS "initiatorId",
-            author_id AS "authorId", created_at AS "createdAt"
-        FROM conversations WHERE initiator_id = ${accountId} OR author_id = ${accountId}
-        ORDER BY created_at DESC, id DESC
+        SELECT id, reportid AS "reportId", initiatorid AS "initiatorId",
+            authorid AS "authorId", createdat AS "createdAt"
+        FROM "Conversation" WHERE initiatorid = ${accountId} OR authorid = ${accountId}
+        ORDER BY createdat DESC, id DESC
     `;
     return existingConversationSchema.array().parse(rows);
 }
@@ -25,10 +25,10 @@ export async function getConversationById(
 ): Promise<ExistingConversation | null> {
     const sql = getDatabase();
     const rows = await sql`
-        SELECT id, report_id AS "reportId", initiator_id AS "initiatorId",
-            author_id AS "authorId", created_at AS "createdAt"
-        FROM conversations WHERE id = ${id}
-            AND (initiator_id = ${accountId} OR author_id = ${accountId})
+        SELECT id, reportid AS "reportId", initiatorid AS "initiatorId",
+            authorid AS "authorId", createdat AS "createdAt"
+        FROM "Conversation" WHERE id = ${id}
+            AND (initiatorid = ${accountId} OR authorid = ${accountId})
     `;
     if (!rows[0]) return null;
     return existingConversationSchema.parse(rows[0]);
@@ -42,11 +42,11 @@ export async function createConversation(
     ({ reportId } = newConversationSchema.parse({ reportId }));
     const sql = getDatabase();
     const rows = await sql`
-        INSERT INTO conversations (report_id, initiator_id, author_id)
-        SELECT id, ${initiatorId}, author_id FROM reports
-        WHERE id = ${reportId} AND author_id <> ${initiatorId}
-        RETURNING id, report_id AS "reportId", initiator_id AS "initiatorId",
-            author_id AS "authorId", created_at AS "createdAt"
+        INSERT INTO "Conversation" (reportid, initiatorid, authorid)
+        SELECT id, ${initiatorId}, authorid FROM "Report"
+        WHERE id = ${reportId} AND authorid <> ${initiatorId}
+        RETURNING id, reportid AS "reportId", initiatorid AS "initiatorId",
+            authorid AS "authorId", createdat AS "createdAt"
     `;
     if (!rows[0]) return null;
     return existingConversationSchema.parse(rows[0]);

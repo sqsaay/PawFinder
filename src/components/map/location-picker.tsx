@@ -254,7 +254,7 @@ export default function LocationPicker({
                                 latitude: event.target.value,
                             }))
                         }
-                        className="mt-1 block w-full rounded-md border border-slate-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-teal-700"
+                        className="mt-1 block min-h-11 w-full rounded-md border border-slate-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-teal-700"
                     />
                 </label>
                 <label className="block text-sm font-medium">
@@ -272,7 +272,7 @@ export default function LocationPicker({
                                 longitude: event.target.value,
                             }))
                         }
-                        className="mt-1 block w-full rounded-md border border-slate-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-teal-700"
+                        className="mt-1 block min-h-11 w-full rounded-md border border-slate-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-teal-700"
                     />
                 </label>
             </div>

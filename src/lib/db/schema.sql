@@ -36,7 +36,7 @@ CREATE TABLE photos (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE conversations (
+CREATE TABLE conversation (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     report_id integer NOT NULL,
     initiator_id integer NOT NULL REFERENCES accounts(id),
@@ -82,13 +82,13 @@ END;
 $$;
 
 CREATE TRIGGER conversations_participants_check BEFORE UPDATE OF report_id, initiator_id, author_id
-ON conversations FOR EACH ROW EXECUTE FUNCTION prevent_conversation_participant_change();
+ON conversation FOR EACH ROW EXECUTE FUNCTION prevent_conversation_participant_change();
 
 CREATE INDEX reports_occurred_at_idx ON reports (occurred_at DESC, id DESC);
 CREATE INDEX reports_author_id_idx ON reports (author_id);
 CREATE INDEX photos_report_id_idx ON photos (report_id, sort_order, id);
-CREATE INDEX conversations_initiator_id_idx ON conversations (initiator_id);
-CREATE INDEX conversations_author_id_idx ON conversations (author_id);
+CREATE INDEX conversations_initiator_id_idx ON conversation (initiator_id);
+CREATE INDEX conversations_author_id_idx ON conversation (author_id);
 CREATE INDEX messages_conversation_id_idx ON messages (conversation_id, sent_at, id);
 
 COMMIT;
