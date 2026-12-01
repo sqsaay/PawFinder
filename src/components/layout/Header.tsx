@@ -4,8 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense, useEffect, useState } from "react";
 import NavLinks from "./NavLinks";
+import type { Session } from "next-auth";
 
-export default function Header() {
+export default function Header({ session }: { session: Session | null }) {
     const [isHidden, setIsHidden] = useState(false);
 
     useEffect(() => {
@@ -17,7 +18,7 @@ export default function Header() {
         function handleScroll() {
             const maxY = Math.max(
                 0,
-                document.documentElement.scrollHeight - window.innerHeight
+                document.documentElement.scrollHeight - window.innerHeight,
             );
             const currentY = Math.max(0, Math.min(window.scrollY, maxY));
             const nextDirection = Math.sign(currentY - lastY);
@@ -74,7 +75,7 @@ export default function Header() {
                     </p>
                 </div>
                 <Suspense fallback={<div className="h-10 w-10 lg:hidden" />}>
-                    <NavLinks />
+                    <NavLinks isAuthenticated={Boolean(session)} />
                 </Suspense>
             </div>
         </header>

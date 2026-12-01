@@ -23,8 +23,8 @@
  *         description: Internal server error.
  *   put:
  *     tags: [Reports]
- *     summary: Replace an owned report (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: Replace an owned report
+ *     description: Authentication is required and the signed-in account must own the report.
  *     responses:
  *       "200":
  *         description: Report updated.
@@ -38,12 +38,12 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Service unavailable until authentication is implemented.
+ *       "403":
+ *         description: The signed-in account does not own the report.
  *   delete:
  *     tags: [Reports]
- *     summary: Delete an owned report (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: Delete an owned report
+ *     description: Authentication is required and the signed-in account must own the report.
  *     responses:
  *       "200":
  *         description: Report deleted.
@@ -55,8 +55,8 @@
  *         description: Report not found.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Service unavailable until authentication is implemented.
+ *       "403":
+ *         description: The signed-in account does not own the report.
  */
 export {
     getReport as GET,

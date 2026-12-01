@@ -1,5 +1,8 @@
 "use server";
 
+import { AuthError } from "next-auth";
+import { auth, signIn, signOut } from "@/lib/auth/auth";
+import { redirect } from "next/navigation";
 import {
     createAccount,
     deleteAccount,
@@ -15,18 +18,67 @@ import type {
     UpdateAccountInput,
 } from "@/types/accounts-types";
 
+
+// Authenticate a user with email or username and password, returning an error message for invalid credentials or other authentication errors.
+// Example use is to pass the previous state and form data to authenticate a user and display any returned error message.
+export async function authenticate(
+    previousState: string | undefined,
+    formData: FormData,
+) {
+    try {
+        await signIn("credentials", formData);
+    } catch (error) {
+        if (error instanceof AuthError) {
+            if (error.type === "CredentialsSignin") {
+                return "Invalid email, username, or password.";
+            }
+            return "Something went wrong.";
+        }
+        throw error;
+    }
+    return previousState;
+}
+
+// Sign out the current user and redirect to the home page.
+// Example use is to call signOutAction() from a sign-out button.
+export async function signOutAction() {
+    await signOut({ redirectTo: "/" });
+}
+
+// Require an authenticated account session, throwing an error if the user is not signed in.
+// Example use is to call requireAccountSession() before loading data that requires a signed-in user.
+export async function requireAccountSession() {
+    const session = await auth();
+    if (!session?.user) {
+        throw new Error("Not authenticated");
+    }
+    return session;
+}
+
+// Retrieve an account by its ID.
+// Example use is to call getAccountAction(id) to load an account by ID.
 export async function getAccountAction(id: number) {
     return getAccountById(id);
 }
 
+// Retrieve an account by its email address.
+// Example use is to call getAccountByEmailAction(email) to load an account by email.
 export async function getAccountByEmailAction(email: string) {
     return getAccountByEmail(email);
 }
 
+// Register a new account with the USER role.
+// Example use is to call registerAction(account) to create an account with the USER role.
 export async function registerAction(account: NewAccountInput) {
-    return createAccount(account);
+    const created = await createAccount({
+        ...account,
+        role: "USER",
+    });
+    return created;
 }
 
+// Update an account by its ID.
+// Example use is to call updateAccountAction(id, account) to update an account by ID.
 export async function updateAccountAction(
     id: number,
     account: UpdateAccountInput,
@@ -34,10 +86,14 @@ export async function updateAccountAction(
     return updateAccount(id, account);
 }
 
+// Delete an account by its ID.
+// Example use is to call deleteAccountAction(id) to delete an account by ID.
 export async function deleteAccountAction(id: number) {
     return deleteAccount(id);
 }
 
+// Authenticate a user with email or username and password, returning null for invalid credentials.
+// Example use is to call loginAction(login) to verify credentials and retrieve account details.
 export async function loginAction(login: LoginAccountInput) {
     const parsed = validateNewData("loginAccount", login);
     if (!parsed.success) return null;

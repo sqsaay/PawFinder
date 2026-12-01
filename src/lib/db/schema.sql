@@ -14,7 +14,7 @@ CREATE TABLE accounts (
 
 CREATE TABLE reports (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    author_id integer NOT NULL REFERENCES accounts(id),
+    author_id integer NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     type text NOT NULL CHECK (type IN ('MISSING', 'SPOTTED', 'TEMPORARY_CARE')),
     case_status text NOT NULL DEFAULT 'ACTIVE' CHECK (case_status IN ('ACTIVE', 'RESOLVED')),
     species text NOT NULL CHECK (length(trim(species)) > 0),
@@ -42,8 +42,8 @@ CREATE TABLE photos (
 CREATE TABLE conversations (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     report_id integer NOT NULL,
-    initiator_id integer NOT NULL REFERENCES accounts(id),
-    author_id integer NOT NULL REFERENCES accounts(id),
+    initiator_id integer NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    author_id integer NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     created_at timestamptz NOT NULL DEFAULT now(),
     FOREIGN KEY (report_id, author_id) REFERENCES reports(id, author_id) ON DELETE CASCADE,
     UNIQUE (report_id, initiator_id),
@@ -53,7 +53,7 @@ CREATE TABLE conversations (
 CREATE TABLE messages (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     conversation_id integer NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
-    sender_id integer NOT NULL REFERENCES accounts(id),
+    sender_id integer NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     body text NOT NULL CHECK (length(trim(body)) > 0),
     sent_at timestamptz NOT NULL DEFAULT now(),
     read_at timestamptz

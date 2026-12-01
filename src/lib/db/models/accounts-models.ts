@@ -47,6 +47,18 @@ export async function getAccountByEmail(
     return existingAccountSchema.parse(rows[0]);
 }
 
+export async function getAccounts(): Promise<ExistingAccount[]> {
+    const sql = getDatabase();
+    const rows = await sql`
+        SELECT a.id, a.email, a.username, a.display_name AS "displayName",
+            a.preferred_city AS "preferredCity", a.role,
+            a.created_at AS "createdAt"
+        FROM accounts a
+        ORDER BY a.created_at DESC, a.id DESC
+    `;
+    return existingAccountSchema.array().parse(rows);
+}
+
 // Create a new account, hashing its password before inserting it into the database.
 // Example use is to create an account from validated registration data.
 export async function createAccount(

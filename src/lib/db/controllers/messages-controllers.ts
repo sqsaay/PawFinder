@@ -1,11 +1,11 @@
 import {
-    protectedEndpointUnavailable,
     runAccountOperation,
     getApiResponse,
     getErrorResponse,
     readJsonBody,
     getValidationErrorResponse,
     parseId,
+    getSessionAccount,
 } from "@/lib/utils/helpers";
 import { getConversationById } from "@/lib/db/models/conversations-models";
 import { validateNewData } from "@/lib/utils/validate";
@@ -14,8 +14,35 @@ import {
     createMessage as insertMessage,
 } from "@/lib/db/models/messages-models";
 
-export const getMessages = protectedEndpointUnavailable;
-export const createMessage = protectedEndpointUnavailable;
+export async function getMessages(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return getMessagesForAccount((await params).id, account.id);
+}
+
+export async function createMessage(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return createMessageForAccount(request, (await params).id, account.id);
+}
 
 export async function getMessagesForAccount(
     idParam: string,

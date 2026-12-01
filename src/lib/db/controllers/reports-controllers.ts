@@ -4,8 +4,8 @@ import {
     parseId,
     readJsonBody,
     getValidationErrorResponse,
-    protectedEndpointUnavailable,
     runAccountOperation,
+    getSessionAccount,
 } from "@/lib/utils/helpers";
 import { isValidPositiveInteger, validateNewData } from "@/lib/utils/validate";
 import {
@@ -211,7 +211,57 @@ export async function deleteReportForAccount(
 
 export const getReports = getAllReports;
 export const getReport = getReportById;
-export const createReport = protectedEndpointUnavailable;
-export const updateReport = protectedEndpointUnavailable;
-export const deleteReport = protectedEndpointUnavailable;
-export const getMyReports = protectedEndpointUnavailable;
+
+export async function createReport(request: Request) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return createReportForAccount(request, account.id);
+}
+
+export async function updateReport(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return updateReportByAccountId(request, (await params).id, account.id);
+}
+
+export async function deleteReport(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return deleteReportForAccount((await params).id, account.id);
+}
+
+export async function getMyReports() {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return getReportsByAccountId(account.id);
+}

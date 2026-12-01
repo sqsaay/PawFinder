@@ -90,21 +90,21 @@
  * /api/accounts:
  *   get:
  *     tags: [Accounts]
- *     summary: List accounts (unavailable until authentication)
- *     description: This route is reserved for account functionality and is not implemented yet.
+ *     summary: List accounts
+ *     description: Administrator access is required.
  *     responses:
  *       "200":
  *         description: Accounts retrieved successfully.
  *       "401":
  *         description: Authentication required.
+ *       "403":
+ *         description: Administrator access is required.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Account access is unavailable until authentication is configured.
  *   post:
  *     tags: [Accounts]
- *     summary: Register an account (unavailable until authentication)
- *     description: This route is reserved for account functionality and is not implemented yet.
+ *     summary: Register an account
+ *     description: Public registration creates a USER account.
  *     responses:
  *       "201":
  *         description: Account created successfully.
@@ -116,8 +116,6 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Account registration is unavailable until authentication is configured.
  */
 export {
     getAccount as GET,

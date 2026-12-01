@@ -11,8 +11,8 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Messages]
- *     summary: List private messages (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: List private messages
+ *     description: Authentication is required and the signed-in account must participate.
  *     responses:
  *       "200":
  *         description: Messages retrieved.
@@ -24,12 +24,10 @@
  *         description: Conversation not found or inaccessible.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Authentication is not configured.
  *   post:
  *     tags: [Messages]
- *     summary: Send a private message (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: Send a private message
+ *     description: Authentication is required and the signed-in account must participate.
  *     responses:
  *       "201":
  *         description: Message sent.
@@ -43,8 +41,6 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Authentication is not configured.
  */
 export {
     getMessages as GET,

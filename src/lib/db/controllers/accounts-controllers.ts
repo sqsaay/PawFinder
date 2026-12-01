@@ -2,25 +2,172 @@ import {
     getApiResponse,
     getErrorResponse,
     parseId,
-    protectedEndpointUnavailable,
     readJsonBody,
     getValidationErrorResponse,
     runAccountOperation,
+    getSessionAccount,
 } from "@/lib/utils/helpers";
 import { validateNewData, isDuplicateError } from "@/lib/utils/validate";
 import {
     createAccount as insertAccount,
     deleteAccount as removeAccount,
     getAccountById as findAccountById,
+    getAccounts as findAccounts,
     updateAccount as replaceAccount,
 } from "@/lib/db/models/accounts-models";
 
-export const getAccount = protectedEndpointUnavailable;
-export const getMe = protectedEndpointUnavailable;
-export const register = protectedEndpointUnavailable;
-export const login = protectedEndpointUnavailable;
-export const updateAccount = protectedEndpointUnavailable;
-export const deleteAccount = protectedEndpointUnavailable;
+export async function getAccount() {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    if (account.role !== "ADMIN") {
+        return getErrorResponse(
+            "FORBIDDEN",
+            "Administrator access is required.",
+            403,
+        );
+    }
+    const accounts = await findAccounts();
+    return getApiResponse(200, "Accounts retrieved successfully.", accounts);
+}
+
+export async function getMe() {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return getAccountByAccountId(String(account.id), account.id);
+}
+
+export async function register(request: Request) {
+    return registerAccount(request);
+}
+
+export async function getAccountByIdRoute(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const id = parseId(idParam);
+    if (id === null) {
+        return getErrorResponse(
+            "INVALID_ACCOUNT_ID",
+            "The account ID is invalid.",
+            400,
+        );
+    }
+    if (account.role !== "ADMIN" && account.id !== id) {
+        return getErrorResponse(
+            "FORBIDDEN",
+            "You may view only your own account.",
+            403,
+        );
+    }
+    return getAccountByAccountId(idParam, account.id);
+}
+
+export async function updateAccount(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const id = parseId(idParam);
+    if (id === null) {
+        return getErrorResponse(
+            "INVALID_ACCOUNT_ID",
+            "The account ID is invalid.",
+            400,
+        );
+    }
+    if (account.role !== "ADMIN" && account.id !== id) {
+        return getErrorResponse(
+            "FORBIDDEN",
+            "You may update only your own account.",
+            403,
+        );
+    }
+    return updateAccountByAccountId(request, idParam, account.id);
+}
+
+export async function deleteAccount(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const id = parseId(idParam);
+    if (id === null) {
+        return getErrorResponse(
+            "INVALID_ACCOUNT_ID",
+            "The account ID is invalid.",
+            400,
+        );
+    }
+    if (account.role !== "ADMIN" && account.id !== id) {
+        return getErrorResponse(
+            "FORBIDDEN",
+            "You may delete only your own account.",
+            403,
+        );
+    }
+    return deleteAccountByAccountId(idParam, account.id);
+}
+
+export async function updateMe(request: Request) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return updateAccountByAccountId(request, String(account.id), account.id);
+}
+
+export async function deleteMe(_request: Request) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return deleteAccountByAccountId(String(account.id), account.id);
+}
 
 export async function getAccountByAccountId(
     idParam: string,
@@ -55,8 +202,11 @@ export async function registerAccount(request: Request) {
         return getValidationErrorResponse("INVALID_ACCOUNT", parsed.error);
     }
     try {
-        const account = await insertAccount(parsed.data);
-        return getApiResponse(201, "Account created successfully.", account);
+        const account = await insertAccount({
+            ...parsed.data,
+            role: "USER",
+        });
+        return getApiResponse(201, "Account registered successfully.", account);
     } catch (error) {
         if (isDuplicateError(error, "accounts_email_key")) {
             return getErrorResponse(
@@ -72,7 +222,7 @@ export async function registerAccount(request: Request) {
                 409,
             );
         }
-        console.error("Failed to create account:", error);
+        console.error("Failed to register account:", error);
         return getErrorResponse(
             "INTERNAL_SERVER_ERROR",
             "The account could not be created.",

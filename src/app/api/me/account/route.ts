@@ -3,8 +3,8 @@
  * /api/me/account:
  *   get:
  *     tags: [Accounts]
- *     summary: Get the signed-in account (unavailable until authentication)
- *     description: This route is reserved for account functionality and is not implemented yet.
+ *     summary: Get the signed-in account
+ *     description: Authentication is required.
  *     responses:
  *       "200":
  *         description: Signed-in account retrieved successfully.
@@ -14,12 +14,10 @@
  *         description: Account not found.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Account access is unavailable until authentication is configured.
  *   put:
  *     tags: [Accounts]
- *     summary: Update the signed-in account (unavailable until authentication)
- *     description: This route is reserved for account functionality and is not implemented yet.
+ *     summary: Update the signed-in account
+ *     description: Authentication is required. The signed-in account can update itself.
  *     responses:
  *       "200":
  *         description: Signed-in account updated successfully.
@@ -35,12 +33,10 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Account updates are unavailable until authentication is configured.
  *   delete:
  *     tags: [Accounts]
- *     summary: Delete the signed-in account (unavailable until authentication)
- *     description: This route is reserved for account functionality and is not implemented yet.
+ *     summary: Delete the signed-in account
+ *     description: Authentication is required. The signed-in account can delete itself.
  *     responses:
  *       "200":
  *         description: Signed-in account deleted successfully.
@@ -48,11 +44,9 @@
  *         description: Authentication required.
  *       "404":
  *         description: Account not found.
- *       "503":
- *         description: Account deletion is unavailable until authentication is configured.
  */
 export {
     getMe as GET,
-    updateAccount as PUT,
-    deleteAccount as DELETE,
+    updateMe as PUT,
+    deleteMe as DELETE,
 } from "@/lib/db/controllers/accounts-controllers";

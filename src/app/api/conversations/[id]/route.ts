@@ -11,8 +11,8 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Conversations]
- *     summary: Get a participant conversation (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: Get a participant conversation
+ *     description: Authentication is required and the signed-in account must participate.
  *     responses:
  *       "200":
  *         description: Conversation retrieved.
@@ -24,7 +24,5 @@
  *         description: Conversation not found or inaccessible.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Authentication is not configured.
  */
 export { getConversation as GET } from "@/lib/db/controllers/conversations-controllers";

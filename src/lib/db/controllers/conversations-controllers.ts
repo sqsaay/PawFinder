@@ -1,11 +1,11 @@
 import {
-    protectedEndpointUnavailable,
     runAccountOperation,
     getApiResponse,
     getErrorResponse,
     readJsonBody,
     getValidationErrorResponse,
     parseId,
+    getSessionAccount,
 } from "@/lib/utils/helpers";
 import { isDuplicateError, validateNewData } from "@/lib/utils/validate";
 import {
@@ -14,9 +14,44 @@ import {
     createConversation as insertConversation,
 } from "@/lib/db/models/conversations-models";
 
-export const getConversations = protectedEndpointUnavailable;
-export const getConversation = protectedEndpointUnavailable;
-export const createConversation = protectedEndpointUnavailable;
+export async function getConversations() {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return getConversationsForAccount(account.id);
+}
+
+export async function getConversation(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return getConversationForAccount((await params).id, account.id);
+}
+
+export async function createConversation(request: Request) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return createConversationForAccount(request, account.id);
+}
 
 export async function getConversationsForAccount(accountId: number) {
     return runAccountOperation(accountId, async () => {

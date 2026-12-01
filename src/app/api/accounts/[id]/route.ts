@@ -11,8 +11,8 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Accounts]
- *     summary: Get an account (unavailable until authentication)
- *     description: This route is reserved for account functionality and is not implemented yet.
+ *     summary: Get an account
+ *     description: Authentication is required. Admins may view any account; users may view themselves.
  *     responses:
  *       "200":
  *         description: Account retrieved successfully.
@@ -24,12 +24,12 @@
  *         description: Account not found.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Account access is unavailable until authentication is configured.
+ *       "403":
+ *         description: The signed-in user may not view this account.
  *   put:
  *     tags: [Accounts]
- *     summary: Update an account (unavailable until authentication)
- *     description: This route is reserved for account functionality and is not implemented yet.
+ *     summary: Update an account
+ *     description: Authentication is required. Admins may update any account; users may update themselves.
  *     responses:
  *       "200":
  *         description: Account updated successfully.
@@ -45,12 +45,12 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Account updates are unavailable until authentication is configured.
+ *       "403":
+ *         description: The signed-in user may not update this account.
  *   delete:
  *     tags: [Accounts]
- *     summary: Delete an account (unavailable until authentication)
- *     description: This route is reserved for account functionality and is not implemented yet.
+ *     summary: Delete an account
+ *     description: Authentication is required. Admins may delete any account; users may delete themselves.
  *     responses:
  *       "200":
  *         description: Account deleted successfully.
@@ -62,11 +62,11 @@
  *         description: Account not found.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Account deletion is unavailable until authentication is configured.
+ *       "403":
+ *         description: The signed-in user may not delete this account.
  */
 export {
-    getAccount as GET,
+    getAccountByIdRoute as GET,
     updateAccount as PUT,
     deleteAccount as DELETE,
 } from "@/lib/db/controllers/accounts-controllers";

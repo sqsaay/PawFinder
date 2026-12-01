@@ -63,8 +63,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Create a report (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Create a report",
+        "description": "Authentication is required. The session account becomes the report author.",
         "responses": {
           "201": {
             "description": "Report created successfully."
@@ -80,9 +80,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Report creation is unavailable."
           }
         }
       }
@@ -124,8 +121,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Replace an owned report (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Replace an owned report",
+        "description": "Authentication is required and the signed-in account must own the report.",
         "responses": {
           "200": {
             "description": "Report updated."
@@ -136,6 +133,9 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "The signed-in account does not own the report."
+          },
           "404": {
             "description": "Report not found."
           },
@@ -144,9 +144,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Service unavailable until authentication is implemented."
           }
         }
       },
@@ -154,8 +151,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Delete an owned report (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Delete an owned report",
+        "description": "Authentication is required and the signed-in account must own the report.",
         "responses": {
           "200": {
             "description": "Report deleted."
@@ -166,14 +163,14 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "The signed-in account does not own the report."
+          },
           "404": {
             "description": "Report not found."
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Service unavailable until authentication is implemented."
           }
         }
       }
@@ -215,8 +212,8 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Attach photo metadata (unavailable until authentication; no upload provider is configured)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Attach photo metadata",
+        "description": "Authentication and report ownership are required. No upload provider is configured.",
         "responses": {
           "201": {
             "description": "Photo metadata created."
@@ -235,9 +232,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Photo metadata attachment is unavailable."
           }
         }
       }
@@ -269,8 +263,8 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Remove photo metadata (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Remove photo metadata",
+        "description": "Authentication and report ownership are required.",
         "responses": {
           "200": {
             "description": "Photo metadata removed."
@@ -286,9 +280,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Photo metadata removal is unavailable."
           }
         }
       }
@@ -298,8 +289,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "List owned reports (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "List owned reports",
+        "description": "Authentication is required and only reports owned by the signed-in account are returned.",
         "responses": {
           "200": {
             "description": "Reports retrieved successfully."
@@ -315,9 +306,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication service unavailable."
           }
         }
       }
@@ -327,8 +315,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Get the signed-in account (unavailable until authentication)",
-        "description": "This route is reserved for account functionality and is not implemented yet.",
+        "summary": "Get the signed-in account",
+        "description": "Authentication is required.",
         "responses": {
           "200": {
             "description": "Signed-in account retrieved successfully."
@@ -341,9 +329,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Account access is unavailable until authentication is configured."
           }
         }
       },
@@ -351,8 +336,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Update the signed-in account (unavailable until authentication)",
-        "description": "This route is reserved for account functionality and is not implemented yet.",
+        "summary": "Update the signed-in account",
+        "description": "Authentication is required. The signed-in account can update itself.",
         "responses": {
           "200": {
             "description": "Signed-in account updated successfully."
@@ -374,9 +359,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Account updates are unavailable until authentication is configured."
           }
         }
       },
@@ -384,8 +366,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Delete the signed-in account (unavailable until authentication)",
-        "description": "This route is reserved for account functionality and is not implemented yet.",
+        "summary": "Delete the signed-in account",
+        "description": "Authentication is required. The signed-in account can delete itself.",
         "responses": {
           "200": {
             "description": "Signed-in account deleted successfully."
@@ -395,9 +377,6 @@
           },
           "404": {
             "description": "Account not found."
-          },
-          "503": {
-            "description": "Account deletion is unavailable until authentication is configured."
           }
         }
       }
@@ -407,8 +386,8 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "List participant conversations (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "List participant conversations",
+        "description": "Authentication is required and only conversations for the signed-in account are returned.",
         "responses": {
           "200": {
             "description": "Conversations retrieved."
@@ -421,9 +400,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       },
@@ -431,8 +407,8 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Start a conversation (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Start a conversation",
+        "description": "Authentication is required. The signed-in account becomes the initiator.",
         "responses": {
           "201": {
             "description": "Conversation created."
@@ -454,9 +430,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       }
@@ -478,8 +451,8 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Get a participant conversation (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Get a participant conversation",
+        "description": "Authentication is required and the signed-in account must participate.",
         "responses": {
           "200": {
             "description": "Conversation retrieved."
@@ -495,9 +468,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       }
@@ -519,8 +489,8 @@
         "tags": [
           "Messages"
         ],
-        "summary": "List private messages (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "List private messages",
+        "description": "Authentication is required and the signed-in account must participate.",
         "responses": {
           "200": {
             "description": "Messages retrieved."
@@ -536,9 +506,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       },
@@ -546,8 +513,8 @@
         "tags": [
           "Messages"
         ],
-        "summary": "Send a private message (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Send a private message",
+        "description": "Authentication is required and the signed-in account must participate.",
         "responses": {
           "201": {
             "description": "Message sent."
@@ -566,38 +533,73 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       }
     },
-    "/api/auth/login": {
+    "/api/auth/{action}": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Handle NextAuth session and provider GET requests",
+        "responses": {
+          "200": {
+            "description": "NextAuth response returned successfully."
+          },
+          "400": {
+            "description": "Invalid NextAuth action or request."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
       "post": {
         "tags": [
           "Accounts"
         ],
-        "summary": "Login with username or email (unavailable until authentication)",
-        "description": "Reserved for future authentication. It does not implement NextAuth or create sessions.",
+        "summary": "Handle NextAuth credentials login and callbacks",
         "responses": {
           "200": {
-            "description": "Login credentials are valid and account data is returned."
+            "description": "Authentication request processed."
           },
           "400": {
-            "description": "Invalid login JSON or credentials."
+            "description": "Invalid login request."
           },
           "401": {
-            "description": "Invalid username, email, or password."
+            "description": "Invalid credentials."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Register a new user account",
+        "responses": {
+          "201": {
+            "description": "Account registered successfully."
+          },
+          "400": {
+            "description": "Invalid account data or JSON."
+          },
+          "409": {
+            "description": "Email or username already exists."
           },
           "415": {
             "description": "Expected application/json."
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Login is unavailable until authentication is configured."
           }
         }
       }
@@ -607,8 +609,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "List accounts (unavailable until authentication)",
-        "description": "This route is reserved for account functionality and is not implemented yet.",
+        "summary": "List accounts",
+        "description": "Administrator access is required.",
         "responses": {
           "200": {
             "description": "Accounts retrieved successfully."
@@ -616,11 +618,11 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "Administrator access is required."
+          },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Account access is unavailable until authentication is configured."
           }
         }
       },
@@ -628,8 +630,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Register an account (unavailable until authentication)",
-        "description": "This route is reserved for account functionality and is not implemented yet.",
+        "summary": "Register an account",
+        "description": "Public registration creates a USER account.",
         "responses": {
           "201": {
             "description": "Account created successfully."
@@ -645,9 +647,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Account registration is unavailable until authentication is configured."
           }
         }
       }
@@ -669,8 +668,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Get an account (unavailable until authentication)",
-        "description": "This route is reserved for account functionality and is not implemented yet.",
+        "summary": "Get an account",
+        "description": "Authentication is required. Admins may view any account; users may view themselves.",
         "responses": {
           "200": {
             "description": "Account retrieved successfully."
@@ -681,14 +680,14 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "The signed-in user may not view this account."
+          },
           "404": {
             "description": "Account not found."
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Account access is unavailable until authentication is configured."
           }
         }
       },
@@ -696,8 +695,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Update an account (unavailable until authentication)",
-        "description": "This route is reserved for account functionality and is not implemented yet.",
+        "summary": "Update an account",
+        "description": "Authentication is required. Admins may update any account; users may update themselves.",
         "responses": {
           "200": {
             "description": "Account updated successfully."
@@ -707,6 +706,9 @@
           },
           "401": {
             "description": "Authentication required."
+          },
+          "403": {
+            "description": "The signed-in user may not update this account."
           },
           "404": {
             "description": "Account not found."
@@ -719,9 +721,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Account updates are unavailable until authentication is configured."
           }
         }
       },
@@ -729,8 +728,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Delete an account (unavailable until authentication)",
-        "description": "This route is reserved for account functionality and is not implemented yet.",
+        "summary": "Delete an account",
+        "description": "Authentication is required. Admins may delete any account; users may delete themselves.",
         "responses": {
           "200": {
             "description": "Account deleted successfully."
@@ -741,14 +740,14 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "The signed-in user may not delete this account."
+          },
           "404": {
             "description": "Account not found."
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Account deletion is unavailable until authentication is configured."
           }
         }
       }

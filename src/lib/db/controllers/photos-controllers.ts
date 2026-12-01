@@ -4,8 +4,8 @@ import {
     parseId,
     readJsonBody,
     getValidationErrorResponse,
-    protectedEndpointUnavailable,
     runAccountOperation,
+    getSessionAccount,
 } from "@/lib/utils/helpers";
 import { getReportById } from "@/lib/db/models/reports-models";
 import { validateNewData } from "@/lib/utils/validate";
@@ -48,8 +48,40 @@ export async function getAllPhotos(
     }
 }
 
-export const createPhoto = protectedEndpointUnavailable;
-export const deletePhoto = protectedEndpointUnavailable;
+export async function createPhoto(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    return createPhotoForAccount(request, (await params).id, account.id);
+}
+
+export async function deletePhoto(
+    _request: Request,
+    { params }: { params: Promise<{ id: string; photoId: string }> },
+) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const routeParams = await params;
+    return deletePhotoForAccount(
+        routeParams.id,
+        routeParams.photoId,
+        account.id,
+    );
+}
 
 export async function createPhotoForAccount(
     request: Request,
