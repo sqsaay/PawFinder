@@ -1,4 +1,4 @@
-import type { LocationSearchResult } from "@/lib/location-search";
+import type { LocationSearchResult } from "@/types/location-search";
 
 const publicEndpoint = "https://nominatim.openstreetmap.org/search";
 const cache = new Map<

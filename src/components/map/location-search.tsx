@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { LocationSearchResult } from "@/lib/location-search";
+import type { LocationSearchResult } from "@/types/location-search";
 
 export default function LocationSearch({
     onSelect,

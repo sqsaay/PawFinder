@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import type { LocationSearchResult } from "@/lib/location-search";
+import type { LocationSearchResult } from "@/types/location-search";
 import LocationSearch from "./location-search";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
