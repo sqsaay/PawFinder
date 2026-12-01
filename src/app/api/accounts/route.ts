@@ -65,6 +65,28 @@
  *             createdAt:
  *               type: string
  *               format: date-time
+ *     LoginResult:
+ *       type: object
+ *       required: [id, email, username, displayName, preferredCity, role, createdAt]
+ *       properties:
+ *         id:
+ *           type: integer
+ *         email:
+ *           type: string
+ *           format: email
+ *         username:
+ *           type: string
+ *         displayName:
+ *           type: string
+ *         preferredCity:
+ *           type: string
+ *           nullable: true
+ *         role:
+ *           type: string
+ *           enum: [USER, ADMIN]
+ *         createdAt:
+ *           type: string
+ *           format: date-time
  * /api/accounts:
  *   get:
  *     tags: [Accounts]
@@ -81,7 +103,7 @@
  *         description: Account access is unavailable until authentication is configured.
  *   post:
  *     tags: [Accounts]
- *     summary: Create an account (unavailable until authentication)
+ *     summary: Register an account (unavailable until authentication)
  *     description: This route is reserved for account functionality and is not implemented yet.
  *     responses:
  *       "201":
@@ -95,9 +117,9 @@
  *       "500":
  *         description: Internal server error.
  *       "503":
- *         description: Account creation is unavailable until authentication is configured.
+ *         description: Account registration is unavailable until authentication is configured.
  */
 export {
     getAccount as GET,
-    createAccount as POST,
+    register as POST,
 } from "@/lib/db/controllers/accounts-controllers";

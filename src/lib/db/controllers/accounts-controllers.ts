@@ -17,7 +17,8 @@ import {
 
 export const getAccount = protectedEndpointUnavailable;
 export const getMe = protectedEndpointUnavailable;
-export const createAccount = protectedEndpointUnavailable;
+export const register = protectedEndpointUnavailable;
+export const login = protectedEndpointUnavailable;
 export const updateAccount = protectedEndpointUnavailable;
 export const deleteAccount = protectedEndpointUnavailable;
 
@@ -46,7 +47,7 @@ export async function getAccountByAccountId(
     });
 }
 
-export async function createAccountForAccount(request: Request) {
+export async function registerAccount(request: Request) {
     const body = await readJsonBody(request);
     if ("response" in body) return body.response;
     const parsed = validateNewData("account", body.data);

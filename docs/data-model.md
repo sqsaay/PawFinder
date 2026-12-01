@@ -19,16 +19,9 @@ The initial schema targets PostgreSQL/Neon. Run [schema.sql](../src/lib/db/schem
 | `username`      | Required, unique, 3-30 letters/numbers/underscores |
 | `passwordHash`  | bcrypt hash; never expose or store plaintext       |
 | `createdAt`     | Account creation timestamp                         |
-| `roleId`        | Foreign key to `Role.id`; defaults to User         |
+| `role`          | `USER` or `ADMIN`; defaults to `USER`              |
 
-### Role
-
-| Field  | Type / notes      |
-| ------ | ----------------- |
-| `id`   | Primary key       |
-| `name` | `USER` or `ADMIN` |
-
-The role table keeps authorization values centralized. A role is not authentication; credentials and sessions remain with the later authentication provider.
+The role is stored directly on the account and constrained by the database. A role is not authentication; credentials and sessions remain with the later authentication provider.
 
 Authentication credentials/session data are managed by the selected authentication approach; they are not exposed through public account data.
 
@@ -93,7 +86,6 @@ Message responses also include a `read` boolean derived from `readAt`; it is not
 
 ```mermaid
 erDiagram
-    ROLE ||--o{ ACCOUNT : assigns
     ACCOUNT ||--o{ REPORT : authors
     REPORT ||--o{ PHOTO : includes
     REPORT ||--o{ CONVERSATION : discusses
@@ -107,13 +99,9 @@ erDiagram
         string email UK
         string displayName
         string preferredCity
-        integer roleId FK
+        enum role
         string username UK
         string passwordHash
-    }
-    ROLE {
-        integer id PK
-        enum name
     }
     REPORT {
         integer id PK

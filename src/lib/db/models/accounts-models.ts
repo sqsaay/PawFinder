@@ -21,10 +21,9 @@ export async function getAccountById(
     const sql = getDatabase();
     const rows = await sql`
         SELECT a.id, a.email, a.username, a.display_name AS "displayName",
-            a.preferred_city AS "preferredCity", r.name AS "role",
+            a.preferred_city AS "preferredCity", a.role,
             a.created_at AS "createdAt"
         FROM accounts a
-        JOIN roles r ON r.id = a.role_id
         WHERE a.id = ${id}
     `;
     if (rows.length === 0) return null;
@@ -39,10 +38,9 @@ export async function getAccountByEmail(
     const sql = getDatabase();
     const rows = await sql`
         SELECT a.id, a.email, a.username, a.display_name AS "displayName",
-            a.preferred_city AS "preferredCity", r.name AS "role",
+            a.preferred_city AS "preferredCity", a.role,
             a.created_at AS "createdAt"
         FROM accounts a
-        JOIN roles r ON r.id = a.role_id
         WHERE lower(a.email) = lower(${email})
     `;
     if (rows.length === 0) return null;
@@ -57,16 +55,9 @@ export async function createAccount(
     const parsed = newAccountSchema.parse(account);
     const passwordHash = await bcrypt.hash(parsed.password, 12);
     const sql = getDatabase();
-    const roleRows = await sql`
-        SELECT id FROM roles WHERE name = ${parsed.role}
-    `;
-    if (roleRows.length === 0) {
-        throw new Error("The account role does not exist.");
-    }
-    const roleId = Number(roleRows[0].id);
     const rows = await sql`
-        INSERT INTO accounts (email, username, display_name, preferred_city, role_id, password_hash)
-        VALUES (${parsed.email}, ${parsed.username}, ${parsed.displayName}, ${parsed.preferredCity}, ${roleId}, ${passwordHash})
+        INSERT INTO accounts (email, username, display_name, preferred_city, role, password_hash)
+        VALUES (${parsed.email}, ${parsed.username}, ${parsed.displayName}, ${parsed.preferredCity}, ${parsed.role}, ${passwordHash})
         RETURNING id
     `;
     const created = await getAccountById(Number(rows[0].id));
@@ -84,13 +75,6 @@ export async function updateAccount(
 ): Promise<ExistingAccount | null> {
     const parsed = updateAccountSchema.parse(account);
     const sql = getDatabase();
-    const roleRows = await sql`
-        SELECT id FROM roles WHERE name = ${parsed.role}
-    `;
-    if (roleRows.length === 0) {
-        throw new Error("The account role does not exist.");
-    }
-    const roleId = Number(roleRows[0].id);
     let passwordHash: string | null = null;
     if (parsed.password) {
         passwordHash = await bcrypt.hash(parsed.password, 12);
@@ -102,7 +86,7 @@ export async function updateAccount(
                 username = ${parsed.username},
                 display_name = ${parsed.displayName},
                 preferred_city = ${parsed.preferredCity},
-                role_id = ${roleId}
+                role = ${parsed.role}
             WHERE id = ${id}
             RETURNING id
         `;
@@ -115,7 +99,7 @@ export async function updateAccount(
             username = ${parsed.username},
             display_name = ${parsed.displayName},
             preferred_city = ${parsed.preferredCity},
-            role_id = ${roleId},
+            role = ${parsed.role},
             password_hash = ${passwordHash}
         WHERE id = ${id}
         RETURNING id
@@ -142,11 +126,10 @@ export async function getAccountByIdentifier(
     const sql = getDatabase();
     const rows = await sql`
         SELECT a.id, a.email, a.username, a.display_name AS "displayName",
-            a.preferred_city AS "preferredCity", r.name AS "role",
+            a.preferred_city AS "preferredCity", a.role,
             a.created_at AS "createdAt",
             a.password_hash AS "passwordHash"
         FROM accounts a
-        JOIN roles r ON r.id = a.role_id
         WHERE lower(a.email) = lower(${identifier})
             OR lower(a.username) = lower(${identifier})
     `;

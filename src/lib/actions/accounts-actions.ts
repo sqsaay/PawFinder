@@ -23,7 +23,7 @@ export async function getAccountByEmailAction(email: string) {
     return getAccountByEmail(email);
 }
 
-export async function createAccountAction(account: NewAccountInput) {
+export async function registerAction(account: NewAccountInput) {
     return createAccount(account);
 }
 
@@ -38,7 +38,7 @@ export async function deleteAccountAction(id: number) {
     return deleteAccount(id);
 }
 
-export async function verifyAccountCredentialsAction(login: LoginAccountInput) {
+export async function loginAction(login: LoginAccountInput) {
     const parsed = validateNewData("loginAccount", login);
     if (!parsed.success) return null;
     const account = await getAccountByIdentifier(parsed.data.identifier);

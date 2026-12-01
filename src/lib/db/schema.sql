@@ -1,20 +1,13 @@
 -- Intended for a new, empty PostgreSQL database. Review before running.
 BEGIN;
 
-CREATE TABLE roles (
-    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name text NOT NULL UNIQUE CHECK (name IN ('USER', 'ADMIN'))
-);
-
-INSERT INTO roles (name) VALUES ('USER'), ('ADMIN');
-
 CREATE TABLE accounts (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email text NOT NULL UNIQUE CHECK (length(trim(email)) > 0),
     username text NOT NULL UNIQUE CHECK (username ~ '^[a-zA-Z0-9_]{3,30}$'),
     display_name text NOT NULL CHECK (length(trim(display_name)) > 0),
     preferred_city text,
-    role_id integer NOT NULL DEFAULT 1 REFERENCES roles(id),
+    role text NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN')),
     password_hash text NOT NULL CHECK (length(password_hash) > 0),
     created_at timestamptz NOT NULL DEFAULT now()
 );
