@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ConversationList from "@/components/messaging/ConversationList";
 
 export default function InboxPage() {
     return (
@@ -16,16 +17,7 @@ export default function InboxPage() {
                 </p>
             </header>
 
-            <div className="space-y-3">
-                <div className="rounded-xl border border-border bg-surface p-4 hover:bg-background sm:p-5">
-                    <p className="text-sm font-semibold text-foreground">
-                        No messages yet
-                    </p>
-                    <p className="mt-1 text-sm text-muted">
-                        Your conversations will appear here.
-                    </p>
-                </div>
-            </div>
+            <ConversationList />
 
             <div className="pt-4">
                 <Link
