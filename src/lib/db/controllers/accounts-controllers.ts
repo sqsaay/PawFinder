@@ -111,7 +111,7 @@ export async function updateAccount(
             403,
         );
     }
-    return updateAccountByAccountId(request, idParam, account.id);
+    return updateAccountByAccountId(request, idParam, account.id, account.role);
 }
 
 export async function deleteAccount(
@@ -154,7 +154,12 @@ export async function updateMe(request: Request) {
             401,
         );
     }
-    return updateAccountByAccountId(request, String(account.id), account.id);
+    return updateAccountByAccountId(
+        request,
+        String(account.id),
+        account.id,
+        account.role,
+    );
 }
 
 export async function deleteMe(_request: Request) {
@@ -208,17 +213,22 @@ export async function registerAccount(request: Request) {
         });
         return getApiResponse(201, "Account registered successfully.", account);
     } catch (error) {
-        if (isDuplicateError(error, "accounts_email_key")) {
+        if (isDuplicateError(error)) {
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "constraint" in error &&
+                String(error.constraint).toLowerCase().includes("username")
+            ) {
+                return getErrorResponse(
+                    "DUPLICATE_USERNAME",
+                    "An account already exists with that username.",
+                    409,
+                );
+            }
             return getErrorResponse(
                 "DUPLICATE_ACCOUNT",
                 "An account already exists with that email.",
-                409,
-            );
-        }
-        if (isDuplicateError(error, "accounts_username_key")) {
-            return getErrorResponse(
-                "DUPLICATE_USERNAME",
-                "An account already exists with that username.",
                 409,
             );
         }
@@ -235,6 +245,7 @@ export async function updateAccountByAccountId(
     request: Request,
     idParam: string,
     accountId: number,
+    accountRole: "USER" | "ADMIN",
 ) {
     return runAccountOperation(accountId, async () => {
         const id = parseId(idParam);
@@ -251,6 +262,21 @@ export async function updateAccountByAccountId(
         if (!parsed.success) {
             return getValidationErrorResponse("INVALID_ACCOUNT", parsed.error);
         }
+        const existing = await findAccountById(id);
+        if (!existing) {
+            return getErrorResponse(
+                "ACCOUNT_NOT_FOUND",
+                "No account was found with that ID.",
+                404,
+            );
+        }
+        if (accountRole !== "ADMIN" && parsed.data.role !== existing.role) {
+            return getErrorResponse(
+                "ROLE_CHANGE_FORBIDDEN",
+                "You may not change account roles.",
+                403,
+            );
+        }
         try {
             const account = await replaceAccount(id, parsed.data);
             if (!account) {
@@ -266,17 +292,22 @@ export async function updateAccountByAccountId(
                 account,
             );
         } catch (error) {
-            if (isDuplicateError(error, "accounts_email_key")) {
+            if (isDuplicateError(error)) {
+                if (
+                    typeof error === "object" &&
+                    error !== null &&
+                    "constraint" in error &&
+                    String(error.constraint).toLowerCase().includes("username")
+                ) {
+                    return getErrorResponse(
+                        "DUPLICATE_USERNAME",
+                        "That username belongs to another account.",
+                        409,
+                    );
+                }
                 return getErrorResponse(
                     "DUPLICATE_ACCOUNT",
                     "That email belongs to another account.",
-                    409,
-                );
-            }
-            if (isDuplicateError(error, "accounts_username_key")) {
-                return getErrorResponse(
-                    "DUPLICATE_USERNAME",
-                    "That username belongs to another account.",
                     409,
                 );
             }

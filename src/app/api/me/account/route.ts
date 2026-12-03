@@ -29,6 +29,10 @@
  *         description: Account not found.
  *       "409":
  *         description: The email belongs to another account.
+ *       "409":
+ *         description: The username belongs to another account.
+ *       "403":
+ *         description: The signed-in user may not change their account role.
  *       "415":
  *         description: Expected application/json.
  *       "500":

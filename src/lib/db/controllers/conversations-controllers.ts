@@ -121,12 +121,7 @@ export async function createConversationForAccount(
                 conversation,
             );
         } catch (error) {
-            if (
-                isDuplicateError(
-                    error,
-                    "conversations_report_id_initiator_id_key",
-                )
-            ) {
+            if (isDuplicateError(error)) {
                 return getErrorResponse(
                     "CONVERSATION_EXISTS",
                     "A conversation for this report already exists.",
