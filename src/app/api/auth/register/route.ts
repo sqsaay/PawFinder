@@ -16,4 +16,4 @@
  *       "500":
  *         description: Internal server error.
  */
-export { register as POST } from "@/lib/db/controllers/accounts-controllers";
+export { registerAccount as POST } from "@/lib/db/controllers/accounts-controllers";

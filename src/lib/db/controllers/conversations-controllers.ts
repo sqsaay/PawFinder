@@ -23,7 +23,15 @@ export async function getConversations() {
             401,
         );
     }
-    return getConversationsForAccount(account.id);
+    const accountId = account.id;
+    return runAccountOperation(accountId, async () => {
+        const conversations = await listConversations(accountId);
+        return getApiResponse(
+            200,
+            "Conversations retrieved successfully.",
+            conversations,
+        );
+    });
 }
 
 export async function getConversation(
@@ -38,36 +46,8 @@ export async function getConversation(
             401,
         );
     }
-    return getConversationForAccount((await params).id, account.id);
-}
-
-export async function createConversation(request: Request) {
-    const account = await getSessionAccount();
-    if (!account) {
-        return getErrorResponse(
-            "UNAUTHORIZED",
-            "Authentication is required.",
-            401,
-        );
-    }
-    return createConversationForAccount(request, account.id);
-}
-
-export async function getConversationsForAccount(accountId: number) {
-    return runAccountOperation(accountId, async () => {
-        const conversations = await listConversations(accountId);
-        return getApiResponse(
-            200,
-            "Conversations retrieved successfully.",
-            conversations,
-        );
-    });
-}
-
-export async function getConversationForAccount(
-    idParam: string,
-    accountId: number,
-) {
+    const idParam = (await params).id;
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
@@ -91,10 +71,16 @@ export async function getConversationForAccount(
     });
 }
 
-export async function createConversationForAccount(
-    request: Request,
-    accountId: number,
-) {
+export async function createConversation(request: Request) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const body = await readJsonBody(request);
         if ("response" in body) return body.response;

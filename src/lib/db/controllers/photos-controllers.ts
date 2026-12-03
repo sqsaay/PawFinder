@@ -60,34 +60,8 @@ export async function createPhoto(
             401,
         );
     }
-    return createPhotoForAccount(request, (await params).id, account.id);
-}
-
-export async function deletePhoto(
-    _request: Request,
-    { params }: { params: Promise<{ id: string; photoId: string }> },
-) {
-    const account = await getSessionAccount();
-    if (!account) {
-        return getErrorResponse(
-            "UNAUTHORIZED",
-            "Authentication is required.",
-            401,
-        );
-    }
-    const routeParams = await params;
-    return deletePhotoForAccount(
-        routeParams.id,
-        routeParams.photoId,
-        account.id,
-    );
-}
-
-export async function createPhotoForAccount(
-    request: Request,
-    idParam: string,
-    accountId: number,
-) {
+    const idParam = (await params).id;
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
@@ -116,11 +90,20 @@ export async function createPhotoForAccount(
     });
 }
 
-export async function deletePhotoForAccount(
-    idParam: string,
-    photoIdParam: string,
-    accountId: number,
+export async function deletePhoto(
+    _request: Request,
+    { params }: { params: Promise<{ id: string; photoId: string }> },
 ) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const { id: idParam, photoId: photoIdParam } = await params;
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const id = parseId(idParam);
         const photoId = parseId(photoIdParam);
@@ -144,5 +127,3 @@ export async function deletePhotoForAccount(
         );
     });
 }
-
-export const getPhotos = getAllPhotos;

@@ -135,17 +135,32 @@ export async function getReportById(
         );
     }
 }
-export async function getReportsByAccountId(accountId: number) {
+export async function getMyReports() {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const reports = await findReportsByAuthor(accountId);
         return getApiResponse(200, "Reports retrieved successfully.", reports);
     });
 }
 
-export async function createReportForAccount(
-    request: Request,
-    accountId: number,
-) {
+export async function createReport(request: Request) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const body = await readJsonBody(request);
         if ("response" in body) return body.response;
@@ -157,11 +172,20 @@ export async function createReportForAccount(
     });
 }
 
-export async function updateReportByAccountId(
+export async function updateReport(
     request: Request,
-    idParam: string,
-    accountId: number,
+    { params }: { params: Promise<{ id: string }> },
 ) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
@@ -186,10 +210,20 @@ export async function updateReportByAccountId(
     });
 }
 
-export async function deleteReportForAccount(
-    idParam: string,
-    accountId: number,
+export async function deleteReport(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
 ) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
@@ -207,61 +241,4 @@ export async function deleteReportForAccount(
             );
         return getApiResponse(200, "Report deleted successfully.", null);
     });
-}
-
-export const getReports = getAllReports;
-export const getReport = getReportById;
-
-export async function createReport(request: Request) {
-    const account = await getSessionAccount();
-    if (!account) {
-        return getErrorResponse(
-            "UNAUTHORIZED",
-            "Authentication is required.",
-            401,
-        );
-    }
-    return createReportForAccount(request, account.id);
-}
-
-export async function updateReport(
-    request: Request,
-    { params }: { params: Promise<{ id: string }> },
-) {
-    const account = await getSessionAccount();
-    if (!account) {
-        return getErrorResponse(
-            "UNAUTHORIZED",
-            "Authentication is required.",
-            401,
-        );
-    }
-    return updateReportByAccountId(request, (await params).id, account.id);
-}
-
-export async function deleteReport(
-    _request: Request,
-    { params }: { params: Promise<{ id: string }> },
-) {
-    const account = await getSessionAccount();
-    if (!account) {
-        return getErrorResponse(
-            "UNAUTHORIZED",
-            "Authentication is required.",
-            401,
-        );
-    }
-    return deleteReportForAccount((await params).id, account.id);
-}
-
-export async function getMyReports() {
-    const account = await getSessionAccount();
-    if (!account) {
-        return getErrorResponse(
-            "UNAUTHORIZED",
-            "Authentication is required.",
-            401,
-        );
-    }
-    return getReportsByAccountId(account.id);
 }

@@ -311,6 +311,6 @@
  *         description: Internal server error.
  */
 export {
-    getReports as GET,
+    getAllReports as GET,
     createReport as POST,
 } from "@/lib/db/controllers/reports-controllers";

@@ -119,5 +119,5 @@
  */
 export {
     getAccount as GET,
-    register as POST,
+    registerAccount as POST,
 } from "@/lib/db/controllers/accounts-controllers";

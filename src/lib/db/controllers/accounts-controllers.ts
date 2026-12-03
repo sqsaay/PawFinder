@@ -48,10 +48,6 @@ export async function getMe() {
     return getAccountByAccountId(String(account.id), account.id);
 }
 
-export async function register(request: Request) {
-    return registerAccount(request);
-}
-
 export async function getAccountByIdRoute(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -174,7 +170,7 @@ export async function deleteMe(_request: Request) {
     return deleteAccountByAccountId(String(account.id), account.id);
 }
 
-export async function getAccountByAccountId(
+async function getAccountByAccountId(
     idParam: string,
     accountId: number,
 ) {
@@ -241,7 +237,7 @@ export async function registerAccount(request: Request) {
     }
 }
 
-export async function updateAccountByAccountId(
+async function updateAccountByAccountId(
     request: Request,
     idParam: string,
     accountId: number,
@@ -316,7 +312,7 @@ export async function updateAccountByAccountId(
     });
 }
 
-export async function deleteAccountByAccountId(
+async function deleteAccountByAccountId(
     idParam: string,
     accountId: number,
 ) {

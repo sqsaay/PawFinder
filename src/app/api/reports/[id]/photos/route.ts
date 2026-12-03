@@ -40,6 +40,6 @@
  *         description: Internal server error.
  */
 export {
-    getPhotos as GET,
+    getAllPhotos as GET,
     createPhoto as POST,
 } from "@/lib/db/controllers/photos-controllers";

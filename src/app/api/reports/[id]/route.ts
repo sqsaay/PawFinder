@@ -59,7 +59,7 @@
  *         description: The signed-in account does not own the report.
  */
 export {
-    getReport as GET,
+    getReportById as GET,
     updateReport as PUT,
     deleteReport as DELETE,
 } from "@/lib/db/controllers/reports-controllers";

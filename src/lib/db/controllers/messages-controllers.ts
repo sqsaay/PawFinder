@@ -26,28 +26,8 @@ export async function getMessages(
             401,
         );
     }
-    return getMessagesForAccount((await params).id, account.id);
-}
-
-export async function createMessage(
-    request: Request,
-    { params }: { params: Promise<{ id: string }> },
-) {
-    const account = await getSessionAccount();
-    if (!account) {
-        return getErrorResponse(
-            "UNAUTHORIZED",
-            "Authentication is required.",
-            401,
-        );
-    }
-    return createMessageForAccount(request, (await params).id, account.id);
-}
-
-export async function getMessagesForAccount(
-    idParam: string,
-    accountId: number,
-) {
+    const idParam = (await params).id;
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
@@ -71,11 +51,20 @@ export async function getMessagesForAccount(
     });
 }
 
-export async function createMessageForAccount(
+export async function createMessage(
     request: Request,
-    idParam: string,
-    accountId: number,
+    { params }: { params: Promise<{ id: string }> },
 ) {
+    const account = await getSessionAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const accountId = account.id;
     return runAccountOperation(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
