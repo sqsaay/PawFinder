@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense, useEffect, useState } from "react";
 import NavLinks from "./NavLinks";
 import type { Session } from "next-auth";
@@ -62,17 +61,8 @@ export default function Header({ session }: { session: Session | null }) {
                         href="/"
                         className="flex items-center gap-3 text-lg font-bold tracking-tight text-foreground"
                     >
-                        <Image
-                            src="/images/logoGoesHere"
-                            alt="logoGoesHere"
-                            width={44}
-                            height={44}
-                            className="shrink-0"
-                        />
-                    </Link>
-                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                         PawFinder
-                    </p>
+                    </Link>
                 </div>
                 <Suspense fallback={<div className="h-10 w-10 lg:hidden" />}>
                     <NavLinks isAuthenticated={Boolean(session)} />

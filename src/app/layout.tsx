@@ -2,6 +2,7 @@
 
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
 };
 
 async function HeaderWithSession() {
+    await connection();
     const session = await auth();
     return <Header session={session} />;
 }
