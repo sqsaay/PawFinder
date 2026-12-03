@@ -20,10 +20,10 @@ export async function getAccountById(
 ): Promise<ExistingAccount | null> {
     const sql = getDatabase();
     const rows = await sql`
-        SELECT a.id, a.email, a.username, a.display_name AS "displayName",
-            a.preferred_city AS "preferredCity", a.role,
-            a.created_at AS "createdAt"
-        FROM accounts a
+        SELECT a.id, a.email, a.username, a.displayname AS "displayName",
+            a.preferredcity AS "preferredCity", a.role,
+            a.createdat AS "createdAt"
+        FROM "Account" a
         WHERE a.id = ${id}
     `;
     if (rows.length === 0) return null;
@@ -37,10 +37,10 @@ export async function getAccountByEmail(
 ): Promise<ExistingAccount | null> {
     const sql = getDatabase();
     const rows = await sql`
-        SELECT a.id, a.email, a.username, a.display_name AS "displayName",
-            a.preferred_city AS "preferredCity", a.role,
-            a.created_at AS "createdAt"
-        FROM accounts a
+        SELECT a.id, a.email, a.username, a.displayname AS "displayName",
+            a.preferredcity AS "preferredCity", a.role,
+            a.createdat AS "createdAt"
+        FROM "Account" a
         WHERE lower(a.email) = lower(${email})
     `;
     if (rows.length === 0) return null;
@@ -50,11 +50,11 @@ export async function getAccountByEmail(
 export async function getAccounts(): Promise<ExistingAccount[]> {
     const sql = getDatabase();
     const rows = await sql`
-        SELECT a.id, a.email, a.username, a.display_name AS "displayName",
-            a.preferred_city AS "preferredCity", a.role,
-            a.created_at AS "createdAt"
-        FROM accounts a
-        ORDER BY a.created_at DESC, a.id DESC
+        SELECT a.id, a.email, a.username, a.displayname AS "displayName",
+            a.preferredcity AS "preferredCity", a.role,
+            a.createdat AS "createdAt"
+        FROM "Account" a
+        ORDER BY a.createdat DESC, a.id DESC
     `;
     return existingAccountSchema.array().parse(rows);
 }
@@ -68,7 +68,7 @@ export async function createAccount(
     const passwordHash = await bcrypt.hash(parsed.password, 12);
     const sql = getDatabase();
     const rows = await sql`
-        INSERT INTO accounts (email, username, display_name, preferred_city, role, password_hash)
+        INSERT INTO "Account" (email, username, displayname, preferredcity, role, passwordhash)
         VALUES (${parsed.email}, ${parsed.username}, ${parsed.displayName}, ${parsed.preferredCity}, ${parsed.role}, ${passwordHash})
         RETURNING id
     `;
@@ -93,11 +93,11 @@ export async function updateAccount(
     }
     if (passwordHash === null) {
         const rows = await sql`
-            UPDATE accounts
+            UPDATE "Account"
             SET email = ${parsed.email},
                 username = ${parsed.username},
-                display_name = ${parsed.displayName},
-                preferred_city = ${parsed.preferredCity},
+                displayname = ${parsed.displayName},
+                preferredcity = ${parsed.preferredCity},
                 role = ${parsed.role}
             WHERE id = ${id}
             RETURNING id
@@ -106,13 +106,13 @@ export async function updateAccount(
         return getAccountById(id);
     }
     const rows = await sql`
-        UPDATE accounts
+        UPDATE "Account"
         SET email = ${parsed.email},
             username = ${parsed.username},
-            display_name = ${parsed.displayName},
-            preferred_city = ${parsed.preferredCity},
+            displayname = ${parsed.displayName},
+            preferredcity = ${parsed.preferredCity},
             role = ${parsed.role},
-            password_hash = ${passwordHash}
+            passwordhash = ${passwordHash}
         WHERE id = ${id}
         RETURNING id
     `;
@@ -125,7 +125,7 @@ export async function updateAccount(
 export async function deleteAccount(id: number): Promise<boolean> {
     const sql = getDatabase();
     const rows = await sql`
-        DELETE FROM accounts WHERE id = ${id} RETURNING id
+        DELETE FROM "Account" WHERE id = ${id} RETURNING id
     `;
     return rows.length > 0;
 }
@@ -137,11 +137,11 @@ export async function getAccountByIdentifier(
 ): Promise<CredentialAccount | null> {
     const sql = getDatabase();
     const rows = await sql`
-        SELECT a.id, a.email, a.username, a.display_name AS "displayName",
-            a.preferred_city AS "preferredCity", a.role,
-            a.created_at AS "createdAt",
-            a.password_hash AS "passwordHash"
-        FROM accounts a
+        SELECT a.id, a.email, a.username, a.displayname AS "displayName",
+            a.preferredcity AS "preferredCity", a.role,
+            a.createdat AS "createdAt",
+            a.passwordhash AS "passwordHash"
+        FROM "Account" a
         WHERE lower(a.email) = lower(${identifier})
             OR lower(a.username) = lower(${identifier})
     `;

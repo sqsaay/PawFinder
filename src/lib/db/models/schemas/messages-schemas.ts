@@ -23,8 +23,15 @@ export const existingMessageSchema = newMessageSchema
                 if (date === null) return null;
                 return date.toISOString();
             }),
+        read: z.boolean().optional(),
     })
-    .transform((message) => ({
-        ...message,
-        read: message.readAt !== null,
-    }));
+    .transform((message) => {
+        let read = message.read;
+        if (read === undefined) {
+            read = message.readAt !== null;
+        }
+        return {
+            ...message,
+            read,
+        };
+    });

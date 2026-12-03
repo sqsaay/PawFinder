@@ -1,8 +1,6 @@
 // This module defines Zod schemas for validating report payloads and database rows.
 import { z } from "zod";
 
-
-
 // This schema validates report payloads, including required fields and date formats.
 // This schema is used to validate incoming report data before it is stored in the database.
 // Example use would be validating a report payload before creating or updating a report.
@@ -33,6 +31,8 @@ export const existingReportSchema = newReportSchema.extend({
     id: z.number().int().positive(),
     authorId: z.number().int().positive(),
     occurredAt: z.coerce.date().transform((date) => date.toISOString()),
+    latitude: z.coerce.number().min(-90).max(90),
+    longitude: z.coerce.number().min(-180).max(180),
     createdAt: z.coerce.date().transform((date) => date.toISOString()),
     updatedAt: z.coerce.date().transform((date) => date.toISOString()),
 });

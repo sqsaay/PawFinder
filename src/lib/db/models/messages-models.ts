@@ -12,11 +12,11 @@ export async function getAllMessages(
 ): Promise<ExistingMessage[]> {
     const sql = getDatabase();
     const rows = await sql`
-        SELECT m.id, m.conversation_id AS "conversationId", m.sender_id AS "senderId",
-            m.body, m.sent_at AS "sentAt", m.read_at AS "readAt"
-        FROM messages m JOIN conversations c ON c.id = m.conversation_id
-        WHERE c.id = ${conversationId} AND (c.initiator_id = ${accountId} OR c.author_id = ${accountId})
-        ORDER BY m.sent_at, m.id
+        SELECT m.id, m.conversationid AS "conversationId", m.senderid AS "senderId",
+            m.body, m.sentat AS "sentAt", m.readat AS "readAt", m.read
+        FROM "Message" m JOIN "Conversation" c ON c.id = m.conversationid
+        WHERE c.id = ${conversationId} AND (c.initiatorid = ${accountId} OR c.authorid = ${accountId})
+        ORDER BY m.sentat, m.id
     `;
     return existingMessageSchema.array().parse(rows);
 }
@@ -30,11 +30,11 @@ export async function createMessage(
     message = newMessageSchema.parse(message);
     const sql = getDatabase();
     const rows = await sql`
-        INSERT INTO messages (conversation_id, sender_id, body)
-        SELECT id, ${senderId}, ${message.body} FROM conversations
-        WHERE id = ${conversationId} AND (initiator_id = ${senderId} OR author_id = ${senderId})
-        RETURNING id, conversation_id AS "conversationId", sender_id AS "senderId",
-            body, sent_at AS "sentAt", read_at AS "readAt"
+        INSERT INTO "Message" (conversationid, senderid, body, read)
+        SELECT id, ${senderId}, ${message.body}, false FROM "Conversation"
+        WHERE id = ${conversationId} AND (initiatorid = ${senderId} OR authorid = ${senderId})
+        RETURNING id, conversationid AS "conversationId", senderid AS "senderId",
+            body, sentat AS "sentAt", readat AS "readAt", read
     `;
     if (!rows[0]) return null;
     return existingMessageSchema.parse(rows[0]);
@@ -47,13 +47,13 @@ export async function updateMessageById(
 ): Promise<ExistingMessage | null> {
     const sql = getDatabase();
     const rows = await sql`
-        UPDATE messages AS m SET read_at = COALESCE(m.read_at, now())
-        FROM conversations c
-        WHERE m.id = ${messageId} AND c.id = m.conversation_id
-            AND (c.initiator_id = ${accountId} OR c.author_id = ${accountId})
-            AND m.sender_id <> ${accountId}
-        RETURNING m.id, m.conversation_id AS "conversationId", m.sender_id AS "senderId",
-            m.body, m.sent_at AS "sentAt", m.read_at AS "readAt"
+        UPDATE "Message" AS m SET readat = COALESCE(m.readat, now()), read = true
+        FROM "Conversation" c
+        WHERE m.id = ${messageId} AND c.id = m.conversationid
+            AND (c.initiatorid = ${accountId} OR c.authorid = ${accountId})
+            AND m.senderid <> ${accountId}
+        RETURNING m.id, m.conversationid AS "conversationId", m.senderid AS "senderId",
+            m.body, m.sentat AS "sentAt", m.readat AS "readAt", m.read
     `;
     if (!rows[0]) return null;
     return existingMessageSchema.parse(rows[0]);

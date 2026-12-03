@@ -11,9 +11,9 @@ export async function getPhotosByReportId(
 ): Promise<ExistingPhoto[]> {
     const sql = getDatabase();
     const rows = await sql`
-        SELECT id, report_id AS "reportId", storage_key AS "storageKey",
-            alt_text AS "altText", sort_order AS "sortOrder", created_at AS "createdAt"
-        FROM photos WHERE report_id = ${reportId} ORDER BY sort_order, id
+        SELECT id, reportid AS "reportId", storagekey AS "storageKey",
+            alttext AS "altText", sortorder AS "sortOrder", createdat AS "createdAt"
+        FROM "Photo" WHERE reportid = ${reportId} ORDER BY sortorder, id
     `;
     return existingPhotoSchema.array().parse(rows);
 }
@@ -27,11 +27,11 @@ export async function createPhoto(
     photo = newPhotoSchema.parse(photo);
     const sql = getDatabase();
     const rows = await sql`
-        INSERT INTO photos (report_id, storage_key, alt_text, sort_order)
+        INSERT INTO "Photo" (reportid, storagekey, alttext, sortorder)
         SELECT id, ${photo.storageKey}, ${photo.altText}, ${photo.sortOrder}
-        FROM reports WHERE id = ${reportId} AND author_id = ${authorId}
-        RETURNING id, report_id AS "reportId", storage_key AS "storageKey",
-            alt_text AS "altText", sort_order AS "sortOrder", created_at AS "createdAt"
+        FROM "Report" WHERE id = ${reportId} AND authorid = ${authorId}
+        RETURNING id, reportid AS "reportId", storagekey AS "storageKey",
+            alttext AS "altText", sortorder AS "sortOrder", createdat AS "createdAt"
     `;
     if (!rows[0]) return null;
     return existingPhotoSchema.parse(rows[0]);
@@ -45,10 +45,10 @@ export async function deletePhotoById(
 ): Promise<boolean> {
     const sql = getDatabase();
     const rows = await sql`
-        DELETE FROM photos USING reports
-        WHERE photos.id = ${id} AND photos.report_id = ${reportId}
-            AND reports.id = photos.report_id AND reports.author_id = ${authorId}
-        RETURNING photos.id
+        DELETE FROM "Photo" p USING "Report" r
+        WHERE p.id = ${id} AND p.reportid = ${reportId}
+            AND r.id = p.reportid AND r.authorid = ${authorId}
+        RETURNING p.id
     `;
     return rows.length > 0;
 }
