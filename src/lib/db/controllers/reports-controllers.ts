@@ -4,9 +4,9 @@ import {
     parseId,
     readJsonBody,
     getValidationErrorResponse,
-    runAccountOperation,
-    getSessionAccount,
+    validateAccountId           ,
 } from "@/lib/utils/helpers";
+import { getCurrentAccount } from "@/lib/auth/access";
 import { isValidPositiveInteger, validateNewData } from "@/lib/utils/validate";
 import {
     getReportById as findReportById,
@@ -136,7 +136,7 @@ export async function getReportById(
     }
 }
 export async function getMyReports() {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -145,14 +145,14 @@ export async function getMyReports() {
         );
     }
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const reports = await findReportsByAuthor(accountId);
         return getApiResponse(200, "Reports retrieved successfully.", reports);
     });
 }
 
 export async function createReport(request: Request) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -161,7 +161,7 @@ export async function createReport(request: Request) {
         );
     }
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const body = await readJsonBody(request);
         if ("response" in body) return body.response;
         const parsed = validateNewData("report", body.data);
@@ -176,7 +176,7 @@ export async function updateReport(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -186,7 +186,7 @@ export async function updateReport(
     }
     const idParam = (await params).id;
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(
@@ -214,7 +214,7 @@ export async function deleteReport(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -224,7 +224,7 @@ export async function deleteReport(
     }
     const idParam = (await params).id;
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(

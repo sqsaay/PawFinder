@@ -4,9 +4,9 @@ import {
     parseId,
     readJsonBody,
     getValidationErrorResponse,
-    runAccountOperation,
-    getSessionAccount,
+    validateAccountId,
 } from "@/lib/utils/helpers";
+import { getCurrentAccount } from "@/lib/auth/access";
 import { getReportById } from "@/lib/db/models/reports-models";
 import { validateNewData } from "@/lib/utils/validate";
 import {
@@ -52,7 +52,7 @@ export async function createPhoto(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -62,7 +62,7 @@ export async function createPhoto(
     }
     const idParam = (await params).id;
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(
@@ -94,7 +94,7 @@ export async function deletePhoto(
     _request: Request,
     { params }: { params: Promise<{ id: string; photoId: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -104,7 +104,7 @@ export async function deletePhoto(
     }
     const { id: idParam, photoId: photoIdParam } = await params;
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         const photoId = parseId(photoIdParam);
         if (id === null || photoId === null)

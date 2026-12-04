@@ -1,12 +1,12 @@
 import {
-    runAccountOperation,
+    validateAccountId,
     getApiResponse,
     getErrorResponse,
     readJsonBody,
     getValidationErrorResponse,
     parseId,
-    getSessionAccount,
 } from "@/lib/utils/helpers";
+import { getCurrentAccount } from "@/lib/auth/access";
 import { isDuplicateError, validateNewData } from "@/lib/utils/validate";
 import {
     getAllConversations as listConversations,
@@ -15,7 +15,7 @@ import {
 } from "@/lib/db/models/conversations-models";
 
 export async function getConversations() {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -24,7 +24,7 @@ export async function getConversations() {
         );
     }
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const conversations = await listConversations(accountId);
         return getApiResponse(
             200,
@@ -38,7 +38,7 @@ export async function getConversation(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -48,7 +48,7 @@ export async function getConversation(
     }
     const idParam = (await params).id;
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(
@@ -72,7 +72,7 @@ export async function getConversation(
 }
 
 export async function createConversation(request: Request) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -81,7 +81,7 @@ export async function createConversation(request: Request) {
         );
     }
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const body = await readJsonBody(request);
         if ("response" in body) return body.response;
         const parsed = validateNewData("conversation", body.data);

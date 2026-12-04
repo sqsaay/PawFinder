@@ -1,12 +1,12 @@
 import {
-    runAccountOperation,
+    validateAccountId,
     getApiResponse,
     getErrorResponse,
     readJsonBody,
     getValidationErrorResponse,
     parseId,
-    getSessionAccount,
 } from "@/lib/utils/helpers";
+import { getCurrentAccount } from "@/lib/auth/access";
 import { getConversationById } from "@/lib/db/models/conversations-models";
 import { validateNewData } from "@/lib/utils/validate";
 import {
@@ -18,7 +18,7 @@ export async function getMessages(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -28,7 +28,7 @@ export async function getMessages(
     }
     const idParam = (await params).id;
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(
@@ -55,7 +55,7 @@ export async function createMessage(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -65,7 +65,7 @@ export async function createMessage(
     }
     const idParam = (await params).id;
     const accountId = account.id;
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(

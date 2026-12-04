@@ -4,9 +4,12 @@ import {
     parseId,
     readJsonBody,
     getValidationErrorResponse,
-    runAccountOperation,
-    getSessionAccount,
+    validateAccountId,
 } from "@/lib/utils/helpers";
+import {
+    canManageAccounts,
+    getCurrentAccount,
+} from "@/lib/auth/access";
 import { validateNewData, isDuplicateError } from "@/lib/utils/validate";
 import {
     createAccount as insertAccount,
@@ -17,7 +20,7 @@ import {
 } from "@/lib/db/models/accounts-models";
 
 export async function getAccount() {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -25,7 +28,7 @@ export async function getAccount() {
             401,
         );
     }
-    if (account.role !== "ADMIN") {
+    if (!canManageAccounts(account.role)) {
         return getErrorResponse(
             "FORBIDDEN",
             "Administrator access is required.",
@@ -37,7 +40,7 @@ export async function getAccount() {
 }
 
 export async function getMe() {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -52,7 +55,7 @@ export async function getAccountByIdRoute(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -69,7 +72,7 @@ export async function getAccountByIdRoute(
             400,
         );
     }
-    if (account.role !== "ADMIN" && account.id !== id) {
+    if (!canManageAccounts(account.role) && account.id !== id) {
         return getErrorResponse(
             "FORBIDDEN",
             "You may view only your own account.",
@@ -83,7 +86,7 @@ export async function updateAccount(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -100,7 +103,7 @@ export async function updateAccount(
             400,
         );
     }
-    if (account.role !== "ADMIN" && account.id !== id) {
+    if (!canManageAccounts(account.role) && account.id !== id) {
         return getErrorResponse(
             "FORBIDDEN",
             "You may update only your own account.",
@@ -114,7 +117,7 @@ export async function deleteAccount(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -131,7 +134,7 @@ export async function deleteAccount(
             400,
         );
     }
-    if (account.role !== "ADMIN" && account.id !== id) {
+    if (!canManageAccounts(account.role) && account.id !== id) {
         return getErrorResponse(
             "FORBIDDEN",
             "You may delete only your own account.",
@@ -142,7 +145,7 @@ export async function deleteAccount(
 }
 
 export async function updateMe(request: Request) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -159,7 +162,7 @@ export async function updateMe(request: Request) {
 }
 
 export async function deleteMe(_request: Request) {
-    const account = await getSessionAccount();
+    const account = await getCurrentAccount();
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -174,7 +177,7 @@ async function getAccountByAccountId(
     idParam: string,
     accountId: number,
 ) {
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null) {
             return getErrorResponse(
@@ -243,7 +246,7 @@ async function updateAccountByAccountId(
     accountId: number,
     accountRole: "USER" | "ADMIN",
 ) {
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null) {
             return getErrorResponse(
@@ -266,7 +269,10 @@ async function updateAccountByAccountId(
                 404,
             );
         }
-        if (accountRole !== "ADMIN" && parsed.data.role !== existing.role) {
+        if (
+            !canManageAccounts(accountRole) &&
+            parsed.data.role !== existing.role
+        ) {
             return getErrorResponse(
                 "ROLE_CHANGE_FORBIDDEN",
                 "You may not change account roles.",
@@ -316,7 +322,7 @@ async function deleteAccountByAccountId(
     idParam: string,
     accountId: number,
 ) {
-    return runAccountOperation(accountId, async () => {
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null) {
             return getErrorResponse(

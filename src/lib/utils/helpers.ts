@@ -4,7 +4,6 @@ import type {
     ApiResponseError,
 } from "@/types/api-responses-types";
 import { isValidPositiveInteger } from "@/lib/utils/validate";
-import { auth } from "@/lib/auth/auth";
 
 // Extract a string value from FormData.
 // Example use is to retrieve a text field from a form, returning an empty string if it is missing or not a string.
@@ -128,7 +127,7 @@ export function protectedEndpointUnavailable() {
 
 // Validate the account ID, run the operation, and return a standardized error response if it fails.
 // Example use is to validate an account ID before running an operation and return a 500 response if it fails.
-export async function runAccountOperation(
+export async function validateAccountId(
     accountId: number,
     operation: () => Promise<Response>,
 ) {
@@ -152,15 +151,3 @@ export async function runAccountOperation(
     }
 }
 
-// Get the authenticated session account, returning null if no user is signed in or the account ID is invalid.
-// Example use is to retrieve the current user's account details before running an account operation.
-export async function getSessionAccount() {
-    const session = await auth();
-    if (!session?.user) return null;
-    const id = parseId(String(session.user.id));
-    if (id === null) return null;
-    return {
-        ...session.user,
-        id,
-    };
-}
