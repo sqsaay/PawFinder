@@ -31,14 +31,12 @@ export default function RegisterPage() {
     return (
         <section
             aria-labelledby="register-title"
-            className="w-full rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8"
+            className="paw-panel w-full p-6 sm:p-9"
         >
-            <p className="text-sm font-semibold text-brand">
-                Join your community
-            </p>
+            <p className="paw-eyebrow">Join your community</p>
             <h1
                 id="register-title"
-                className="mt-2 text-3xl font-bold tracking-tight"
+                className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
             >
                 Create an account
             </h1>

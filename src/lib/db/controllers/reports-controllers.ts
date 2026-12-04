@@ -8,6 +8,7 @@ import {
 } from "@/lib/utils/helpers";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { isValidPositiveInteger, validateNewData } from "@/lib/utils/validate";
+import { parseReportFilters } from "@/lib/reports/report-filters";
 import {
     getReportById as findReportById,
     getReportsCount as findReportsCount,
@@ -22,6 +23,14 @@ import {
 export async function getAllReports(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
+        const parsedFilters = parseReportFilters(searchParams);
+        if (!parsedFilters.success) {
+            return getErrorResponse(
+                "INVALID_FILTERS",
+                parsedFilters.message,
+                400,
+            );
+        }
         const pageParam = searchParams.get("page");
         const limitParam = searchParams.get("limit");
         let page = 1;
@@ -60,8 +69,8 @@ export async function getAllReports(request: Request) {
         }
         const query = searchParams.get("query") || "";
         const [reports, totalItems] = await Promise.all([
-            findPaginatedReports(query, page, limit),
-            findReportsCount(query),
+            findPaginatedReports(query, page, limit, parsedFilters.filters),
+            findReportsCount(query, parsedFilters.filters),
         ]);
         const totalPages = Math.ceil(totalItems / limit);
         let startItem = 0;
@@ -81,6 +90,7 @@ export async function getAllReports(request: Request) {
         return getApiResponse(200, message, {
             reports,
             query: queryFilter,
+            filters: parsedFilters.filters,
             sort: { field: "date", order: "desc" },
             pagination: {
                 page,

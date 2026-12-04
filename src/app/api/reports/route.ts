@@ -274,6 +274,40 @@
  *         schema:
  *           type: string
  *         description: Case-insensitive literal search.
+ *       - name: section
+ *         in: query
+ *         schema:
+ *           type: string
+ *           enum: [missing, spotted]
+ *         description: Missing reports or Spotted/In temporary care reports.
+ *       - name: city
+ *         in: query
+ *         schema:
+ *           type: string
+ *         description: Exact city match; use all or omit to include all locations.
+ *       - name: species
+ *         in: query
+ *         schema:
+ *           type: string
+ *         description: Case-insensitive exact species match.
+ *       - name: dateFrom
+ *         in: query
+ *         schema:
+ *           type: string
+ *           format: date
+ *         description: Include reports occurring on or after this date.
+ *       - name: dateTo
+ *         in: query
+ *         schema:
+ *           type: string
+ *           format: date
+ *         description: Include reports occurring on or before this date.
+ *       - name: caseStatus
+ *         in: query
+ *         schema:
+ *           type: string
+ *           enum: [ACTIVE, RESOLVED]
+ *         description: Filter by case status.
  *       - name: page
  *         in: query
  *         schema:

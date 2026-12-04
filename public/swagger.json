@@ -12,7 +12,7 @@
     }
   ],
   "paths": {
-    "/api/reports": {
+    "/api/Report": {
       "get": {
         "tags": [
           "Reports"
@@ -84,7 +84,7 @@
         }
       }
     },
-    "/api/reports/{id}": {
+    "/api/Report/{id}": {
       "parameters": [
         {
           "name": "id",
@@ -175,7 +175,7 @@
         }
       }
     },
-    "/api/reports/{id}/photos": {
+    "/api/Report/{id}/Photo": {
       "parameters": [
         {
           "name": "id",
@@ -236,7 +236,7 @@
         }
       }
     },
-    "/api/reports/{id}/photos/{photoId}": {
+    "/api/Report/{id}/Photo/{photoid}": {
       "parameters": [
         {
           "name": "id",
@@ -284,7 +284,7 @@
         }
       }
     },
-    "/api/me/reports": {
+    "/api/me/Report": {
       "get": {
         "tags": [
           "Reports"
@@ -381,7 +381,7 @@
         }
       }
     },
-    "/api/conversations": {
+    "/api/Conversation": {
       "get": {
         "tags": [
           "Conversations"
@@ -434,7 +434,7 @@
         }
       }
     },
-    "/api/conversations/{id}": {
+    "/api/Conversation/{id}": {
       "parameters": [
         {
           "name": "id",
@@ -472,7 +472,7 @@
         }
       }
     },
-    "/api/conversations/{id}/messages": {
+    "/api/Conversation/{id}/Message": {
       "parameters": [
         {
           "name": "id",

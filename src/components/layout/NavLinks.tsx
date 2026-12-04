@@ -6,10 +6,11 @@ import { signOutAction } from "@/lib/actions/accounts-actions";
 // Styles for navigation links
 // It is easier to read when separated from the component logic and easier to maintain
 const linkStyles =
-    "block min-h-11 rounded-lg px-4 py-3 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
-const activeLinkStyles = "bg-brand text-white";
+    "block min-h-11 rounded-xl px-4 py-3 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
+const activeLinkStyles =
+    "bg-brand-soft text-brand shadow-sm ring-1 ring-inset ring-teal-700/15";
 const inactiveLinkStyles =
-    "text-muted hover:bg-background hover:text-foreground";
+    "text-muted hover:translate-x-0.5 hover:bg-slate-50 hover:text-foreground";
 
 export default function NavLinks({
     isAuthenticated,
@@ -17,7 +18,11 @@ export default function NavLinks({
     isAuthenticated: boolean;
 }) {
     const pathname = usePathname();
-    const links = [{ href: "/", label: "Home" }];
+    const links = [
+        { href: "/", label: "Home" },
+        { href: "/missing", label: "Missing pets" },
+        { href: "/spotted", label: "Spotted & in care" },
+    ];
     if (isAuthenticated) {
         links.push({ href: "/dashboard", label: "Dashboard" });
     } else {
@@ -27,7 +32,7 @@ export default function NavLinks({
 
     return (
         <MobileMenu>
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-1.5">
                 {links.map(({ href, label }) => {
                     // if the current pathname matches the link href, mark it as active. Or if the link is not the root, check if the pathname starts with the link href.
                     const isActive =

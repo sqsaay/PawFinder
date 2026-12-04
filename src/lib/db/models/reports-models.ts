@@ -3,7 +3,12 @@ import {
     existingReportSchema,
     newReportSchema,
 } from "@/lib/db/models/schemas/reports-schemas";
-import type { ExistingReport, NewReportInput } from "@/types/reports-types";
+import type {
+    ExistingReport,
+    NewReportInput,
+    ReportFilterOptions,
+    ReportFilters,
+} from "@/types/reports-types";
 
 // Report Limit Per Page
 export const ITEMS_PER_PAGE = 6;
@@ -13,8 +18,15 @@ export async function getPaginatedReports(
     query = "",
     page = 1,
     limit = ITEMS_PER_PAGE,
+    filters: ReportFilters = {},
 ): Promise<ExistingReport[]> {
     const sql = getDatabase();
+    const section = filters.section ?? null;
+    const city = filters.city ?? null;
+    const species = filters.species ?? null;
+    const dateFrom = filters.dateFrom ?? null;
+    const dateTo = filters.dateTo ?? null;
+    const caseStatus = filters.caseStatus ?? null;
     const rows = await sql`
         SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
             species, petname AS "petName", description,
@@ -23,6 +35,14 @@ export async function getPaginatedReports(
             createdat AS "createdAt", updatedat AS "updatedAt"
         FROM "Report"
         WHERE position(lower(${query}) in lower(concat_ws(' ', type::text, casestatus, species, description, city, identifyingcharacteristics, petname))) > 0
+            AND (${section}::text IS NULL
+                OR (${section} = 'missing' AND type = 'MISSING')
+                OR (${section} = 'spotted' AND type IN ('SPOTTED', 'TEMPORARY_CARE')))
+            AND (${city}::text IS NULL OR lower(city) = lower(${city}))
+            AND (${species}::text IS NULL OR lower(species) = lower(${species}))
+            AND (${dateFrom}::date IS NULL OR occurredat >= ${dateFrom}::date)
+            AND (${dateTo}::date IS NULL OR occurredat < (${dateTo}::date + interval '1 day'))
+            AND (${caseStatus}::text IS NULL OR casestatus = ${caseStatus})
         ORDER BY occurredat DESC, id DESC
         LIMIT ${limit} OFFSET ${(page - 1) * limit}
     `;
@@ -30,13 +50,47 @@ export async function getPaginatedReports(
 }
 
 // GET ALLreports COUNT
-export async function getReportsCount(query = ""): Promise<number> {
+export async function getReportsCount(
+    query = "",
+    filters: ReportFilters = {},
+): Promise<number> {
     const sql = getDatabase();
+    const section = filters.section ?? null;
+    const city = filters.city ?? null;
+    const species = filters.species ?? null;
+    const dateFrom = filters.dateFrom ?? null;
+    const dateTo = filters.dateTo ?? null;
+    const caseStatus = filters.caseStatus ?? null;
     const rows = await sql`
         SELECT count(*)::integer AS count FROM "Report"
         WHERE position(lower(${query}) in lower(concat_ws(' ', type::text, casestatus, species, description, city, identifyingcharacteristics, petname))) > 0
+            AND (${section}::text IS NULL
+                OR (${section} = 'missing' AND type = 'MISSING')
+                OR (${section} = 'spotted' AND type IN ('SPOTTED', 'TEMPORARY_CARE')))
+            AND (${city}::text IS NULL OR lower(city) = lower(${city}))
+            AND (${species}::text IS NULL OR lower(species) = lower(${species}))
+            AND (${dateFrom}::date IS NULL OR occurredat >= ${dateFrom}::date)
+            AND (${dateTo}::date IS NULL OR occurredat < (${dateTo}::date + interval '1 day'))
+            AND (${caseStatus}::text IS NULL OR casestatus = ${caseStatus})
     `;
     return Number(rows[0].count);
+}
+
+export async function getReportFilterOptions(
+    section: "missing" | "spotted",
+): Promise<ReportFilterOptions> {
+    const sql = getDatabase();
+    const rows = await sql`
+        SELECT DISTINCT city, species
+        FROM "Report"
+        WHERE (${section} = 'missing' AND type = 'MISSING')
+            OR (${section} = 'spotted' AND type IN ('SPOTTED', 'TEMPORARY_CARE'))
+        ORDER BY city, species
+    `;
+    return {
+        cities: [...new Set(rows.map((row) => String(row.city)))],
+        species: [...new Set(rows.map((row) => String(row.species)))],
+    };
 }
 
 // GET report BY ID
