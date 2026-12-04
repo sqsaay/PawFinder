@@ -1,15 +1,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import MobileMenu from "./MobileMenu";
-
-const links = [
-    { href: "/", label: "Home" },
-    { href: "/missing", label: "Missing pets" },
-    { href: "/spotted", label: "Spotted & in care" },
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/login", label: "Sign in" },
-    { href: "/register", label: "Create account" },
-];
+import { signOutAction } from "@/lib/actions/accounts-actions";
 
 // Styles for navigation links
 // It is easier to read when separated from the component logic and easier to maintain
@@ -20,8 +12,23 @@ const activeLinkStyles =
 const inactiveLinkStyles =
     "text-muted hover:translate-x-0.5 hover:bg-slate-50 hover:text-foreground";
 
-export default function NavLinks() {
+export default function NavLinks({
+    isAuthenticated,
+}: {
+    isAuthenticated: boolean;
+}) {
     const pathname = usePathname();
+    const links = [
+        { href: "/", label: "Home" },
+        { href: "/missing", label: "Missing pets" },
+        { href: "/spotted", label: "Spotted & in care" },
+    ];
+    if (isAuthenticated) {
+        links.push({ href: "/dashboard", label: "Dashboard" });
+    } else {
+        links.push({ href: "/login", label: "Sign in" });
+        links.push({ href: "/register", label: "Create account" });
+    }
 
     return (
         <MobileMenu>
@@ -47,6 +54,18 @@ export default function NavLinks() {
                         </li>
                     );
                 })}
+                {isAuthenticated && (
+                    <li>
+                        <form action={signOutAction}>
+                            <button
+                                type="submit"
+                                className={`${linkStyles} w-full text-left text-muted hover:bg-background hover:text-foreground`}
+                            >
+                                Sign out
+                            </button>
+                        </form>
+                    </li>
+                )}
             </ul>
         </MobileMenu>
     );

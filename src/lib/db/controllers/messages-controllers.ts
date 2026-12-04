@@ -1,12 +1,12 @@
 import {
-    protectedEndpointUnavailable,
-    runAccountOperation,
+    validateAccountId,
     getApiResponse,
     getErrorResponse,
     readJsonBody,
     getValidationErrorResponse,
     parseId,
 } from "@/lib/utils/helpers";
+import { getCurrentAccount } from "@/lib/auth/access";
 import { getConversationById } from "@/lib/db/models/conversations-models";
 import { validateNewData } from "@/lib/utils/validate";
 import {
@@ -14,14 +14,21 @@ import {
     createMessage as insertMessage,
 } from "@/lib/db/models/messages-models";
 
-export const getMessages = protectedEndpointUnavailable;
-export const createMessage = protectedEndpointUnavailable;
-
-export async function getMessagesForAccount(
-    idParam: string,
-    accountId: number,
+export async function getMessages(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
 ) {
-    return runAccountOperation(accountId, async () => {
+    const account = await getCurrentAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const accountId = account.id;
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(
@@ -44,12 +51,21 @@ export async function getMessagesForAccount(
     });
 }
 
-export async function createMessageForAccount(
+export async function createMessage(
     request: Request,
-    idParam: string,
-    accountId: number,
+    { params }: { params: Promise<{ id: string }> },
 ) {
-    return runAccountOperation(accountId, async () => {
+    const account = await getCurrentAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const accountId = account.id;
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(

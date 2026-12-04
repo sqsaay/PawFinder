@@ -4,9 +4,9 @@ import {
     parseId,
     readJsonBody,
     getValidationErrorResponse,
-    protectedEndpointUnavailable,
-    runAccountOperation,
+    validateAccountId           ,
 } from "@/lib/utils/helpers";
+import { getCurrentAccount } from "@/lib/auth/access";
 import { isValidPositiveInteger, validateNewData } from "@/lib/utils/validate";
 import { parseReportFilters } from "@/lib/reports/report-filters";
 import {
@@ -145,18 +145,33 @@ export async function getReportById(
         );
     }
 }
-export async function getReportsByAccountId(accountId: number) {
-    return runAccountOperation(accountId, async () => {
+export async function getMyReports() {
+    const account = await getCurrentAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const accountId = account.id;
+    return validateAccountId(accountId, async () => {
         const reports = await findReportsByAuthor(accountId);
         return getApiResponse(200, "Reports retrieved successfully.", reports);
     });
 }
 
-export async function createReportForAccount(
-    request: Request,
-    accountId: number,
-) {
-    return runAccountOperation(accountId, async () => {
+export async function createReport(request: Request) {
+    const account = await getCurrentAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const accountId = account.id;
+    return validateAccountId(accountId, async () => {
         const body = await readJsonBody(request);
         if ("response" in body) return body.response;
         const parsed = validateNewData("report", body.data);
@@ -167,12 +182,21 @@ export async function createReportForAccount(
     });
 }
 
-export async function updateReportByAccountId(
+export async function updateReport(
     request: Request,
-    idParam: string,
-    accountId: number,
+    { params }: { params: Promise<{ id: string }> },
 ) {
-    return runAccountOperation(accountId, async () => {
+    const account = await getCurrentAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const accountId = account.id;
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(
@@ -196,11 +220,21 @@ export async function updateReportByAccountId(
     });
 }
 
-export async function deleteReportForAccount(
-    idParam: string,
-    accountId: number,
+export async function deleteReport(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
 ) {
-    return runAccountOperation(accountId, async () => {
+    const account = await getCurrentAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const accountId = account.id;
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(
@@ -218,10 +252,3 @@ export async function deleteReportForAccount(
         return getApiResponse(200, "Report deleted successfully.", null);
     });
 }
-
-export const getReports = getAllReports;
-export const getReport = getReportById;
-export const createReport = protectedEndpointUnavailable;
-export const updateReport = protectedEndpointUnavailable;
-export const deleteReport = protectedEndpointUnavailable;
-export const getMyReports = protectedEndpointUnavailable;

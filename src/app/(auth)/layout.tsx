@@ -1,7 +1,29 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { auth } from "@/lib/auth/auth";
 import PetIllustration from "@/components/branding/PetIllustration";
 
+export const instant = false;
+
 export default function AuthLayout({ children }: { children: ReactNode }) {
+    return (
+        <Suspense fallback={null}>
+            <AuthContent>{children}</AuthContent>
+        </Suspense>
+    );
+}
+
+async function AuthContent({
+    children,
+}: {
+    children: ReactNode;
+}) {
+    await connection();
+    const session = await auth();
+    if (session) {
+        redirect("/dashboard");
+    }
     return (
         <div className="mx-auto grid w-full max-w-5xl gap-5 py-4 lg:grid-cols-[.92fr_1.08fr] lg:items-stretch">
             <aside className="relative flex min-h-64 flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-teal-100 bg-brand-soft p-5 text-center sm:p-8 lg:min-h-[620px]">
@@ -31,7 +53,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                     </div>
                 </div>
             </aside>
-            <div className="flex items-center">{children}</div>
+            <div className="flex min-h-[65vh] items-center">{children}</div>
         </div>
     );
 }

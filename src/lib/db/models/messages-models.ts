@@ -47,7 +47,7 @@ export async function updateMessageById(
 ): Promise<ExistingMessage | null> {
     const sql = getDatabase();
     const rows = await sql`
-        UPDATE "Message" AS m SET readat = COALESCE(m.readat, now()), read = TRUE
+        UPDATE "Message" AS m SET readat = COALESCE(m.readat, now())
         FROM "Conversation" AS c
         WHERE m.id = ${messageId} AND c.id = m.conversationid
             AND (c.initiatorid = ${accountId} OR c.authorid = ${accountId})
