@@ -7,6 +7,7 @@ import {
     validateAccountId           ,
 } from "@/lib/utils/helpers";
 import { getCurrentAccount } from "@/lib/auth/access";
+import { connection } from "next/server";
 import { isValidPositiveInteger, validateNewData } from "@/lib/utils/validate";
 import { parseReportFilters } from "@/lib/reports/report-filters";
 import {
@@ -146,7 +147,18 @@ export async function getReportById(
     }
 }
 export async function getMyReports() {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -162,7 +174,18 @@ export async function getMyReports() {
 }
 
 export async function createReport(request: Request) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -186,7 +209,18 @@ export async function updateReport(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -224,7 +258,18 @@ export async function deleteReport(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",

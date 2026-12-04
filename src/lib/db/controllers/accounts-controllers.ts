@@ -18,9 +18,21 @@ import {
     getAccounts as findAccounts,
     updateAccount as replaceAccount,
 } from "@/lib/db/models/accounts-models";
+import { connection } from "next/server";
 
 export async function getAccount() {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -40,7 +52,18 @@ export async function getAccount() {
 }
 
 export async function getMe() {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -55,7 +78,18 @@ export async function getAccountByIdRoute(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -86,7 +120,18 @@ export async function updateAccount(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -117,7 +162,18 @@ export async function deleteAccount(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -145,7 +201,18 @@ export async function deleteAccount(
 }
 
 export async function updateMe(request: Request) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -162,7 +229,18 @@ export async function updateMe(request: Request) {
 }
 
 export async function deleteMe(_request: Request) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",

@@ -4,6 +4,7 @@ import type { AccountRole, ExistingAccount } from "@/types/accounts-types";
 import { getErrorResponse } from "@/lib/utils/helpers";
 import { isValidPositiveInteger } from "@/lib/utils/validate";
 
+
 export async function getCurrentAccount(): Promise<ExistingAccount | null> {
     const session = await auth();
     if (!session?.user?.id) return null;
@@ -16,7 +17,17 @@ export function canManageAccounts(role: AccountRole): boolean {
 }
 
 export async function adminAccessError() {
-    const account = await getCurrentAccount();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -35,7 +46,13 @@ export async function adminAccessError() {
 }
 
 export async function requireAccountAdmin() {
-    const account = await getCurrentAccount();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        throw new Error("The account could not be retrieved.");
+    }
     if (!account) throw new Error("Authentication is required.");
     if (!canManageAccounts(account.role)) {
         throw new Error("Administrator access is required.");

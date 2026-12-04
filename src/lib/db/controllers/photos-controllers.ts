@@ -9,6 +9,7 @@ import {
 import { getCurrentAccount } from "@/lib/auth/access";
 import { getReportById } from "@/lib/db/models/reports-models";
 import { validateNewData } from "@/lib/utils/validate";
+import { connection } from "next/server";
 import {
     getPhotosByReportId,
     createPhoto as insertPhoto,
@@ -52,7 +53,18 @@ export async function createPhoto(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -94,7 +106,18 @@ export async function deletePhoto(
     _request: Request,
     { params }: { params: Promise<{ id: string; photoId: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
