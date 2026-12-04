@@ -33,7 +33,7 @@ export default function RegisterPage() {
                         name="name"
                         type="text"
                         autoComplete="name"
-                        className="paw-field"
+                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         placeholder="Your name"
                     />
                 </div>
@@ -49,7 +49,7 @@ export default function RegisterPage() {
                         name="email"
                         type="email"
                         autoComplete="email"
-                        className="paw-field"
+                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         placeholder="you@example.com"
                     />
                 </div>
@@ -65,14 +65,14 @@ export default function RegisterPage() {
                         name="password"
                         type="password"
                         autoComplete="new-password"
-                        className="paw-field"
+                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         placeholder="Create a password"
                     />
                 </div>
                 <button
                     type="button"
                     disabled
-                    className="paw-button-primary w-full"
+                    className="min-h-11 w-full cursor-not-allowed rounded-lg bg-brand px-4 py-2.5 font-semibold text-white opacity-60"
                 >
                     Create account
                 </button>
