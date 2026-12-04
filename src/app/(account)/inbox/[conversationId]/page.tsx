@@ -21,7 +21,7 @@ export default function ConversationPage({ params }: ConversationPageProps) {
     return (
         <section
             aria-labelledby="conversation-title"
-            className="mx-auto max-w-3xl space-y-6"
+            className="paw-panel mx-auto w-full max-w-3xl space-y-6 p-5 sm:p-8"
         >
             <header className="space-y-2">
                 <Link
