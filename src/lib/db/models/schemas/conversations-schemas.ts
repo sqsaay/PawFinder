@@ -16,3 +16,8 @@ export const existingConversationSchema = newConversationSchema.extend({
     authorId: z.number().int().positive(),
     createdAt: z.coerce.date().transform((date) => date.toISOString()),
 });
+
+export const inboxConversationRowSchema = existingConversationSchema.extend({
+    participantName: z.string().trim().min(1),
+    reportName: z.string().nullable(),
+});

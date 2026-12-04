@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { ApiResponse } from "@/types/api-responses-types";
+import type { InboxConversation } from "@/types/conversations-types";
 import type { ExistingMessage } from "@/types/messages-types";
 
 type ThreadProblem = "signed-out" | "not-found" | "unavailable" | "error";
@@ -21,7 +22,6 @@ const problemMessages: Record<ThreadProblem, string> = {
 const dateFormat = new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "UTC",
 });
 
 function getProblem(status: number): ThreadProblem | null {
@@ -32,11 +32,13 @@ function getProblem(status: number): ThreadProblem | null {
 }
 
 export default function MessageThread({
-    conversationId,
+    conversation,
 }: {
-    conversationId: number;
+    conversation: InboxConversation;
 }) {
+    const { id: conversationId, viewerId, participantName } = conversation;
     const endpoint = `/api/conversations/${conversationId}/messages`;
+    const messageList = useRef<HTMLDivElement>(null);
     const composerId = useId();
     const [thread, setThread] = useState<ThreadState>({ status: "loading" });
     const [attempt, setAttempt] = useState(0);
@@ -77,6 +79,11 @@ export default function MessageThread({
         void loadMessages();
         return () => controller.abort();
     }, [endpoint, attempt]);
+
+    useEffect(() => {
+        const container = messageList.current;
+        if (container) container.scrollTop = container.scrollHeight;
+    }, [thread]);
 
     async function sendMessage(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -169,7 +176,7 @@ export default function MessageThread({
 
     return (
         <>
-            <div className="max-h-96 overflow-y-auto rounded-xl border border-border bg-background p-4">
+            <div ref={messageList} className="min-h-72 flex-1 overflow-y-auto bg-background px-4 py-5 sm:px-6 md:max-h-[60vh]">
                 {thread.messages.length === 0 ? (
                     <p className="text-muted">
                         No messages in this conversation yet.
@@ -180,30 +187,27 @@ export default function MessageThread({
                         className="space-y-3"
                     >
                         {thread.messages.map((message) => (
-                            <li
-                                key={message.id}
-                                className="rounded-lg border border-border bg-surface p-3"
-                            >
-                                <p className="text-sm text-muted">
-                                    Member {message.senderId} ·{" "}
-                                    <time dateTime={message.sentAt}>
-                                        {dateFormat.format(
-                                            new Date(message.sentAt),
-                                        )}
-                                    </time>
-                                </p>
-                                <p className="mt-1 whitespace-pre-wrap wrap-break-word">
-                                    {message.body}
-                                </p>
+                            <li key={message.id} className={`flex ${message.senderId === viewerId ? "justify-end" : "justify-start"}`}>
+                                <div className={`max-w-[85%] rounded-2xl border px-4 py-2.5 ${message.senderId === viewerId
+                                    ? "rounded-br-sm border-teal-200 bg-teal-50 text-teal-950"
+                                    : "rounded-bl-sm border-border bg-surface"}`}>
+                                    <p className="text-xs text-muted">
+                                        {message.senderId === viewerId ? "You" : participantName} ·{" "}
+                                        <time dateTime={message.sentAt}>
+                                            {dateFormat.format(new Date(message.sentAt))}
+                                        </time>
+                                    </p>
+                                    <p className="mt-1 whitespace-pre-wrap wrap-break-word">
+                                        {message.body}
+                                    </p>
+                                </div>
                             </li>
                         ))}
                     </ol>
                 )}
             </div>
-            <form onSubmit={sendMessage} className="space-y-3">
-                <label htmlFor={composerId} className="block font-semibold">
-                    Message
-                </label>
+            <form onSubmit={sendMessage} className="flex flex-wrap items-end gap-2 border-t border-border bg-surface px-4 py-3 sm:px-6">
+                <label htmlFor={composerId} className="sr-only">Message</label>
                 <textarea
                     id={composerId}
                     name="body"
@@ -211,7 +215,9 @@ export default function MessageThread({
                     onChange={(event) => setDraft(event.target.value)}
                     required
                     readOnly={sending}
-                    className="min-h-24 w-full resize-y rounded-lg border border-border bg-surface px-3 py-2 text-foreground focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    rows={1}
+                    placeholder="Write a message…"
+                    className="min-h-11 min-w-0 flex-1 resize-y rounded-xl border border-border bg-surface px-3 py-2 text-foreground focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 />
                 <button
                     type="submit"
@@ -221,7 +227,7 @@ export default function MessageThread({
                     {sending ? "Sending…" : "Send message"}
                 </button>
                 {sendError && (
-                    <p role="alert" className="text-sm text-muted">
+                    <p role="alert" className="w-full text-sm text-muted">
                         {sendError}
                     </p>
                 )}

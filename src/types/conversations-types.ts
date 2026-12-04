@@ -9,3 +9,9 @@ export interface ExistingConversation {
     authorId: number;
     createdAt: string;
 }
+
+export interface InboxConversation extends ExistingConversation {
+    viewerId: number;
+    participantName: string;
+    reportName: string | null;
+}

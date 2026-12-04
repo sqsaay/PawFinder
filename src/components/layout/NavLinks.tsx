@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useId, useRef } from "react";
 import MobileMenu from "./MobileMenu";
 import { signOutAction } from "@/lib/actions/accounts-actions";
 
@@ -18,6 +19,10 @@ export default function NavLinks({
     isAuthenticated: boolean;
 }) {
     const pathname = usePathname();
+    const signOutDialog = useRef<HTMLDialogElement>(null);
+    const cancelSignOut = useRef<HTMLButtonElement>(null);
+    const dialogTitle = useId();
+    const dialogDescription = useId();
     const links = [
         { href: "/", label: "Home" },
         { href: "/missing", label: "Missing pets" },
@@ -56,14 +61,43 @@ export default function NavLinks({
                 })}
                 {isAuthenticated && (
                     <li>
-                        <form action={signOutAction}>
-                            <button
-                                type="submit"
-                                className={`${linkStyles} w-full text-left text-muted hover:bg-background hover:text-foreground`}
-                            >
-                                Sign out
-                            </button>
-                        </form>
+                        <button
+                            type="button"
+                            aria-haspopup="dialog"
+                            onClick={() => {
+                                signOutDialog.current?.showModal();
+                                cancelSignOut.current?.focus();
+                            }}
+                            className={`${linkStyles} w-full text-left ${inactiveLinkStyles}`}
+                        >
+                            Sign out
+                        </button>
+                        <dialog
+                            ref={signOutDialog}
+                            aria-labelledby={dialogTitle}
+                            aria-describedby={dialogDescription}
+                            className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-950/45"
+                        >
+                            <h2 id={dialogTitle} className="text-xl font-bold">
+                                Sign out?
+                            </h2>
+                            <p id={dialogDescription} className="mt-2 text-sm text-muted">
+                                Are you sure you want to sign out of PawFinder?
+                            </p>
+                            <form action={signOutAction} className="mt-6 flex flex-wrap justify-end gap-3">
+                                <button
+                                    ref={cancelSignOut}
+                                    type="button"
+                                    onClick={() => signOutDialog.current?.close()}
+                                    className={`${linkStyles} border border-border ${inactiveLinkStyles}`}
+                                >
+                                    Cancel
+                                </button>
+                                <button type="submit" className={`${linkStyles} bg-brand text-white`}>
+                                    Sign out
+                                </button>
+                            </form>
+                        </dialog>
                     </li>
                 )}
             </ul>
