@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
     getPaginatedReports,
     getReportFilterOptions,
@@ -190,15 +191,22 @@ export default async function PublicReportListing({
     const parsedFilters = parseReportFilters(params, section);
     const filters = parsedFilters.success ? parsedFilters.filters : { section };
     const page = getPageNumber(params.page);
-    const filterOptions = await getReportFilterOptions(section);
-    const [reports, totalItems] = parsedFilters.success
-        ? await Promise.all([
-              getPaginatedReports("", page, ITEMS_PER_PAGE, filters),
-              getReportsCount("", filters),
-          ])
-        : [[], 0];
-    const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
     const pagePath = section === "missing" ? "/missing" : "/spotted";
+    const [filterOptions, totalItems] = await Promise.all([
+        getReportFilterOptions(section),
+        parsedFilters.success
+            ? getReportsCount("", filters)
+            : Promise.resolve(0),
+    ]);
+    const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+
+    if (parsedFilters.success && page > totalPages) {
+        redirect(pageHref(pagePath, filters, totalPages));
+    }
+
+    const reports = parsedFilters.success
+        ? await getPaginatedReports("", page, ITEMS_PER_PAGE, filters)
+        : [];
     const title =
         section === "missing" ? "Missing pets" : "Spotted & in temporary care";
 
