@@ -1,17 +1,20 @@
 import Link from "next/link";
+import PawIcon from "@/components/branding/PawIcon";
+import PetIllustration from "@/components/branding/PetIllustration";
 
 export default function ReportsPage() {
     return (
         <section aria-labelledby="reports-title" className="space-y-6">
-            <header className="space-y-2">
+            <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div className="flex items-center justify-between gap-4">
                     <div className="flex-1">
-                        <p className="text-sm font-semibold text-brand">
+                        <p className="paw-eyebrow">
+                            <PawIcon className="h-4 w-4" />
                             Your activity
                         </p>
                         <h1
                             id="reports-title"
-                            className="text-3xl font-bold tracking-tight sm:text-4xl"
+                            className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl"
                         >
                             Your reports
                         </h1>
@@ -21,20 +24,22 @@ export default function ReportsPage() {
                     </div>
                     <Link
                         href="/reports/new"
-                        className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-brand px-5 py-2.5 font-semibold text-white transition-colors hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:px-6"
+                        className="paw-button-primary whitespace-nowrap focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                         Create report
                     </Link>
                 </div>
             </header>
 
-            <div className="space-y-3">
-                <div className="rounded-xl border border-border bg-surface p-4 hover:bg-background sm:p-5">
-                    <p className="text-sm font-semibold text-foreground">
+            <div className="paw-panel-soft flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+                <PetIllustration className="w-36 shrink-0" />
+                <div>
+                    <p className="text-lg font-bold text-foreground">
                         No reports yet
                     </p>
-                    <p className="mt-1 text-sm text-muted">
-                        Your reports will appear here once you create one.
+                    <p className="mt-1 max-w-md text-sm leading-6 text-muted">
+                        Your reports will appear here once you create one. Add
+                        the first details and let your neighbors help.
                     </p>
                 </div>
             </div>
@@ -42,7 +47,7 @@ export default function ReportsPage() {
             <div className="pt-4">
                 <Link
                     href="/dashboard"
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 py-2.5 font-semibold text-foreground transition-colors hover:border-brand hover:bg-background focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 >
                     Back to dashboard
                 </Link>

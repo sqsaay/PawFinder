@@ -2,8 +2,21 @@
 // These types are used to ensure that report types and statuses are limited to the defined values.
 export type ReportType = "MISSING" | "SPOTTED" | "TEMPORARY_CARE";
 export type ReportStatus = "ACTIVE" | "RESOLVED";
+export type ReportSection = "missing" | "spotted";
 
+export interface ReportFilters {
+    section?: ReportSection;
+    city?: string;
+    species?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    caseStatus?: ReportStatus;
+}
 
+export interface ReportFilterOptions {
+    cities: string[];
+    species: string[];
+}
 
 // This interface defines the input required to create a report.
 // This interface is to be used for representing the input data needed to create a report.

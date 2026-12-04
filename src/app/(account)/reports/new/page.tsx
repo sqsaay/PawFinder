@@ -1,10 +1,12 @@
 import Link from "next/link";
+import PawIcon from "@/components/branding/PawIcon";
 
 export default function NewReportPage() {
     return (
         <section aria-labelledby="new-report-title" className="space-y-8">
             <header className="space-y-2">
-                <p className="text-sm font-semibold text-brand">
+                <p className="paw-eyebrow">
+                    <PawIcon className="h-4 w-4" />
                     Help find pets
                 </p>
                 <h1
@@ -19,13 +21,13 @@ export default function NewReportPage() {
                 </p>
             </header>
 
-            <form className="space-y-6">
+            <form className="paw-panel mx-auto w-full max-w-3xl space-y-6 p-5 sm:p-8">
                 <fieldset className="space-y-3">
                     <legend className="font-semibold text-foreground">
                         Report type
                     </legend>
                     <div className="space-y-2">
-                        <label className="flex min-h-11 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 cursor-pointer hover:bg-background">
+                        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-amber-200 bg-alert-soft px-4 py-3 transition-colors hover:border-amber-400">
                             <input
                                 type="radio"
                                 name="report-type"
@@ -37,7 +39,7 @@ export default function NewReportPage() {
                                 Missing pet
                             </span>
                         </label>
-                        <label className="flex min-h-11 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 cursor-pointer hover:bg-background">
+                        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 transition-colors hover:border-sky-300 hover:bg-sky-50">
                             <input
                                 type="radio"
                                 name="report-type"
@@ -48,7 +50,7 @@ export default function NewReportPage() {
                                 Spotted animal
                             </span>
                         </label>
-                        <label className="flex min-h-11 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 cursor-pointer hover:bg-background">
+                        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50">
                             <input
                                 type="radio"
                                 name="report-type"
@@ -72,7 +74,7 @@ export default function NewReportPage() {
                     <select
                         id="pet-species"
                         disabled
-                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        className="paw-field disabled:opacity-60"
                     >
                         <option>Select a species...</option>
                     </select>
@@ -89,7 +91,7 @@ export default function NewReportPage() {
                         id="pet-name"
                         type="text"
                         disabled
-                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        className="paw-field disabled:opacity-60"
                         placeholder="e.g., Golden retriever named Max"
                     />
                 </div>
@@ -104,14 +106,14 @@ export default function NewReportPage() {
                     <textarea
                         id="pet-description"
                         disabled
-                        className="min-h-24 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        className="paw-field min-h-32 resize-y disabled:opacity-60"
                         placeholder="Include distinguishing marks, collar, microchip info, etc."
                     />
                 </div>
 
                 <div>
                     <p className="mb-3 font-semibold text-foreground">Photos</p>
-                    <div className="rounded-lg border-2 border-dashed border-border bg-background p-6 text-center">
+                    <div className="rounded-2xl border-2 border-dashed border-teal-200 bg-brand-soft p-6 text-center">
                         <p className="text-sm text-muted">
                             Photo upload is not available in this preview.
                         </p>
@@ -122,13 +124,13 @@ export default function NewReportPage() {
                     <button
                         type="button"
                         disabled
-                        className="min-h-11 flex-1 cursor-not-allowed rounded-lg bg-brand px-4 py-2.5 font-semibold text-white opacity-60"
+                        className="paw-button-primary flex-1"
                     >
                         Create report
                     </button>
                     <Link
                         href="/dashboard"
-                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 py-2.5 font-semibold text-foreground transition-colors hover:border-brand hover:bg-background focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                         Cancel
                     </Link>

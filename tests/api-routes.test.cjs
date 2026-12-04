@@ -8,17 +8,17 @@ if (!baseUrl) {
 
 test("private and owner-only endpoints fail closed", async () => {
     const endpoints = [
-        ["POST", "/api/reports"],
-        ["PUT", "/api/reports/1"],
-        ["DELETE", "/api/reports/1"],
-        ["GET", "/api/me/reports"],
-        ["POST", "/api/reports/1/photos"],
-        ["DELETE", "/api/reports/1/photos/1"],
-        ["GET", "/api/conversations"],
-        ["POST", "/api/conversations"],
-        ["GET", "/api/conversations/1"],
-        ["GET", "/api/conversations/1/messages"],
-        ["POST", "/api/conversations/1/messages"],
+        ["POST", "/api/Report"],
+        ["PUT", "/api/Report/1"],
+        ["DELETE", "/api/Report/1"],
+        ["GET", "/api/me/Report"],
+        ["POST", "/api/Report/1/photos"],
+        ["DELETE", "/api/Report/1/photos/1"],
+        ["GET", "/api/Conversation"],
+        ["POST", "/api/Conversation"],
+        ["GET", "/api/Conversation/1"],
+        ["GET", "/api/Conversation/1/messages"],
+        ["POST", "/api/Conversation/1/messages"],
     ];
     for (const [method, path] of endpoints) {
         const response = await fetch(`${baseUrl}${path}`, {
@@ -33,7 +33,7 @@ test("private and owner-only endpoints fail closed", async () => {
 });
 
 test("the standalone message read route is unavailable", async () => {
-    const response = await fetch(`${baseUrl}/api/messages/1/read`, {
+    const response = await fetch(`${baseUrl}/api/Message/1/read`, {
         method: "PATCH",
     });
     assert.equal(response.status, 404);
@@ -41,11 +41,11 @@ test("the standalone message read route is unavailable", async () => {
 
 test("public endpoints reject invalid IDs and pagination before querying the database", async () => {
     for (const path of [
-        "/api/reports/0",
-        "/api/reports/2147483648",
-        "/api/reports/invalid/photos",
-        "/api/reports?page=0",
-        "/api/reports?limit=51",
+        "/api/Report/0",
+        "/api/Report/2147483648",
+        "/api/Report/invalid/Photo",
+        "/api/Report?page=0",
+        "/api/Report?limit=51",
     ]) {
         const response = await fetch(`${baseUrl}${path}`);
         assert.equal(response.status, 400, path);
