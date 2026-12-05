@@ -1,42 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PawFinder
 
-## Getting Started
+PawFinder helps neighbors share reports about missing pets, animals they've spotted, and pets in temporary care. Visitors can look for reports in their area. Signed-in users can publish reports and talk privately with the people involved.
 
-First, run the development server:
+## Team
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Meet the team
-- Diego Granados
-- Leonardo Salvatierra
+- Samantha Ayeleth Salazar Quevedo
 - Marco Sandoval
-- Samantha Salazar
+- Diego Andrés Granados
+- Leonardo Nahuel Salvatierra
+
+## Run locally
+
+1. Install Node.js 22 or newer and run `npm ci`.
+2. Set `DATABASE_URL` in `.env.local` to the team PawFinder Neon database URL. Use an isolated development database for any write tests. Apply the database schema approved by the team for the branch you're running.
+3. On a branch with the Auth.js integration, set `AUTH_SECRET` in `.env.local` to a locally generated random secret.
+4. Run `npm run dev` and open http://localhost:3000. Run `npm run build` to check the production build.
+
+## Deploy
+
+Import the repository into Vercel and select `main` for production. Set `DATABASE_URL` and `AUTH_SECRET` separately for Production and Preview, then redeploy. Set `PAWFINDER_GEOCODER_URL` if the deployment uses a configured geocoding service. Keep environment values out of Git.
+
+## API
+
+- `GET /api/reports` lists public reports. `POST /api/reports` creates a report for the signed-in account.
+- `/api/reports/[id]` serves report details and supports owner-only updates and deletion on the authenticated API.
+- `/api/conversations` lists a signed-in account's conversations and starts conversations from reports.
+- `/api/conversations/[id]/messages` lists and sends private messages for conversation participants.
+- `/api-doc` serves the interactive API documentation. See [the project specification](docs/pawfinder-spec.md) and [the data model](docs/data-model.md) for more context.
+
+## Known gaps
+
+The report form supports all three categories and a selected public map point. Photo upload still needs a storage integration. Messaging and report creation require the team's Auth.js integration and the PawFinder database in the deployed environment.

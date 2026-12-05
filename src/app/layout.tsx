@@ -2,10 +2,12 @@
 
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ux/ScrollToTop";
+import { auth } from "@/lib/auth/auth";
 import "./globals.css";
 
 const inter = Inter({
@@ -26,7 +28,13 @@ export const metadata: Metadata = {
         "Browse missing, spotted, and temporarily cared-for pet reports in your community.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+async function HeaderWithSession() {
+    await connection();
+    const session = await auth();
+    return <Header session={session} />;
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
     return (
         // antialiased is a class that applies font smoothing to improve the appearance of text on the screen.
         <html
@@ -41,7 +49,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Suspense fallback={null}>
                     <ScrollToTop />
                 </Suspense>
-                <Header />
+                <Suspense fallback={<Header session={null} />}>
+                    <HeaderWithSession />
+                </Suspense>
                 <div className="flex min-h-screen flex-col lg:pl-72">
                     <main
                         id="main-content"

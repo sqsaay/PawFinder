@@ -1,6 +1,30 @@
+"use client";
+
 import Link from "next/link";
+import { useActionState } from "react";
+import { registerAction } from "@/lib/actions/accounts-actions";
+import { redirect } from "next/navigation";
+
+async function register(previousState: string | undefined, formData: FormData) {
+    const account = {
+        email: String(formData.get("email") || "").trim(),
+        username: String(formData.get("username") || "").trim(),
+        displayName: String(formData.get("name") || "").trim(),
+        preferredCity: null,
+        role: "USER" as const,
+        password: String(formData.get("password") || ""),
+    };
+    const errorMessage = await registerAction(account);
+    if (errorMessage) return errorMessage;
+    redirect("/login");
+}
 
 export default function RegisterPage() {
+    const [errorMessage, formAction, isPending] = useActionState(
+        register,
+        undefined,
+    );
+
     return (
         <section
             aria-labelledby="register-title"
@@ -17,7 +41,8 @@ export default function RegisterPage() {
                 Keep your pet reports and conversations together.
             </p>
 
-            <div
+            <form
+                action={formAction}
                 aria-describedby="auth-preview-note"
                 className="mt-6 space-y-5"
             >
@@ -35,6 +60,24 @@ export default function RegisterPage() {
                         autoComplete="name"
                         className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         placeholder="Your name"
+                        required
+                    />
+                </div>
+                <div>
+                    <label
+                        htmlFor="register-username"
+                        className="mb-1.5 block text-sm font-semibold text-foreground"
+                    >
+                        Username
+                    </label>
+                    <input
+                        id="register-username"
+                        name="username"
+                        type="text"
+                        autoComplete="username"
+                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        placeholder="Choose a username"
+                        required
                     />
                 </div>
                 <div>
@@ -51,6 +94,7 @@ export default function RegisterPage() {
                         autoComplete="email"
                         className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         placeholder="you@example.com"
+                        required
                     />
                 </div>
                 <div>
@@ -67,16 +111,27 @@ export default function RegisterPage() {
                         autoComplete="new-password"
                         className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         placeholder="Create a password"
+                        minLength={8}
+                        maxLength={128}
+                        required
                     />
                 </div>
+                {errorMessage && (
+                    <p
+                        role="alert"
+                        className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                    >
+                        {errorMessage}
+                    </p>
+                )}
                 <button
-                    type="button"
-                    disabled
-                    className="min-h-11 w-full cursor-not-allowed rounded-lg bg-brand px-4 py-2.5 font-semibold text-white opacity-60"
+                    type="submit"
+                    aria-disabled={isPending}
+                    className="min-h-11 w-full rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 >
                     Create account
                 </button>
-            </div>
+            </form>
 
             <p className="mt-6 text-center text-sm text-muted">
                 Already have an account?{" "}

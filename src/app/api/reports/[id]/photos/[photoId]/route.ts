@@ -18,8 +18,8 @@
  *         maximum: 2147483647
  *   delete:
  *     tags: [Photos]
- *     summary: Remove photo metadata (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: Remove photo metadata
+ *     description: Authentication and report ownership are required.
  *     responses:
  *       "200":
  *         description: Photo metadata removed.
@@ -31,7 +31,5 @@
  *         description: Report or photo not found.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Photo metadata removal is unavailable.
  */
 export { deletePhoto as DELETE } from "@/lib/db/controllers/photos-controllers";

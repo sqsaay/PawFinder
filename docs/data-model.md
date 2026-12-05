@@ -10,13 +10,18 @@ The initial schema targets PostgreSQL/Neon. Run [schema.sql](../src/lib/db/schem
 
 ### Account
 
-| Field           | Type / notes                                    |
-| --------------- | ----------------------------------------------- |
-| `id`            | Primary key                                     |
-| `email`         | Required, unique                                |
-| `displayName`   | Required                                        |
-| `preferredCity` | Optional city label used to initialize searches |
-| `createdAt`     | Account creation timestamp                      |
+| Field           | Type / notes                                       |
+| --------------- | -------------------------------------------------- |
+| `id`            | Primary key                                        |
+| `email`         | Required, unique                                   |
+| `displayName`   | Required                                           |
+| `preferredCity` | Optional city label used to initialize searches    |
+| `username`      | Required, unique, 3-30 letters/numbers/underscores |
+| `passwordHash`  | bcrypt hash; never expose or store plaintext       |
+| `createdAt`     | Account creation timestamp                         |
+| `role`          | `USER` or `ADMIN`; defaults to `USER`              |
+
+The role is stored directly on the account and constrained by the database. A role is not authentication; credentials and sessions remain with the later authentication provider.
 
 Authentication credentials/session data are managed by the selected authentication approach; they are not exposed through public account data.
 
@@ -94,6 +99,9 @@ erDiagram
         string email UK
         string displayName
         string preferredCity
+        enum role
+        string username UK
+        string passwordHash
     }
     REPORT {
         integer id PK

@@ -3,8 +3,8 @@
  * /api/conversations:
  *   get:
  *     tags: [Conversations]
- *     summary: List participant conversations (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: List participant conversations
+ *     description: Authentication is required and only conversations for the signed-in account are returned.
  *     responses:
  *       "200":
  *         description: Conversations retrieved.
@@ -14,12 +14,10 @@
  *         description: Authentication required.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Authentication is not configured.
  *   post:
  *     tags: [Conversations]
- *     summary: Start a conversation (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: Start a conversation
+ *     description: Authentication is required. The signed-in account becomes the initiator.
  *     responses:
  *       "201":
  *         description: Conversation created.
@@ -35,8 +33,6 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Authentication is not configured.
  */
 export {
     getConversations as GET,

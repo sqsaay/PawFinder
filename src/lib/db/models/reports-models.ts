@@ -34,7 +34,7 @@ export async function getPaginatedReports(
             occurredat AS "occurredAt", latitude, longitude, city,
             createdat AS "createdAt", updatedat AS "updatedAt"
         FROM "Report"
-        WHERE position(lower(${query}) in lower(concat_ws(' ', type, casestatus, species, description, city, identifyingcharacteristics, petname))) > 0
+        WHERE position(lower(${query}) in lower(concat_ws(' ', type::text, casestatus, species, description, city, identifyingcharacteristics, petname))) > 0
             AND (${section}::text IS NULL
                 OR (${section} = 'missing' AND type = 'MISSING')
                 OR (${section} = 'spotted' AND type IN ('SPOTTED', 'TEMPORARY_CARE')))
@@ -63,7 +63,7 @@ export async function getReportsCount(
     const caseStatus = filters.caseStatus ?? null;
     const rows = await sql`
         SELECT count(*)::integer AS count FROM "Report"
-        WHERE position(lower(${query}) in lower(concat_ws(' ', type, casestatus, species, description, city, identifyingcharacteristics, petname))) > 0
+        WHERE position(lower(${query}) in lower(concat_ws(' ', type::text, casestatus, species, description, city, identifyingcharacteristics, petname))) > 0
             AND (${section}::text IS NULL
                 OR (${section} = 'missing' AND type = 'MISSING')
                 OR (${section} = 'spotted' AND type IN ('SPOTTED', 'TEMPORARY_CARE')))

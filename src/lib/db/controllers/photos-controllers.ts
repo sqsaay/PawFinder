@@ -4,9 +4,9 @@ import {
     parseId,
     readJsonBody,
     getValidationErrorResponse,
-    protectedEndpointUnavailable,
-    runAccountOperation,
+    validateAccountId,
 } from "@/lib/utils/helpers";
+import { getCurrentAccount } from "@/lib/auth/access";
 import { getReportById } from "@/lib/db/models/reports-models";
 import { validateNewData } from "@/lib/utils/validate";
 import {
@@ -48,15 +48,21 @@ export async function getAllPhotos(
     }
 }
 
-export const createPhoto = protectedEndpointUnavailable;
-export const deletePhoto = protectedEndpointUnavailable;
-
-export async function createPhotoForAccount(
+export async function createPhoto(
     request: Request,
-    idParam: string,
-    accountId: number,
+    { params }: { params: Promise<{ id: string }> },
 ) {
-    return runAccountOperation(accountId, async () => {
+    const account = await getCurrentAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const idParam = (await params).id;
+    const accountId = account.id;
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null)
             return getErrorResponse(
@@ -84,12 +90,21 @@ export async function createPhotoForAccount(
     });
 }
 
-export async function deletePhotoForAccount(
-    idParam: string,
-    photoIdParam: string,
-    accountId: number,
+export async function deletePhoto(
+    _request: Request,
+    { params }: { params: Promise<{ id: string; photoId: string }> },
 ) {
-    return runAccountOperation(accountId, async () => {
+    const account = await getCurrentAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+    const { id: idParam, photoId: photoIdParam } = await params;
+    const accountId = account.id;
+    return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         const photoId = parseId(photoIdParam);
         if (id === null || photoId === null)
@@ -112,5 +127,3 @@ export async function deletePhotoForAccount(
         );
     });
 }
-
-export const getPhotos = getAllPhotos;

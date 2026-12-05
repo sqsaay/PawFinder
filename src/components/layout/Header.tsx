@@ -4,8 +4,9 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import PawIcon from "@/components/branding/PawIcon";
 import NavLinks from "./NavLinks";
+import type { Session } from "next-auth";
 
-export default function Header() {
+export default function Header({ session }: { session: Session | null }) {
     const [isHidden, setIsHidden] = useState(false);
 
     useEffect(() => {
@@ -77,7 +78,7 @@ export default function Header() {
                     </Link>
                 </div>
                 <Suspense fallback={<div className="h-10 w-10 lg:hidden" />}>
-                    <NavLinks />
+                    <NavLinks isAuthenticated={Boolean(session)} />
                 </Suspense>
             </div>
         </header>

@@ -45,7 +45,7 @@ export async function deletePhotoById(
 ): Promise<boolean> {
     const sql = getDatabase();
     const rows = await sql`
-        DELETE FROM "Photo" AS p USING "Report" AS r
+        DELETE FROM "Photo" p USING "Report" r
         WHERE p.id = ${id} AND p.reportid = ${reportId}
             AND r.id = p.reportid AND r.authorid = ${authorId}
         RETURNING p.id

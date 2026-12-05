@@ -330,8 +330,8 @@
  *         description: Internal server error.
  *   post:
  *     tags: [Reports]
- *     summary: Create a report (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: Create a report
+ *     description: Authentication is required. The session account becomes the report author.
  *     responses:
  *       "201":
  *         description: Report created successfully.
@@ -343,10 +343,8 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Report creation is unavailable.
  */
 export {
-    getReports as GET,
+    getAllReports as GET,
     createReport as POST,
 } from "@/lib/db/controllers/reports-controllers";

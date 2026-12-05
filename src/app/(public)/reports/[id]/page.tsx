@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PawIcon from "@/components/branding/PawIcon";
+import ContactReporter from "@/components/messaging/ContactReporter";
 import { getReportById } from "@/lib/db/models/reports-models";
 
 type PageProps = {
@@ -111,6 +112,7 @@ async function ReportDetailsContent({ params }: PageProps) {
                 >
                     View public map point
                 </a>
+                <ContactReporter reportId={report.id} />
             </section>
         </article>
     );

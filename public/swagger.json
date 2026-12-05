@@ -63,8 +63,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Create a report (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Create a report",
+        "description": "Authentication is required. The session account becomes the report author.",
         "responses": {
           "201": {
             "description": "Report created successfully."
@@ -80,9 +80,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Report creation is unavailable."
           }
         }
       }
@@ -124,8 +121,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Replace an owned report (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Replace an owned report",
+        "description": "Authentication is required and the signed-in account must own the report.",
         "responses": {
           "200": {
             "description": "Report updated."
@@ -136,6 +133,9 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "The signed-in account does not own the report."
+          },
           "404": {
             "description": "Report not found."
           },
@@ -144,9 +144,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Service unavailable until authentication is implemented."
           }
         }
       },
@@ -154,8 +151,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Delete an owned report (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Delete an owned report",
+        "description": "Authentication is required and the signed-in account must own the report.",
         "responses": {
           "200": {
             "description": "Report deleted."
@@ -166,14 +163,14 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "The signed-in account does not own the report."
+          },
           "404": {
             "description": "Report not found."
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Service unavailable until authentication is implemented."
           }
         }
       }
@@ -215,8 +212,8 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Attach photo metadata (unavailable until authentication; no upload provider is configured)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Attach photo metadata",
+        "description": "Authentication and report ownership are required. No upload provider is configured.",
         "responses": {
           "201": {
             "description": "Photo metadata created."
@@ -235,9 +232,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Photo metadata attachment is unavailable."
           }
         }
       }
@@ -269,8 +263,8 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Remove photo metadata (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Remove photo metadata",
+        "description": "Authentication and report ownership are required.",
         "responses": {
           "200": {
             "description": "Photo metadata removed."
@@ -286,9 +280,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Photo metadata removal is unavailable."
           }
         }
       }
@@ -298,8 +289,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "List owned reports (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "List owned reports",
+        "description": "Authentication is required and only reports owned by the signed-in account are returned.",
         "responses": {
           "200": {
             "description": "Reports retrieved successfully."
@@ -315,9 +306,77 @@
           },
           "500": {
             "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/me/account": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Get the signed-in account",
+        "description": "Authentication is required.",
+        "responses": {
+          "200": {
+            "description": "Signed-in account retrieved successfully."
           },
-          "503": {
-            "description": "Authentication service unavailable."
+          "401": {
+            "description": "Authentication required."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Update the signed-in account",
+        "description": "Authentication is required. The signed-in account can update itself.",
+        "responses": {
+          "200": {
+            "description": "Signed-in account updated successfully."
+          },
+          "400": {
+            "description": "Invalid account JSON or account data."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "409": {
+            "description": "The email belongs to another account."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Delete the signed-in account",
+        "description": "Authentication is required. The signed-in account can delete itself.",
+        "responses": {
+          "200": {
+            "description": "Signed-in account deleted successfully."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "404": {
+            "description": "Account not found."
           }
         }
       }
@@ -327,8 +386,8 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "List participant conversations (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "List participant conversations",
+        "description": "Authentication is required and only conversations for the signed-in account are returned.",
         "responses": {
           "200": {
             "description": "Conversations retrieved."
@@ -341,9 +400,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       },
@@ -351,8 +407,8 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Start a conversation (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Start a conversation",
+        "description": "Authentication is required. The signed-in account becomes the initiator.",
         "responses": {
           "201": {
             "description": "Conversation created."
@@ -374,9 +430,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       }
@@ -398,8 +451,8 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Get a participant conversation (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Get a participant conversation",
+        "description": "Authentication is required and the signed-in account must participate.",
         "responses": {
           "200": {
             "description": "Conversation retrieved."
@@ -415,9 +468,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       }
@@ -439,8 +489,8 @@
         "tags": [
           "Messages"
         ],
-        "summary": "List private messages (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "List private messages",
+        "description": "Authentication is required and the signed-in account must participate.",
         "responses": {
           "200": {
             "description": "Messages retrieved."
@@ -456,9 +506,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       },
@@ -466,8 +513,8 @@
         "tags": [
           "Messages"
         ],
-        "summary": "Send a private message (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "Send a private message",
+        "description": "Authentication is required and the signed-in account must participate.",
         "responses": {
           "201": {
             "description": "Message sent."
@@ -486,9 +533,221 @@
           },
           "500": {
             "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/auth/{action}": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Handle NextAuth session and provider GET requests",
+        "responses": {
+          "200": {
+            "description": "NextAuth response returned successfully."
           },
-          "503": {
-            "description": "Authentication is not configured."
+          "400": {
+            "description": "Invalid NextAuth action or request."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Handle NextAuth credentials login and callbacks",
+        "responses": {
+          "200": {
+            "description": "Authentication request processed."
+          },
+          "400": {
+            "description": "Invalid login request."
+          },
+          "401": {
+            "description": "Invalid credentials."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Register a new user account",
+        "responses": {
+          "201": {
+            "description": "Account registered successfully."
+          },
+          "400": {
+            "description": "Invalid account data or JSON."
+          },
+          "409": {
+            "description": "Email or username already exists."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/accounts": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "List accounts",
+        "description": "Administrator access is required.",
+        "responses": {
+          "200": {
+            "description": "Accounts retrieved successfully."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Administrator access is required."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Register an account",
+        "description": "Public registration creates a USER account.",
+        "responses": {
+          "201": {
+            "description": "Account created successfully."
+          },
+          "400": {
+            "description": "Invalid account data or JSON."
+          },
+          "409": {
+            "description": "An account already exists with that email or username."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/accounts/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Get an account",
+        "description": "Authentication is required. Admins may view any account; users may view themselves.",
+        "responses": {
+          "200": {
+            "description": "Account retrieved successfully."
+          },
+          "400": {
+            "description": "Invalid account ID."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "The signed-in user may not view this account."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Update an account",
+        "description": "Authentication is required. Admins may update any account; users may update themselves.",
+        "responses": {
+          "200": {
+            "description": "Account updated successfully."
+          },
+          "400": {
+            "description": "Invalid account ID, JSON, or account data."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "The signed-in user may not update this account."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "409": {
+            "description": "The email or username belongs to another account."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Delete an account",
+        "description": "Authentication is required. Admins may delete any account; users may delete themselves.",
+        "responses": {
+          "200": {
+            "description": "Account deleted successfully."
+          },
+          "400": {
+            "description": "Invalid account ID."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "The signed-in user may not delete this account."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "500": {
+            "description": "Internal server error."
           }
         }
       }
@@ -840,6 +1099,163 @@
           "read": {
             "type": "boolean",
             "description": "True when readAt is set."
+          }
+        }
+      },
+      "AccountInput": {
+        "type": "object",
+        "required": [
+          "email",
+          "username",
+          "displayName",
+          "preferredCity",
+          "role",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 30,
+            "pattern": "^[a-zA-Z0-9_]+$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "preferredCity": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        }
+      },
+      "LoginAccountInput": {
+        "type": "object",
+        "required": [
+          "identifier",
+          "password"
+        ],
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Username or email address."
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        }
+      },
+      "Account": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "email",
+              "username",
+              "displayName",
+              "preferredCity",
+              "role"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
+              "username": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "preferredCity": {
+                "type": "string",
+                "nullable": true
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "USER",
+                  "ADMIN"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "createdAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "LoginResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "username",
+          "displayName",
+          "preferredCity",
+          "role",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "preferredCity": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }
