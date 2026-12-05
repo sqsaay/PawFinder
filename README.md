@@ -26,6 +26,7 @@ Import the repository into Vercel and select `main` for production. Set `DATABAS
 - `/api/reports/[id]` serves report details and supports owner-only updates and deletion on the authenticated API.
 - `/api/conversations` lists a signed-in account's conversations and starts conversations from reports.
 - `/api/conversations/[id]/messages` lists and sends private messages for conversation participants.
+- `GET /api/me/account` loads the signed-in account; `PATCH /api/me/account` updates only its display name and preferred city.
 - `/api-doc` serves the interactive API documentation. See [the project specification](docs/pawfinder-spec.md) and [the data model](docs/data-model.md) for more context.
 
 ## Known gaps

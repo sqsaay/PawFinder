@@ -238,6 +238,61 @@ describe("Account API", () => {
         expect(duplicateUsername.response.status).toBe(409);
     });
 
+    it("updates and reloads only the signed-in user's profile preferences", async () => {
+        const unauthorized = await api("PATCH", "/api/me/account", {
+            preferredCity: "Orem",
+        });
+        expect(unauthorized.response.status).toBe(401);
+
+        const before = await api(
+            "GET",
+            "/api/me/account",
+            undefined,
+            loginA.cookie,
+        );
+        expect(before.response.status).toBe(200);
+
+        const attemptedRoleChange = await api(
+            "PATCH",
+            "/api/me/account",
+            { preferredCity: "Orem", role: "ADMIN" },
+            loginA.cookie,
+        );
+        expect(attemptedRoleChange.response.status).toBe(400);
+
+        const update = await api(
+            "PATCH",
+            "/api/me/account",
+            { displayName: "Profile Updated", preferredCity: " Orem " },
+            loginA.cookie,
+        );
+        expect(update.response.status).toBe(200);
+        expect(update.data.data).toEqual({
+            displayName: "Profile Updated",
+            preferredCity: "Orem",
+        });
+
+        const reloaded = await api(
+            "GET",
+            "/api/me/account",
+            undefined,
+            loginA.cookie,
+        );
+        expect(reloaded.data.data.displayName).toBe("Profile Updated");
+        expect(reloaded.data.data.preferredCity).toBe("Orem");
+        expect(reloaded.data.data.email).toBe(before.data.data.email);
+        expect(reloaded.data.data.username).toBe(before.data.data.username);
+
+        const clearCity = await api(
+            "PATCH",
+            "/api/me/account",
+            { preferredCity: null },
+            loginA.cookie,
+        );
+        expect(clearCity.response.status).toBe(200);
+        expect(clearCity.data.data.preferredCity).toBeNull();
+    });
+
     it("allows USER delete only self and rejects other account delete", async () => {
         const ownerId = loginA.session.user.id;
         const visitorId = loginB.session.user.id;
