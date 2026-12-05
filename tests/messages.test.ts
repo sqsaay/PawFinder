@@ -106,6 +106,8 @@ describe("Message API", () => {
             visitorLogin.cookie,
         );
         expect(visitorMessage.response.status).toBe(201);
+        expect(visitorMessage.data.data.read).toBe(false);
+        expect(visitorMessage.data.data.readAt).toBeNull();
 
         const ownerMessage = await api(
             "POST",

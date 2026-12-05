@@ -236,7 +236,7 @@
  *           nullable: true
  *         read:
  *           type: boolean
- *           description: True when readAt is set.
+ *           description: Whether the recipient has read the message.
  *   parameters:
  *     Id:
  *       name: id
