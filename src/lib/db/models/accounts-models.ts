@@ -3,12 +3,14 @@ import {
     credentialAccountSchema,
     existingAccountSchema,
     newAccountSchema,
+    profileUpdateSchema,
     updateAccountSchema,
 } from "@/lib/db/models/schemas/accounts-schemas";
 import type {
     CredentialAccount,
     ExistingAccount,
     NewAccountInput,
+    ProfileUpdateInput,
     UpdateAccountInput,
 } from "@/types/accounts-types";
 import bcrypt from "bcryptjs";
@@ -113,6 +115,31 @@ export async function updateAccount(
             preferredcity = ${parsed.preferredCity},
             role = ${parsed.role},
             passwordhash = ${passwordHash}
+        WHERE id = ${id}
+        RETURNING id
+    `;
+    if (rows.length === 0) return null;
+    return getAccountById(id);
+}
+
+export async function updateAccountProfile(
+    id: number,
+    profile: ProfileUpdateInput,
+): Promise<ExistingAccount | null> {
+    const parsed = profileUpdateSchema.parse(profile);
+    const sql = getDatabase();
+    const rows = await sql`
+        UPDATE "Account"
+        SET displayname = CASE
+                WHEN ${parsed.displayName !== undefined}
+                THEN ${parsed.displayName ?? null}::varchar(255)
+                ELSE displayname
+            END,
+            preferredcity = CASE
+                WHEN ${parsed.preferredCity !== undefined}
+                THEN ${parsed.preferredCity ?? null}::varchar(255)
+                ELSE preferredcity
+            END
         WHERE id = ${id}
         RETURNING id
     `;

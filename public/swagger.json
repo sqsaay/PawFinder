@@ -12,7 +12,7 @@
     }
   ],
   "paths": {
-    "/api/Report": {
+    "/api/reports": {
       "get": {
         "tags": [
           "Reports"
@@ -26,6 +26,64 @@
               "type": "string"
             },
             "description": "Case-insensitive literal search."
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "spotted"
+              ]
+            },
+            "description": "Missing reports or Spotted/In temporary care reports."
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact city match; use all or omit to include all locations."
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Case-insensitive exact species match."
+          },
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Include reports occurring on or after this date."
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Include reports occurring on or before this date."
+          },
+          {
+            "name": "caseStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "RESOLVED"
+              ]
+            },
+            "description": "Filter by case status."
           },
           {
             "name": "page",
@@ -84,7 +142,7 @@
         }
       }
     },
-    "/api/Report/{id}": {
+    "/api/reports/{id}": {
       "parameters": [
         {
           "name": "id",
@@ -175,7 +233,7 @@
         }
       }
     },
-    "/api/Report/{id}/Photo": {
+    "/api/reports/{id}/Photo": {
       "parameters": [
         {
           "name": "id",
@@ -236,7 +294,7 @@
         }
       }
     },
-    "/api/Report/{id}/Photo/{photoid}": {
+    "/api/reports/{id}/Photo/{photoId}": {
       "parameters": [
         {
           "name": "id",
@@ -284,7 +342,7 @@
         }
       }
     },
-    "/api/me/Report": {
+    "/api/me/reports": {
       "get": {
         "tags": [
           "Reports"
@@ -348,11 +406,14 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "The signed-in user may not change their account role."
+          },
           "404": {
             "description": "Account not found."
           },
           "409": {
-            "description": "The email belongs to another account."
+            "description": "The email or username belongs to another account."
           },
           "415": {
             "description": "Expected application/json."
@@ -379,9 +440,60 @@
             "description": "Account not found."
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Update the signed-in user's profile",
+        "description": "Authentication is required. Only displayName and preferredCity can be changed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "preferredCity": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed-in user's profile updated successfully."
+          },
+          "400": {
+            "description": "Invalid JSON or profile data."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
       }
     },
-    "/api/Conversation": {
+    "/api/conversations": {
       "get": {
         "tags": [
           "Conversations"
@@ -434,7 +546,7 @@
         }
       }
     },
-    "/api/Conversation/{id}": {
+    "/api/conversations/{id}": {
       "parameters": [
         {
           "name": "id",
@@ -472,7 +584,7 @@
         }
       }
     },
-    "/api/Conversation/{id}/Message": {
+    "/api/conversations/{id}/messages": {
       "parameters": [
         {
           "name": "id",
@@ -533,6 +645,80 @@
           },
           "500": {
             "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/cities": {
+      "get": {
+        "tags": [
+          "Cities"
+        ],
+        "summary": "Suggest matching cities",
+        "description": "Normalizes the query and returns up to 10 city-level matches from the configured geocoder.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "City suggestions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "country",
+                          "label"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "country": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query is missing or outside the supported length."
+          },
+          "502": {
+            "description": "City provider is unavailable or returned invalid data."
+          },
+          "503": {
+            "description": "City search is not configured."
           }
         }
       }
@@ -708,7 +894,7 @@
             "description": "Authentication required."
           },
           "403": {
-            "description": "The signed-in user may not update this account."
+            "description": "The signed-in user may not change account roles or update another account."
           },
           "404": {
             "description": "Account not found."
@@ -1098,7 +1284,7 @@
           },
           "read": {
             "type": "boolean",
-            "description": "True when readAt is set."
+            "description": "Whether the recipient has read the message."
           }
         }
       },

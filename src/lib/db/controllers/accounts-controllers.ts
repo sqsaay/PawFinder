@@ -16,6 +16,7 @@ import {
     deleteAccount as removeAccount,
     getAccountById as findAccountById,
     getAccounts as findAccounts,
+    updateAccountProfile as saveProfile,
     updateAccount as replaceAccount,
 } from "@/lib/db/models/accounts-models";
 
@@ -159,6 +160,39 @@ export async function updateMe(request: Request) {
         account.id,
         account.role,
     );
+}
+
+export async function updateMyProfile(request: Request) {
+    const account = await getCurrentAccount();
+    if (!account) {
+        return getErrorResponse(
+            "UNAUTHORIZED",
+            "Authentication is required.",
+            401,
+        );
+    }
+
+    const body = await readJsonBody(request);
+    if ("response" in body) return body.response;
+    const parsed = validateNewData("profileUpdate", body.data);
+    if (!parsed.success) {
+        return getValidationErrorResponse("INVALID_PROFILE", parsed.error);
+    }
+
+    return validateAccountId(account.id, async () => {
+        const profile = await saveProfile(account.id, parsed.data);
+        if (!profile) {
+            return getErrorResponse(
+                "ACCOUNT_NOT_FOUND",
+                "No account was found with that ID.",
+                404,
+            );
+        }
+        return getApiResponse(200, "Profile updated successfully.", {
+            displayName: profile.displayName,
+            preferredCity: profile.preferredCity,
+        });
+    });
 }
 
 export async function deleteMe(_request: Request) {

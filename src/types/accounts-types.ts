@@ -47,6 +47,11 @@ export interface UpdateAccountInput {
     password?: string;
 }
 
+export interface ProfileUpdateInput {
+    displayName?: string;
+    preferredCity?: string | null;
+}
+
 // This type defines the data required to log in to an account.
 // It includes an identifier, which can be an email or username, and a password.
 // Example use is to validate the credentials submitted when logging in.

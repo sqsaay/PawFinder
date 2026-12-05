@@ -47,8 +47,6 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "403":
- *         description: The signed-in user may not update this account.
  *   delete:
  *     tags: [Accounts]
  *     summary: Delete an account

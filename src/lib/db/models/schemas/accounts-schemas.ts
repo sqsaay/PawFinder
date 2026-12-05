@@ -52,6 +52,24 @@ export const updateAccountSchema = z.strictObject({
     password: z.string().min(8).max(128).optional(),
 });
 
+export const profileUpdateSchema = z
+    .strictObject({
+        displayName: z.string().trim().min(1).max(255).optional(),
+        preferredCity: z
+            .string()
+            .trim()
+            .min(1)
+            .max(255)
+            .nullable()
+            .optional(),
+    })
+    .refine(
+        (profile) =>
+            profile.displayName !== undefined ||
+            profile.preferredCity !== undefined,
+        "Provide at least one profile field to update.",
+    );
+
 // This schema validates the credentials required to log in to an account.
 // Example use is to validate login data before checking the account's password.
 export const loginAccountSchema = z.strictObject({
