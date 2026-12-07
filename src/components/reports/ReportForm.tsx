@@ -9,11 +9,17 @@ import type { NewReportInput, ReportType } from "@/types/reports-types";
 
 export default function ReportForm({
     initialCity = "",
+    initialType = "MISSING",
+    initialSpecies = "",
+    initialPetName = "",
 }: {
     initialCity?: string | null;
+    initialType?: ReportType;
+    initialSpecies?: string;
+    initialPetName?: string;
 }) {
     const router = useRouter();
-    const [type, setType] = useState<ReportType>("MISSING");
+    const [type, setType] = useState<ReportType>(initialType);
     const [point, setPoint] = useState<MapPoint | null>(null);
     const [pending, setPending] = useState(false);
     const [issues, setIssues] = useState<ApiFieldError[]>([]);
@@ -88,11 +94,21 @@ export default function ReportForm({
                     </label>
                     <label className="block">
                         <span className="font-semibold">Species</span>
-                        <input name="species" required className={field} />
+                        <input
+                            name="species"
+                            required
+                            defaultValue={initialSpecies}
+                            className={field}
+                        />
                     </label>
                     <label className="block">
                         <span className="font-semibold">Pet name</span>
-                        <input name="petName" required={type === "MISSING"} className={field} />
+                        <input
+                            name="petName"
+                            required={type === "MISSING"}
+                            defaultValue={initialPetName}
+                            className={field}
+                        />
                     </label>
                     <label className="block">
                         <span className="font-semibold">Public description</span>

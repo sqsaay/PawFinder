@@ -18,6 +18,7 @@ import {
     getReportsByAuthor as findReportsByAuthor,
     createReport as insertReport,
     updateReportById as replaceReport,
+    resolveOriginReport as resolveOrigin,
     deleteReportById as removeReport,
 } from "@/lib/db/models/reports-models";
 
@@ -243,7 +244,10 @@ export async function updateReport(
         const parsed = validateNewData("report", body.data);
         if (!parsed.success)
             return getValidationErrorResponse("INVALID_REPORT", parsed.error);
-        const report = await replaceReport(id, accountId, parsed.data);
+        const report =
+            parsed.data.caseStatus === "RESOLVED"
+                ? await resolveOrigin(id, accountId)
+                : await replaceReport(id, accountId, parsed.data);
         if (!report)
             return getErrorResponse(
                 "REPORT_NOT_FOUND",

@@ -110,6 +110,28 @@ export async function getReportById(
     return existingReportSchema.parse(rows[0]);
 }
 
+// GET sighting and in-care updates related to a report
+export async function getReportUpdates(
+    report: ExistingReport,
+): Promise<ExistingReport[]> {
+    const sql = getDatabase();
+    const rows = await sql`
+        SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            species, petname AS "petName", description,
+            identifyingcharacteristics AS "identifyingCharacteristics",
+            occurredat AS "occurredAt", latitude, longitude, city,
+            createdat AS "createdAt", updatedat AS "updatedAt"
+        FROM "Report"
+        WHERE id <> ${report.id}
+            AND type IN ('SPOTTED', 'TEMPORARY_CARE')
+            AND lower(city) = lower(${report.city})
+            AND lower(species) = lower(${report.species})
+        ORDER BY occurredat DESC, id DESC
+        LIMIT 12
+    `;
+    return existingReportSchema.array().parse(rows);
+}
+
 // CREATE report
 export async function createReport(
     authorId: number,
@@ -156,6 +178,37 @@ export async function updateReportById(
     return existingReportSchema.parse(rows[0]);
 }
 
+export async function resolveOriginReport(
+    id: number,
+    authorId: number,
+): Promise<ExistingReport | null> {
+    const sql = getDatabase();
+    const originRows = await sql`
+        UPDATE "Report"
+        SET casestatus = 'RESOLVED', updatedat = now()
+        WHERE id = ${id}
+            AND authorid = ${authorId}
+            AND type = 'MISSING'
+        RETURNING id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            species, petname AS "petName", description,
+            identifyingcharacteristics AS "identifyingCharacteristics",
+            occurredat AS "occurredAt", latitude, longitude, city,
+            createdat AS "createdAt", updatedat AS "updatedAt"
+    `;
+    if (!originRows[0]) return null;
+
+    const origin = existingReportSchema.parse(originRows[0]);
+    await sql`
+        UPDATE "Report"
+        SET casestatus = 'RESOLVED', updatedat = now()
+        WHERE type IN ('SPOTTED', 'TEMPORARY_CARE')
+            AND lower(city) = lower(${origin.city})
+            AND lower(species) = lower(${origin.species})
+    `;
+
+    return origin;
+}
+
 // DELETE report
 export async function deleteReportById(
     id: number,
@@ -178,7 +231,9 @@ export async function getReportsByAuthor(
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,
             createdat AS "createdAt", updatedat AS "updatedAt"
-        FROM "Report" WHERE authorid = ${authorId} ORDER BY createdat DESC, id DESC
+        FROM "Report"
+        WHERE authorid = ${authorId} AND type = 'MISSING'
+        ORDER BY createdat DESC, id DESC
     `;
     return existingReportSchema.array().parse(rows);
 }

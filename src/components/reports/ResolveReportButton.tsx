@@ -1,0 +1,74 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { ReportResponse } from "@/types/api-responses-types";
+import type { ExistingReport } from "@/types/reports-types";
+
+export default function ResolveReportButton({
+    report,
+}: {
+    report: ExistingReport;
+}) {
+    const router = useRouter();
+    const [pending, setPending] = useState(false);
+    const [error, setError] = useState("");
+
+    async function resolveReport() {
+        setPending(true);
+        setError("");
+
+        try {
+            const response = await fetch(`/api/reports/${report.id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    type: report.type,
+                    caseStatus: "RESOLVED",
+                    species: report.species,
+                    petName: report.petName,
+                    description: report.description,
+                    identifyingCharacteristics:
+                        report.identifyingCharacteristics,
+                    occurredAt: report.occurredAt,
+                    latitude: report.latitude,
+                    longitude: report.longitude,
+                    city: report.city,
+                }),
+            });
+            const result: ReportResponse = await response.json();
+
+            if (!response.ok || !result.data) {
+                setError(
+                    result.errors?.[0]?.message ??
+                        "Could not mark this report as resolved.",
+                );
+                return;
+            }
+
+            router.refresh();
+        } catch {
+            setError("Could not mark this report as resolved.");
+        } finally {
+            setPending(false);
+        }
+    }
+
+    return (
+        <div className="mt-5 space-y-2">
+            <button
+                type="button"
+                onClick={resolveReport}
+                disabled={pending}
+                className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+                {pending ? "Resolving…" : "Mark report resolved"}
+            </button>
+            {error && (
+                <p role="alert" className="text-sm text-alert">
+                    {error}
+                </p>
+            )}
+        </div>
+    );
+}

@@ -3,7 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PawIcon from "@/components/branding/PawIcon";
 import ContactReporter from "@/components/messaging/ContactReporter";
-import { getReportById } from "@/lib/db/models/reports-models";
+import ReportUpdateCard from "@/components/reports/report-update-card";
+import ResolveReportButton from "@/components/reports/ResolveReportButton";
+import { getCurrentAccount } from "@/lib/auth/access";
+import {
+    getReportById,
+    getReportUpdates,
+} from "@/lib/db/models/reports-models";
 
 type PageProps = {
     params: Promise<{ id: string }>;
@@ -39,10 +45,21 @@ async function ReportDetailsContent({ params }: PageProps) {
     const report = await getReportById(id);
     if (!report) notFound();
 
+    const account = await getCurrentAccount();
+    const ownsReport = account?.id === report.authorId;
+    const updates = await getReportUpdates(report);
+
     const mapUrl = new URL("https://www.openstreetmap.org/");
     mapUrl.searchParams.set("mlat", String(report.latitude));
     mapUrl.searchParams.set("mlon", String(report.longitude));
     mapUrl.hash = `map=16/${report.latitude}/${report.longitude}`;
+    const updateParams = new URLSearchParams({
+        type: "SPOTTED",
+        city: report.city,
+        species: report.species,
+        ...(report.petName ? { petName: report.petName } : {}),
+    });
+    const createUpdateHref = `/reports/new?${updateParams.toString()}`;
 
     return (
         <article className="mx-auto max-w-3xl space-y-6">
@@ -57,6 +74,14 @@ async function ReportDetailsContent({ params }: PageProps) {
                     <PawIcon className="h-4 w-4" />
                     {typeLabels[report.type]} report
                 </p>
+                {report.caseStatus === "RESOLVED" && (
+                    <div
+                        role="status"
+                        className="mt-4 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-900"
+                    >
+                        Resolved
+                    </div>
+                )}
                 <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                     {report.petName || report.species}
                 </h1>
@@ -113,6 +138,60 @@ async function ReportDetailsContent({ params }: PageProps) {
                     View public map point
                 </a>
                 <ContactReporter reportId={report.id} />
+                {ownsReport &&
+                    report.type === "MISSING" &&
+                    report.caseStatus === "ACTIVE" && (
+                    <ResolveReportButton report={report} />
+                    )}
+            </section>
+            <section
+                aria-labelledby="report-updates-heading"
+                className="space-y-4"
+            >
+                <header>
+                    <p className="text-sm font-semibold text-brand">
+                        Community updates
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+                        <h2
+                            id="report-updates-heading"
+                            className="text-2xl font-bold"
+                        >
+                            Sightings &amp; in-care updates
+                        </h2>
+                        {report.type === "MISSING" &&
+                            report.caseStatus === "ACTIVE" && (
+                                <Link
+                                    href={createUpdateHref}
+                                    className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                                >
+                                    Create sighting or in-care update
+                                </Link>
+                            )}
+                    </div>
+                    <p className="mt-2 text-sm text-muted">
+                        Recent updates in the same city and for the same species,
+                        ordered newest to oldest.
+                    </p>
+                </header>
+                {updates.length > 0 ? (
+                    <div className="grid gap-4">
+                        {updates.map((update) => (
+                            <ReportUpdateCard
+                                key={update.id}
+                                update={update}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <p
+                        role="status"
+                        className="paw-panel-soft p-5 text-sm text-muted"
+                    >
+                        No sightings or in-care updates have been posted for
+                        this report yet.
+                    </p>
+                )}
             </section>
         </article>
     );
