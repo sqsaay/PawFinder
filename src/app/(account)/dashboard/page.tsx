@@ -1,12 +1,43 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import PawIcon from "@/components/branding/PawIcon";
 import PetIllustration from "@/components/branding/PetIllustration";
 import { getCurrentAccount } from "@/lib/auth/access";
+import { getAllConversations } from "@/lib/db/models/conversations-models";
+import { getReportsByAuthor } from "@/lib/db/models/reports-models";
+
+export const instant = false;
 
 export default async function DashboardPage() {
+    await connection();
     const account = await getCurrentAccount();
     if (!account) notFound();
+
+    const [reportsResult, conversationsResult] = await Promise.allSettled([
+        getReportsByAuthor(account.id),
+        getAllConversations(account.id),
+    ]);
+
+    const reportCount =
+        reportsResult.status === "fulfilled" ? reportsResult.value.length : null;
+    const inboxCount =
+        conversationsResult.status === "fulfilled"
+            ? conversationsResult.value.length
+            : null;
+
+    const reportSummary =
+        reportCount === null
+            ? "Reports unavailable"
+            : reportCount === 0
+              ? "No reports created"
+              : `${reportCount} ${reportCount === 1 ? "report" : "reports"}`;
+    const inboxSummary =
+        inboxCount === null
+            ? "Inbox unavailable"
+            : inboxCount === 0
+              ? "No conversations"
+              : `${inboxCount} ${inboxCount === 1 ? "conversation" : "conversations"}`;
 
     return (
         <section aria-labelledby="dashboard-title" className="space-y-8">
@@ -32,9 +63,11 @@ export default async function DashboardPage() {
                     <p className="text-sm font-medium text-muted">
                         Your reports
                     </p>
-                    <p className="mt-3 text-3xl font-bold text-foreground">0</p>
+                    <p className="mt-3 text-3xl font-bold text-foreground">
+                        {reportCount ?? "—"}
+                    </p>
                     <p className="mt-1 text-sm text-muted">
-                        No reports connected
+                        {reportSummary}
                     </p>
                     <div className="mt-3 flex gap-2">
                         <Link
@@ -53,9 +86,11 @@ export default async function DashboardPage() {
                 </article>
                 <article className="paw-panel p-5">
                     <p className="text-sm font-medium text-muted">Inbox</p>
-                    <p className="mt-3 text-3xl font-bold text-foreground">0</p>
+                    <p className="mt-3 text-3xl font-bold text-foreground">
+                        {inboxCount ?? "—"}
+                    </p>
                     <p className="mt-1 text-sm text-muted">
-                        No messages connected
+                        {inboxSummary}
                     </p>
                     <Link
                         href="/inbox"

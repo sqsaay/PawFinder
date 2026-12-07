@@ -31,7 +31,7 @@ export default function Home() {
                             href="/spotted"
                             className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         >
-                            Share a sighting
+                            Search sightings
                         </Link>
                     </div>
                 </div>

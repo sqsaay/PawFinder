@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import {
     getPaginatedReports,
     getReportFilterOptions,
     getReportsCount,
     ITEMS_PER_PAGE,
 } from "@/lib/db/models/reports-models";
+import { getCurrentAccount } from "@/lib/auth/access";
 import { parseReportFilters } from "@/lib/reports/report-filters";
 import type { ReportFilters, ReportSection } from "@/types/reports-types";
 import PawIcon from "@/components/branding/PawIcon";
@@ -87,7 +89,7 @@ function ReportFiltersForm({
                         ))}
                     </datalist>
                     <p className="mt-1 text-xs text-muted">
-                        Choose a suggestion or leave blank for all locations.
+                        Choose a suggestion. Use Clear filters to view all locations.
                     </p>
                 </div>
                 <div>
@@ -170,7 +172,7 @@ function ReportFiltersForm({
                     Apply filters
                 </button>
                 <Link
-                    href={action}
+                    href={`${action}?city=all`}
                     className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 >
                     Clear filters
@@ -187,9 +189,20 @@ export default async function PublicReportListing({
     section: ReportSection;
     searchParams: Promise<SearchParams>;
 }) {
+    await connection();
     const params = await searchParams;
     const parsedFilters = parseReportFilters(params, section);
-    const filters = parsedFilters.success ? parsedFilters.filters : { section };
+    let filters = parsedFilters.success ? parsedFilters.filters : { section };
+    const account = await getCurrentAccount();
+    const cityParam = firstValue(params.city)?.trim();
+    if (
+        parsedFilters.success &&
+        !cityParam &&
+        account?.preferredCity &&
+        !filters.city
+    ) {
+        filters = { ...filters, city: account.preferredCity };
+    }
     const page = getPageNumber(params.page);
     const pagePath = section === "missing" ? "/missing" : "/spotted";
     const [filterOptions, totalItems] = await Promise.all([

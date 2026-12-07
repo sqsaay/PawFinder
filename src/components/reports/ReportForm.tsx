@@ -7,7 +7,11 @@ import LocationPicker, { type MapPoint } from "@/components/map/location-picker"
 import type { ApiFieldError, ReportResponse } from "@/types/api-responses-types";
 import type { NewReportInput, ReportType } from "@/types/reports-types";
 
-export default function ReportForm() {
+export default function ReportForm({
+    initialCity = "",
+}: {
+    initialCity?: string | null;
+}) {
     const router = useRouter();
     const [type, setType] = useState<ReportType>("MISSING");
     const [point, setPoint] = useState<MapPoint | null>(null);
@@ -104,7 +108,12 @@ export default function ReportForm() {
                     </label>
                     <label className="block">
                         <span className="font-semibold">City</span>
-                        <input name="city" required className={field} />
+                        <input
+                            name="city"
+                            required
+                            defaultValue={initialCity ?? ""}
+                            className={field}
+                        />
                     </label>
                 </fieldset>
                 <LocationPicker value={point} onChange={setPoint} />

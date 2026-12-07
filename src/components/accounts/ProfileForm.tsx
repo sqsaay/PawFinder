@@ -107,7 +107,9 @@ export default function ProfileForm({
                         id="preferred-city-hint"
                         className="mt-1 block text-sm text-muted"
                     >
-                        Leave blank to clear your saved city preference.
+                        This prefills new reports and filters Missing and Spotted
+                        listings to your city until you change or clear a
+                        filter. Leave blank to clear the preference.
                     </span>
                 </label>
             </fieldset>
