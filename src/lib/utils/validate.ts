@@ -6,6 +6,7 @@ import { newMessageSchema } from "@/lib/db/models/schemas/messages-schemas";
 import {
     loginAccountSchema,
     newAccountSchema,
+    profileUpdateSchema,
     updateAccountSchema,
 } from "@/lib/db/models/schemas/accounts-schemas";
 import bcrypt from "bcryptjs";
@@ -20,6 +21,7 @@ const newSchemas = {
     account: newAccountSchema,
     loginAccount: loginAccountSchema,
     updateAccount: updateAccountSchema,
+    profileUpdate: profileUpdateSchema,
 };
 
 // Validate new data using the schema for the specified data type.
