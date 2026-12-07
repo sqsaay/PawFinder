@@ -38,12 +38,12 @@ export default function DeleteReportButton({
     }
 
     return (
-        <div className="space-y-2">
+        <div className="flex min-w-0 flex-col items-stretch space-y-2 sm:items-start">
             <button
                 type="button"
                 onClick={deleteReport}
                 disabled={pending}
-                className="paw-button-secondary border-alert text-alert focus-visible:ring-2 focus-visible:ring-alert focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="paw-button-secondary w-full border-alert text-alert focus-visible:ring-2 focus-visible:ring-alert focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
                 {pending ? "Deleting…" : "Delete report"}
             </button>

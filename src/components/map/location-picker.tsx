@@ -71,13 +71,8 @@ export default function LocationPicker({
     const [mapStatus, setMapStatus] = useState<
         "loading" | "ready" | "unavailable"
     >("loading");
-    const [draft, setDraft] = useState<Partial<Record<keyof MapPoint, string>>>(
-        {},
-    );
-    const [error, setError] = useState("");
     const [place, setPlace] = useState<LocationSearchResult | null>(null);
     const instructionsId = useId();
-    const errorId = useId();
 
     const selectPoint = useEffectEvent(
         ({ lat, lng }: { lat: number; lng: number }) => {
@@ -86,8 +81,6 @@ export default function LocationPicker({
                 latitude: Number(lat.toFixed(6)),
                 longitude: Number(longitude.toFixed(6)),
             });
-            setDraft({});
-            setError("");
         },
     );
 
@@ -169,34 +162,6 @@ export default function LocationPicker({
         }
     }, [mapStatus, place]);
 
-    const latitudeText = draft.latitude ?? value?.latitude.toString() ?? "";
-    const longitudeText = draft.longitude ?? value?.longitude.toString() ?? "";
-
-    function applyCoordinates() {
-        const latitude = Number(latitudeText);
-        const longitude = Number(longitudeText);
-
-        if (
-            !latitudeText.trim() ||
-            !longitudeText.trim() ||
-            !Number.isFinite(latitude) ||
-            !Number.isFinite(longitude) ||
-            latitude < -90 ||
-            latitude > 90 ||
-            longitude < -180 ||
-            longitude > 180
-        ) {
-            setError(
-                "Enter a latitude from -90 to 90 and a longitude from -180 to 180.",
-            );
-            return;
-        }
-
-        onChange({ latitude, longitude });
-        setDraft({});
-        setError("");
-    }
-
     function loadMap() {
         leaflet.current = (window as Window & { L?: Leaflet }).L ?? null;
         setMapStatus(leaflet.current ? "ready" : "unavailable");
@@ -223,9 +188,9 @@ export default function LocationPicker({
                 id={instructionsId}
                 className="rounded-xl border border-teal-100 bg-brand-soft p-4 text-sm leading-6 text-muted"
             >
-                Click the last-seen or found location on the map, or enter its
-                coordinates below. Choose a point you are comfortable sharing
-                publicly.
+                Click the last-seen or found location on the map or use search
+                to choose a public point. Choose a point you are comfortable
+                sharing publicly.
             </p>
             <div
                 ref={mapElement}
@@ -238,57 +203,9 @@ export default function LocationPicker({
                 <p role="status" className="text-sm text-muted">
                     {mapStatus === "loading"
                         ? "Loading the map…"
-                        : "The map is unavailable. You can still enter coordinates below."}
+                        : "The map is unavailable. Use the search field to choose a location."}
                 </p>
             )}
-            <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block text-sm font-medium">
-                    Latitude
-                    <input
-                        type="number"
-                        step="any"
-                        min={-90}
-                        max={90}
-                        value={latitudeText}
-                        aria-describedby={error ? errorId : undefined}
-                        onChange={(event) =>
-                            setDraft((previous) => ({
-                                ...previous,
-                                latitude: event.target.value,
-                            }))
-                        }
-                        className="paw-field mt-1"
-                    />
-                </label>
-                <label className="block text-sm font-medium">
-                    Longitude
-                    <input
-                        type="number"
-                        step="any"
-                        min={-180}
-                        max={180}
-                        value={longitudeText}
-                        aria-describedby={error ? errorId : undefined}
-                        onChange={(event) =>
-                            setDraft((previous) => ({
-                                ...previous,
-                                longitude: event.target.value,
-                            }))
-                        }
-                        className="paw-field mt-1"
-                    />
-                </label>
-            </div>
-            <button
-                type="button"
-                onClick={applyCoordinates}
-                className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-            >
-                Use these coordinates
-            </button>
-            <p id={errorId} aria-live="polite" className="text-sm text-red-700">
-                {error}
-            </p>
             <p
                 aria-live="polite"
                 className="rounded-xl border border-border bg-slate-50 px-4 py-3 text-sm text-muted"

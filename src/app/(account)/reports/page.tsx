@@ -5,16 +5,29 @@ import PawIcon from "@/components/branding/PawIcon";
 import PetIllustration from "@/components/branding/PetIllustration";
 import ReportCard from "@/components/reports/report-card";
 import { getCurrentAccount } from "@/lib/auth/access";
-import { getReportsByAuthor } from "@/lib/db/models/reports-models";
+import { getCaseReportsByAuthor } from "@/lib/db/models/reports-models";
 
 export const instant = false;
 
-export default async function ReportsPage() {
+type PageProps = {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function firstValue(value: string | string[] | undefined): string | undefined {
+    return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function ReportsPage({ searchParams }: PageProps) {
     await connection();
     const account = await getCurrentAccount();
     if (!account) notFound();
 
-    const reports = await getReportsByAuthor(account.id);
+    const params = await searchParams;
+    const statusParam = firstValue(params.status);
+    const status =
+        statusParam === "resolved" ? "RESOLVED" : "ACTIVE";
+    const reports = await getCaseReportsByAuthor(account.id, status);
+    const isResolved = status === "RESOLVED";
 
     return (
         <section aria-labelledby="reports-title" className="space-y-6">
@@ -28,10 +41,10 @@ export default async function ReportsPage() {
                         id="reports-title"
                         className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl"
                     >
-                        Your reports
+                        {isResolved ? "Resolved reports" : "Open reports"}
                     </h1>
                     <p className="mt-2 max-w-2xl leading-7 text-muted">
-                        Manage and track all your pet reports in one place.
+                        Manage your active and resolved missing and in-care reports.
                     </p>
                 </div>
                 <Link
@@ -41,6 +54,34 @@ export default async function ReportsPage() {
                     Create report
                 </Link>
             </header>
+
+            <nav
+                aria-label="Report status"
+                className="flex gap-2 border-b border-border"
+            >
+                <Link
+                    href="/reports?status=open"
+                    aria-current={!isResolved ? "page" : undefined}
+                    className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+                        !isResolved
+                            ? "border-brand text-brand"
+                            : "border-transparent text-muted hover:text-foreground"
+                    }`}
+                >
+                    Open
+                </Link>
+                <Link
+                    href="/reports?status=resolved"
+                    aria-current={isResolved ? "page" : undefined}
+                    className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+                        isResolved
+                            ? "border-brand text-brand"
+                            : "border-transparent text-muted hover:text-foreground"
+                    }`}
+                >
+                    Resolved
+                </Link>
+            </nav>
 
             {reports.length > 0 ? (
                 <>
@@ -61,11 +102,14 @@ export default async function ReportsPage() {
                     <PetIllustration className="w-36 shrink-0" />
                     <div>
                         <p className="text-lg font-bold text-foreground">
-                            No reports yet
+                            {isResolved
+                                ? "No resolved reports"
+                                : "No open reports"}
                         </p>
                         <p className="mt-1 max-w-md text-sm leading-6 text-muted">
-                            Your reports will appear here once you create one.
-                            Add the first details and let your neighbors help.
+                            {isResolved
+                                ? "Resolved missing and in-care reports will appear here."
+                                : "Active missing and in-care reports will appear here."}
                         </p>
                     </div>
                 </div>

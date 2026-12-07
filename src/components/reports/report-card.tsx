@@ -25,26 +25,38 @@ const reportLabels = {
 export default function ReportCard({ report }: { report: ExistingReport }) {
     const type = reportLabels[report.type];
     const occurredAt = new Date(report.occurredAt);
+    const isResolved =
+        report.type !== "SPOTTED" && report.caseStatus === "RESOLVED";
 
     return (
         <article
-            className={`flex h-full flex-col rounded-[1.75rem] border border-l-4 border-border bg-white p-5 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg ${type.accent}`}
+            className={`flex h-full flex-col rounded-[1.75rem] border border-l-4 p-5 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg ${
+                isResolved
+                    ? "border-slate-200 border-l-slate-400 bg-slate-100 text-slate-600"
+                    : `border-border bg-white ${type.accent}`
+            }`}
         >
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                    className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${type.style}`}
+                    className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
+                        isResolved
+                            ? "border-slate-300 bg-slate-200 text-slate-700"
+                            : type.style
+                    }`}
                 >
                     {type.label}
                 </span>
-                <span
-                    className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
-                        report.caseStatus === "ACTIVE"
-                            ? "border-teal-100 bg-brand-soft text-brand"
-                            : "border-emerald-200 bg-emerald-50 text-emerald-900"
-                    }`}
-                >
-                    {report.caseStatus === "ACTIVE" ? "Active" : "Resolved"}
-                </span>
+                {report.type !== "SPOTTED" && (
+                    <span
+                        className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
+                            report.caseStatus === "ACTIVE"
+                                ? "border-teal-100 bg-brand-soft text-brand"
+                                : "border-emerald-200 bg-emerald-50 text-emerald-900"
+                        }`}
+                    >
+                        {report.caseStatus === "ACTIVE" ? "Active" : "Resolved"}
+                    </span>
+                )}
             </div>
             <h2 className="mt-4 text-xl font-bold tracking-tight text-foreground">
                 {report.petName || report.species}

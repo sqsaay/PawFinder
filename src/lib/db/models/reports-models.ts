@@ -42,7 +42,10 @@ export async function getPaginatedReports(
             AND (${species}::text IS NULL OR lower(species) = lower(${species}))
             AND (${dateFrom}::date IS NULL OR occurredat >= ${dateFrom}::date)
             AND (${dateTo}::date IS NULL OR occurredat < (${dateTo}::date + interval '1 day'))
-            AND (${caseStatus}::text IS NULL OR casestatus = ${caseStatus})
+            AND (${caseStatus}::text IS NULL
+                OR (${section} = 'spotted'
+                    AND (type = 'SPOTTED' OR casestatus = ${caseStatus}))
+                OR (${section} != 'spotted' AND casestatus = ${caseStatus}))
         ORDER BY occurredat DESC, id DESC
         LIMIT ${limit} OFFSET ${(page - 1) * limit}
     `;
@@ -71,7 +74,10 @@ export async function getReportsCount(
             AND (${species}::text IS NULL OR lower(species) = lower(${species}))
             AND (${dateFrom}::date IS NULL OR occurredat >= ${dateFrom}::date)
             AND (${dateTo}::date IS NULL OR occurredat < (${dateTo}::date + interval '1 day'))
-            AND (${caseStatus}::text IS NULL OR casestatus = ${caseStatus})
+            AND (${caseStatus}::text IS NULL
+                OR (${section} = 'spotted'
+                    AND (type = 'SPOTTED' OR casestatus = ${caseStatus}))
+                OR (${section} != 'spotted' AND casestatus = ${caseStatus}))
     `;
     return Number(rows[0].count);
 }
@@ -201,7 +207,7 @@ export async function resolveOriginReport(
     await sql`
         UPDATE "Report"
         SET casestatus = 'RESOLVED', updatedat = now()
-        WHERE type IN ('SPOTTED', 'TEMPORARY_CARE')
+        WHERE type = 'TEMPORARY_CARE'
             AND lower(city) = lower(${origin.city})
             AND lower(species) = lower(${origin.species})
     `;
@@ -233,6 +239,46 @@ export async function getReportsByAuthor(
             createdat AS "createdAt", updatedat AS "updatedAt"
         FROM "Report"
         WHERE authorid = ${authorId} AND type = 'MISSING'
+        ORDER BY createdat DESC, id DESC
+    `;
+    return existingReportSchema.array().parse(rows);
+}
+
+// GET open missing and temporary-care reports BY AUTHOR
+export async function getOpenReportsByAuthor(
+    authorId: number,
+): Promise<ExistingReport[]> {
+    const sql = getDatabase();
+    const rows = await sql`
+        SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            species, petname AS "petName", description,
+            identifyingcharacteristics AS "identifyingCharacteristics",
+            occurredat AS "occurredAt", latitude, longitude, city,
+            createdat AS "createdAt", updatedat AS "updatedAt"
+        FROM "Report"
+        WHERE authorid = ${authorId}
+            AND casestatus = 'ACTIVE'
+            AND type IN ('MISSING', 'TEMPORARY_CARE')
+        ORDER BY createdat DESC, id DESC
+    `;
+    return existingReportSchema.array().parse(rows);
+}
+
+export async function getCaseReportsByAuthor(
+    authorId: number,
+    caseStatus: "ACTIVE" | "RESOLVED",
+): Promise<ExistingReport[]> {
+    const sql = getDatabase();
+    const rows = await sql`
+        SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            species, petname AS "petName", description,
+            identifyingcharacteristics AS "identifyingCharacteristics",
+            occurredat AS "occurredAt", latitude, longitude, city,
+            createdat AS "createdAt", updatedat AS "updatedAt"
+        FROM "Report"
+        WHERE authorid = ${authorId}
+            AND casestatus = ${caseStatus}
+            AND type IN ('MISSING', 'TEMPORARY_CARE')
         ORDER BY createdat DESC, id DESC
     `;
     return existingReportSchema.array().parse(rows);

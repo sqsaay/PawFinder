@@ -57,6 +57,7 @@ async function ReportDetailsContent({ params }: PageProps) {
     const updateParams = new URLSearchParams({
         type: "SPOTTED",
         city: report.city,
+        originId: String(report.id),
         species: report.species,
         ...(report.petName ? { petName: report.petName } : {}),
     });
@@ -70,12 +71,20 @@ async function ReportDetailsContent({ params }: PageProps) {
             >
                 Back to reports
             </Link>
-            <header className="paw-panel-soft p-6 sm:p-8">
+            <header
+                className={`p-6 sm:p-8 ${
+                    report.type !== "SPOTTED" &&
+                    report.caseStatus === "RESOLVED"
+                        ? "paw-panel-soft grayscale-[15%]"
+                        : "paw-panel-soft"
+                }`}
+            >
                 <p className="paw-eyebrow">
                     <PawIcon className="h-4 w-4" />
                     {typeLabels[report.type]} report
                 </p>
-                {report.caseStatus === "RESOLVED" && (
+                {report.type !== "SPOTTED" &&
+                    report.caseStatus === "RESOLVED" && (
                     <div
                         role="status"
                         className="mt-4 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-900"
@@ -91,7 +100,12 @@ async function ReportDetailsContent({ params }: PageProps) {
             </header>
             <section
                 aria-labelledby="report-details-heading"
-                className="paw-panel p-6 sm:p-8"
+                className={`p-6 sm:p-8 ${
+                    report.type !== "SPOTTED" &&
+                    report.caseStatus === "RESOLVED"
+                        ? "paw-panel border-slate-200 bg-slate-100 text-slate-600"
+                        : "paw-panel"
+                }`}
             >
                 <h2 id="report-details-heading" className="text-xl font-bold">
                     Report details
@@ -111,14 +125,16 @@ async function ReportDetailsContent({ params }: PageProps) {
                             {new Date(report.occurredAt).toLocaleString()}
                         </dd>
                     </div>
-                    <div>
-                        <dt className="text-sm text-muted">Case status</dt>
-                        <dd className="mt-1 font-semibold">
-                            {report.caseStatus === "ACTIVE"
-                                ? "Active"
-                                : "Resolved"}
-                        </dd>
-                    </div>
+                    {report.type !== "SPOTTED" && (
+                        <div>
+                            <dt className="text-sm text-muted">Case status</dt>
+                            <dd className="mt-1 font-semibold">
+                                {report.caseStatus === "ACTIVE"
+                                    ? "Active"
+                                    : "Resolved"}
+                            </dd>
+                        </div>
+                    )}
                     {report.identifyingCharacteristics && (
                         <div>
                             <dt className="text-sm text-muted">
@@ -139,11 +155,11 @@ async function ReportDetailsContent({ params }: PageProps) {
                     View public map point
                 </a>
                 <ContactReporter reportId={report.id} />
-                {ownsReport && (
-                    <div className="mt-5 flex flex-wrap gap-3">
+                {ownsReport && report.caseStatus === "ACTIVE" && (
+                    <div className="mt-5 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
                         <Link
                             href={`/reports/${report.id}/edit`}
-                            className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                            className="paw-button-secondary w-full text-center focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto"
                         >
                             Edit report
                         </Link>
@@ -152,58 +168,74 @@ async function ReportDetailsContent({ params }: PageProps) {
                             report.caseStatus === "ACTIVE" && (
                                 <ResolveReportButton report={report} />
                             )}
-                    </div>
-                )}
-            </section>
-            <section
-                aria-labelledby="report-updates-heading"
-                className="space-y-4"
-            >
-                <header>
-                    <p className="text-sm font-semibold text-brand">
-                        Community updates
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
-                        <h2
-                            id="report-updates-heading"
-                            className="text-2xl font-bold"
-                        >
-                            Sightings &amp; in-care updates
-                        </h2>
-                        {report.type === "MISSING" &&
+                        {report.type === "TEMPORARY_CARE" &&
                             report.caseStatus === "ACTIVE" && (
-                                <Link
-                                    href={createUpdateHref}
-                                    className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                                >
-                                    Create sighting or in-care update
-                                </Link>
+                                <ResolveReportButton
+                                    report={report}
+                                    label="Close in-care report"
+                                />
                             )}
                     </div>
-                    <p className="mt-2 text-sm text-muted">
-                        Recent updates in the same city and for the same species,
-                        ordered newest to oldest.
-                    </p>
-                </header>
-                {updates.length > 0 ? (
-                    <div className="grid gap-4">
-                        {updates.map((update) => (
-                            <ReportUpdateCard
-                                key={update.id}
-                                update={update}
-                            />
-                        ))}
-                    </div>
-                ) : (
-                    <p
-                        role="status"
-                        className="paw-panel-soft p-5 text-sm text-muted"
-                    >
-                        No sightings or in-care updates have been posted for
-                        this report yet.
-                    </p>
                 )}
             </section>
+            {report.type === "MISSING" && (
+                <section
+                    aria-labelledby="report-updates-heading"
+                    className="space-y-4"
+                >
+                    <header>
+                        <p className="text-sm font-semibold text-brand">
+                            Community updates
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+                            <h2
+                                id="report-updates-heading"
+                                className="text-2xl font-bold"
+                            >
+                                Sightings &amp; in-care updates
+                            </h2>
+                            {report.caseStatus === "ACTIVE" &&
+                                (account ? (
+                                    <Link
+                                        href={createUpdateHref}
+                                        className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                                    >
+                                        Create sighting or in-care update
+                                    </Link>
+                                ) : (
+                                    <Link
+                                        href="/login"
+                                        className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                                    >
+                                        Sign in to add an update
+                                    </Link>
+                                ))}
+                        </div>
+                        <p className="mt-2 text-sm text-muted">
+                            Recent updates in the same city and for the same species,
+                            ordered newest to oldest.
+                        </p>
+                    </header>
+                    {updates.length > 0 ? (
+                        <div className="grid gap-4">
+                            {updates.map((update) => (
+                                <ReportUpdateCard
+                                    key={update.id}
+                                    update={update}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <p
+                            role="status"
+                            className="paw-panel-soft p-5 text-sm text-muted"
+                        >
+                            No sightings or in-care updates have been posted for
+                            this report yet.
+                        </p>
+                    )}
+                </section>
+            )}
         </article>
     );
 }

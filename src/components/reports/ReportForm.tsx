@@ -17,12 +17,16 @@ export default function ReportForm({
     initialSpecies = "",
     initialPetName = "",
     initialReport,
+    updatesOnly = false,
+    originId,
 }: {
     initialCity?: string | null;
     initialType?: ReportType;
     initialSpecies?: string;
     initialPetName?: string;
     initialReport?: ExistingReport;
+    updatesOnly?: boolean;
+    originId?: number;
 }) {
     const router = useRouter();
     const [type, setType] = useState<ReportType>(
@@ -67,6 +71,9 @@ export default function ReportForm({
             ...point,
             city: read("city"),
         };
+        const payloadWithOrigin = originId
+            ? { ...payload, originId }
+            : payload;
 
         setPending(true);
         try {
@@ -76,7 +83,7 @@ export default function ReportForm({
             const response = await fetch(endpoint, {
                 method: initialReport ? "PUT" : "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
+                body: JSON.stringify(payloadWithOrigin),
             });
             const result: ReportResponse = await response.json();
             if (response.ok && result.data) {
@@ -98,11 +105,43 @@ export default function ReportForm({
     const occurredAtDefault = initialReport
         ? new Date(initialReport.occurredAt).toISOString().slice(0, 16)
         : "";
+    let reportTypeOptions;
+    if (initialReport?.type === "MISSING") {
+        reportTypeOptions = (
+            <option value="MISSING">Missing pet</option>
+        );
+    } else if (initialReport) {
+        reportTypeOptions = (
+            <>
+                <option value="SPOTTED">Spotted animal</option>
+                <option value="TEMPORARY_CARE">In temporary care</option>
+            </>
+        );
+    } else if (updatesOnly) {
+        reportTypeOptions = (
+            <>
+                <option value="SPOTTED">Spotted animal</option>
+                <option value="TEMPORARY_CARE">In temporary care</option>
+            </>
+        );
+    } else {
+        reportTypeOptions = (
+            <>
+                <option value="MISSING">Missing pet</option>
+                <option value="SPOTTED">Spotted animal</option>
+                <option value="TEMPORARY_CARE">In temporary care</option>
+            </>
+        );
+    }
 
     return (
         <section className="space-y-6">
             <h1 className="text-3xl font-bold">
-                {initialReport ? "Edit report" : "Create a report"}
+                {updatesOnly
+                    ? "Create a sighting or in-care update"
+                    : initialReport
+                      ? "Edit report"
+                      : "Create a report"}
             </h1>
             <form onSubmit={submitReport} className="max-w-3xl space-y-5">
                 <fieldset disabled={pending} className="space-y-5">
@@ -110,9 +149,7 @@ export default function ReportForm({
                         <span className="font-semibold">Report type</span>
                         <select name="type" className={field} value={type}
                             onChange={(event) => setType(event.target.value as ReportType)}>
-                            <option value="MISSING">Missing pet</option>
-                            <option value="SPOTTED">Spotted animal</option>
-                            <option value="TEMPORARY_CARE">In temporary care</option>
+                            {reportTypeOptions}
                         </select>
                     </label>
                     <label className="block">
@@ -196,9 +233,13 @@ export default function ReportForm({
                         {pending
                             ? initialReport
                                 ? "Saving…"
-                                : "Creating…"
+                                : updatesOnly
+                                  ? "Creating update…"
+                                  : "Creating…"
                             : initialReport
                               ? "Save changes"
+                              : updatesOnly
+                                ? "Create update"
                               : "Create report"}
                     </button>
                     <Link

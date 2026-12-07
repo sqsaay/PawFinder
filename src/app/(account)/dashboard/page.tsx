@@ -5,7 +5,10 @@ import PawIcon from "@/components/branding/PawIcon";
 import PetIllustration from "@/components/branding/PetIllustration";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { getAllConversations } from "@/lib/db/models/conversations-models";
-import { getReportsByAuthor } from "@/lib/db/models/reports-models";
+import {
+    getCaseReportsByAuthor,
+    getOpenReportsByAuthor,
+} from "@/lib/db/models/reports-models";
 
 export const instant = false;
 
@@ -14,26 +17,24 @@ export default async function DashboardPage() {
     const account = await getCurrentAccount();
     if (!account) notFound();
 
-    const [reportsResult, conversationsResult] = await Promise.allSettled([
-        getReportsByAuthor(account.id),
-        getAllConversations(account.id),
-    ]);
+    const [openReportsResult, resolvedReportsResult, conversationsResult] =
+        await Promise.allSettled([
+            getOpenReportsByAuthor(account.id),
+            getCaseReportsByAuthor(account.id, "RESOLVED"),
+            getAllConversations(account.id),
+        ]);
 
     const reportCount =
-        reportsResult.status === "fulfilled"
-            ? reportsResult.value.filter(
-                  (report) => report.caseStatus === "ACTIVE",
-              ).length
+        openReportsResult.status === "fulfilled"
+            ? openReportsResult.value.length
             : null;
     const inboxCount =
         conversationsResult.status === "fulfilled"
             ? conversationsResult.value.length
             : null;
     const resolvedReportCount =
-        reportsResult.status === "fulfilled"
-            ? reportsResult.value.filter(
-                  (report) => report.caseStatus === "RESOLVED",
-              ).length
+        resolvedReportsResult.status === "fulfilled"
+            ? resolvedReportsResult.value.length
             : null;
 
     const reportSummary =
@@ -91,7 +92,7 @@ export default async function DashboardPage() {
                     </p>
                     <div className="mt-3 flex gap-2">
                         <Link
-                            href="/reports"
+                            href="/reports?status=open"
                             className="paw-button-secondary flex-1 text-sm focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         >
                             View all
@@ -130,7 +131,7 @@ export default async function DashboardPage() {
                         {resolvedReportSummary}
                     </p>
                     <Link
-                        href="/reports"
+                        href="/reports?status=resolved"
                         className="paw-button-secondary mt-3 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                         View reports

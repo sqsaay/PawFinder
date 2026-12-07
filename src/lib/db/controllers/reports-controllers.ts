@@ -198,9 +198,50 @@ export async function createReport(request: Request) {
     return validateAccountId(accountId, async () => {
         const body = await readJsonBody(request);
         if ("response" in body) return body.response;
-        const parsed = validateNewData("report", body.data);
+        let payload: unknown = body.data;
+        let originId: number | undefined;
+        if (payload && typeof payload === "object") {
+            const data = payload as Record<string, unknown>;
+            if (typeof data.originId === "number") {
+                originId = data.originId;
+            }
+            payload = { ...data };
+            delete (payload as Record<string, unknown>).originId;
+        }
+        const parsed = validateNewData("report", payload);
         if (!parsed.success)
             return getValidationErrorResponse("INVALID_REPORT", parsed.error);
+        if (originId !== undefined) {
+            if (!parseId(String(originId))) {
+                return getErrorResponse(
+                    "INVALID_REPORT_ID",
+                    "The origin report ID is invalid.",
+                    400,
+                );
+            }
+            const origin = await findReportById(originId);
+            if (
+                !origin ||
+                origin.type !== "MISSING" ||
+                origin.caseStatus !== "ACTIVE"
+            ) {
+                return getErrorResponse(
+                    "ORIGIN_REPORT_UNAVAILABLE",
+                    "Updates can only be added to active missing reports.",
+                    404,
+                );
+            }
+            if (
+                parsed.data.type !== "SPOTTED" &&
+                parsed.data.type !== "TEMPORARY_CARE"
+            ) {
+                return getErrorResponse(
+                    "INVALID_UPDATE_REPORT",
+                    "Updates must be spotted or temporary-care reports.",
+                    400,
+                );
+            }
+        }
         const report = await insertReport(accountId, parsed.data);
         return getApiResponse(201, "Report created successfully.", report);
     });
@@ -244,10 +285,53 @@ export async function updateReport(
         const parsed = validateNewData("report", body.data);
         if (!parsed.success)
             return getValidationErrorResponse("INVALID_REPORT", parsed.error);
-        const report =
-            parsed.data.caseStatus === "RESOLVED"
-                ? await resolveOrigin(id, accountId)
-                : await replaceReport(id, accountId, parsed.data);
+        const existing = await findReportById(id);
+        if (!existing)
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        if (
+            existing.type !== "SPOTTED" &&
+            existing.caseStatus === "RESOLVED"
+        ) {
+            return getErrorResponse(
+                "REPORT_RESOLVED",
+                "Resolved reports cannot be edited or deleted.",
+                409,
+            );
+        }
+        if (
+            existing.type !== "MISSING" &&
+            parsed.data.type === "MISSING"
+        ) {
+            return getErrorResponse(
+                "INVALID_UPDATE_REPORT",
+                "Sighting and temporary-care reports cannot become missing reports.",
+                400,
+            );
+        }
+        if (
+            existing.type === "MISSING" &&
+            parsed.data.type !== "MISSING" &&
+            parsed.data.caseStatus !== "RESOLVED"
+        ) {
+            return getErrorResponse(
+                "INVALID_REPORT_TYPE",
+                "A missing origin report cannot be changed into an update report.",
+                400,
+            );
+        }
+        let report;
+        if (parsed.data.caseStatus === "RESOLVED") {
+            report =
+                existing.type === "MISSING"
+                    ? await resolveOrigin(id, accountId)
+                    : await replaceReport(id, accountId, parsed.data);
+        } else {
+            report = await replaceReport(id, accountId, parsed.data);
+        }
         if (!report)
             return getErrorResponse(
                 "REPORT_NOT_FOUND",
@@ -291,6 +375,18 @@ export async function deleteReport(
                 "The report ID is invalid.",
                 400,
             );
+        const existing = await findReportById(id);
+        if (
+            existing &&
+            existing.type !== "SPOTTED" &&
+            existing.caseStatus === "RESOLVED"
+        ) {
+            return getErrorResponse(
+                "REPORT_RESOLVED",
+                "Resolved reports cannot be deleted.",
+                409,
+            );
+        }
         const deleted = await removeReport(id, accountId);
         if (!deleted)
             return getErrorResponse(

@@ -116,28 +116,30 @@ export default function ReportFiltersForm({
                         ))}
                     </select>
                 </div>
-                <div>
-                    <label
-                        htmlFor={`${section}-status`}
-                        className="mb-1.5 block text-sm font-semibold"
-                    >
-                        Case status
-                    </label>
-                    <select
-                        id={`${section}-status`}
-                        name="caseStatus"
-                        defaultValue={
-                            initialCaseStatus === "ALL"
-                                ? "ALL"
-                                : (filters.caseStatus ?? "ACTIVE")
-                        }
-                        className="paw-field"
-                    >
-                        <option value="ALL">All statuses</option>
-                        <option value="ACTIVE">Active</option>
-                        <option value="RESOLVED">Resolved</option>
-                    </select>
-                </div>
+                {section === "missing" && (
+                    <div>
+                        <label
+                            htmlFor={`${section}-status`}
+                            className="mb-1.5 block text-sm font-semibold"
+                        >
+                            Case status
+                        </label>
+                        <select
+                            id={`${section}-status`}
+                            name="caseStatus"
+                            defaultValue={
+                                initialCaseStatus === "ALL"
+                                    ? "ALL"
+                                    : (filters.caseStatus ?? "ACTIVE")
+                            }
+                            className="paw-field"
+                        >
+                            <option value="ALL">All statuses</option>
+                            <option value="ACTIVE">Active</option>
+                            <option value="RESOLVED">Resolved</option>
+                        </select>
+                    </div>
+                )}
                 <div>
                     <label
                         htmlFor={`${section}-date-from`}

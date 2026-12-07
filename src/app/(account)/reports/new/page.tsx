@@ -2,6 +2,7 @@ import ReportForm from "@/components/reports/ReportForm";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { getReportById } from "@/lib/db/models/reports-models";
 
 export const instant = false;
 
@@ -19,6 +20,22 @@ export default async function NewReportPage({ searchParams }: PageProps) {
     if (!account) notFound();
 
     const params = await searchParams;
+    const originIdValue = firstValue(params.originId);
+    let originReport = null;
+    if (originIdValue) {
+        if (!/^[1-9]\d*$/.test(originIdValue)) notFound();
+        const originId = Number(originIdValue);
+        if (!Number.isSafeInteger(originId)) notFound();
+        originReport = await getReportById(originId);
+        if (
+            !originReport ||
+            originReport.type !== "MISSING" ||
+            originReport.caseStatus !== "ACTIVE"
+        ) {
+            notFound();
+        }
+    }
+
     const typeValue = firstValue(params.type);
     const initialType =
         typeValue === "SPOTTED" || typeValue === "TEMPORARY_CARE"
@@ -31,6 +48,8 @@ export default async function NewReportPage({ searchParams }: PageProps) {
             initialType={initialType}
             initialSpecies={firstValue(params.species)}
             initialPetName={firstValue(params.petName)}
+            updatesOnly={Boolean(originReport)}
+            originId={originReport?.id}
         />
     );
 }

@@ -7,15 +7,25 @@ export default function ReportUpdateCard({
     update: ExistingReport;
 }) {
     const isInCare = update.type === "TEMPORARY_CARE";
+    const isResolved =
+        update.type !== "SPOTTED" && update.caseStatus === "RESOLVED";
     const occurredAt = new Date(update.occurredAt);
 
     return (
-        <article className="rounded-2xl border border-border border-l-4 border-l-brand bg-surface p-5">
+        <article
+            className={`rounded-2xl border p-5 ${
+                isResolved
+                    ? "border-slate-200 border-l-4 border-l-slate-400 bg-slate-100 text-slate-600"
+                    : "border-border border-l-4 border-l-brand bg-surface"
+            }`}
+        >
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <span
                         className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
-                            isInCare
+                            isResolved
+                                ? "border-slate-300 bg-slate-200 text-slate-700"
+                                : isInCare
                                 ? "border-emerald-200 bg-emerald-50 text-emerald-900"
                                 : "border-sky-200 bg-sky-50 text-sky-900"
                         }`}

@@ -22,7 +22,14 @@ export default async function EditReportPage({ params }: PageProps) {
     if (!Number.isSafeInteger(id)) notFound();
 
     const report = await getReportById(id);
-    if (!report || report.authorId !== account.id) notFound();
+    if (
+        !report ||
+        report.authorId !== account.id ||
+        (report.type !== "SPOTTED" &&
+            report.caseStatus === "RESOLVED")
+    ) {
+        notFound();
+    }
 
     return <ReportForm initialReport={report} />;
 }

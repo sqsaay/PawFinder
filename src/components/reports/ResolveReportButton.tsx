@@ -7,8 +7,10 @@ import type { ExistingReport } from "@/types/reports-types";
 
 export default function ResolveReportButton({
     report,
+    label,
 }: {
     report: ExistingReport;
+    label?: string;
 }) {
     const router = useRouter();
     const [pending, setPending] = useState(false);
@@ -55,14 +57,16 @@ export default function ResolveReportButton({
     }
 
     return (
-        <div className="mt-5 space-y-2">
+        <div className="flex min-w-0 flex-col items-stretch space-y-2 sm:items-start">
             <button
                 type="button"
                 onClick={resolveReport}
                 disabled={pending}
-                className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="paw-button-secondary w-full whitespace-nowrap focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
-                {pending ? "Resolving…" : "Mark report resolved"}
+                {pending
+                    ? "Resolving…"
+                    : (label ?? "Mark report resolved")}
             </button>
             {error && (
                 <p role="alert" className="text-sm text-alert">
