@@ -11,7 +11,11 @@ import {
     updateAccount,
     getAccountByIdentifier,
 } from "@/lib/db/models/accounts-models";
-import { validateNewData, verifyPassword } from "@/lib/utils/validate";
+import {
+    isDuplicateError,
+    validateNewData,
+    verifyPassword,
+} from "@/lib/utils/validate";
 import type {
     LoginAccountInput,
     NewAccountInput,
@@ -26,7 +30,11 @@ export async function authenticate(
     formData: FormData,
 ) {
     try {
-        await signIn("credentials", formData);
+        await signIn("credentials", {
+            identifier: String(formData.get("identifier") || ""),
+            password: String(formData.get("password") || ""),
+            redirectTo: "/dashboard",
+        });
     } catch (error) {
         if (error instanceof AuthError) {
             if (error.type === "CredentialsSignin") {
@@ -70,11 +78,37 @@ export async function getAccountByEmailAction(email: string) {
 // Register a new account with the USER role.
 // Example use is to call registerAction(account) to create an account with the USER role.
 export async function registerAction(account: NewAccountInput) {
-    const created = await createAccount({
-        ...account,
-        role: "USER",
-    });
-    return created;
+    const parsed = validateNewData("account", account);
+    if (!parsed.success) {
+        const passwordIsInvalid = parsed.error.issues.some((issue) =>
+            issue.path.includes("password"),
+        );
+        return passwordIsInvalid
+            ? "Password must be between 8 and 128 characters."
+            : "Please check your details and try again.";
+    }
+
+    try {
+        await createAccount({
+            ...parsed.data,
+            role: "USER",
+        });
+        return undefined;
+    } catch (error) {
+        if (isDuplicateError(error)) {
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "constraint" in error &&
+                String(error.constraint).toLowerCase().includes("username")
+            ) {
+                return "That username is already in use.";
+            }
+            return "An account with that email already exists.";
+        }
+        console.error("Failed to register account:", error);
+        return "We could not create your account right now. Please try again.";
+    }
 }
 
 // Update an account by its ID.

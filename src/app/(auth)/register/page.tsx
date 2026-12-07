@@ -14,11 +14,8 @@ async function register(previousState: string | undefined, formData: FormData) {
         role: "USER" as const,
         password: String(formData.get("password") || ""),
     };
-    try {
-        await registerAction(account);
-    } catch (error) {
-        return "Registration failed. Check your details and try again.";
-    }
+    const errorMessage = await registerAction(account);
+    if (errorMessage) return errorMessage;
     redirect("/login");
 }
 
@@ -115,6 +112,7 @@ export default function RegisterPage() {
                         className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         placeholder="Create a password"
                         minLength={8}
+                        maxLength={128}
                         required
                     />
                 </div>

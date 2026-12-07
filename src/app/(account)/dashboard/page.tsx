@@ -1,8 +1,13 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import PawIcon from "@/components/branding/PawIcon";
 import PetIllustration from "@/components/branding/PetIllustration";
+import { getCurrentAccount } from "@/lib/auth/access";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+    const account = await getCurrentAccount();
+    if (!account) notFound();
+
     return (
         <section aria-labelledby="dashboard-title" className="space-y-8">
             <header className="space-y-3">
@@ -64,11 +69,19 @@ export default function DashboardPage() {
                         Preferred city
                     </p>
                     <p className="mt-3 text-lg font-semibold text-foreground">
-                        Not set
+                        {account.preferredCity ?? "Not set"}
                     </p>
                     <p className="mt-1 text-sm text-muted">
-                        City preferences will appear here.
+                        {account.preferredCity
+                            ? "Your saved city preference."
+                            : "Add a city to your profile preferences."}
                     </p>
+                    <Link
+                        href="/profile"
+                        className="paw-button-secondary mt-3 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    >
+                        Manage profile
+                    </Link>
                 </article>
             </div>
 
@@ -79,15 +92,14 @@ export default function DashboardPage() {
                         Get started
                     </h2>
                     <p className="mt-2 max-w-lg text-sm leading-6 text-muted">
-                        Sign-in is currently a preview. Once account access is
-                        available, you will be able to manage reports and
-                        messages here.
+                        Set your profile preferences, create reports, and
+                        connect with other pet owners from your account.
                     </p>
                     <Link
-                        href="/login"
+                        href="/profile"
                         className="paw-button-primary mt-5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
-                        Go to sign in
+                        Update profile
                     </Link>
                 </div>
             </div>

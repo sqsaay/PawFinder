@@ -1,6 +1,6 @@
 /**
  * @openapi
- * "/api/reports/{id}/photos/{photoId}":
+ * "/api/reports/{id}/Photo/{photoId}":
  *   parameters:
  *     - name: id
  *       in: path

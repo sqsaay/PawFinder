@@ -6,6 +6,8 @@ This is a proposed MVP model based on the [PawFinder specification](./pawfinder-
 
 The initial schema targets PostgreSQL/Neon. Run [schema.sql](../src/lib/db/schema.sql) only on a new, empty database after reviewing it. It uses integer identity keys and separate latitude/longitude columns for the public map point; spatial queries may require PostGIS later. It does not configure authentication or photo storage.
 
+Database tables use the exact quoted names `Account`, `Report`, `Photo`, `Conversation`, and `Message`. Database columns are lowercase identifiers without underscores (for example, `displayname`, `authorid`, and `readat`). API payloads continue to use camelCase names.
+
 ## Core entities
 
 ### Account
@@ -14,11 +16,11 @@ The initial schema targets PostgreSQL/Neon. Run [schema.sql](../src/lib/db/schem
 | --------------- | -------------------------------------------------- |
 | `id`            | Primary key                                        |
 | `email`         | Required, unique                                   |
-| `displayName`   | Required                                           |
-| `preferredCity` | Optional city label used to initialize searches    |
+| `displayname`   | Required                                           |
+| `preferredcity` | Optional city label used to initialize searches    |
 | `username`      | Required, unique, 3-30 letters/numbers/underscores |
-| `passwordHash`  | bcrypt hash; never expose or store plaintext       |
-| `createdAt`     | Account creation timestamp                         |
+| `passwordhash`  | bcrypt hash; never expose or store plaintext       |
+| `createdat`     | Account creation timestamp                         |
 | `role`          | `USER` or `ADMIN`; defaults to `USER`              |
 
 The role is stored directly on the account and constrained by the database. A role is not authentication; credentials and sessions remain with the later authentication provider.
@@ -30,17 +32,17 @@ Authentication credentials/session data are managed by the selected authenticati
 | Field                        | Type / notes                                                      |
 | ---------------------------- | ----------------------------------------------------------------- |
 | `id`                         | Primary key                                                       |
-| `authorId`                   | Foreign key to `Account.id`                                       |
+| `authorid`                   | Foreign key to `Account.id`                                       |
 | `type`                       | `MISSING`, `SPOTTED`, or `TEMPORARY_CARE`                         |
-| `caseStatus`                 | `ACTIVE` or `RESOLVED`; distinct from `type`                      |
+| `casestatus`                 | `ACTIVE` or `RESOLVED`; distinct from `type`                      |
 | `species`                    | Required, filterable animal species                               |
-| `petName`                    | Optional; primarily applicable to Missing reports                 |
+| `petname`                    | Optional; primarily applicable to Missing reports                 |
 | `description`                | Required report description                                       |
-| `identifyingCharacteristics` | Optional details, such as color or markings                       |
-| `occurredAt`                 | Last-seen date for Missing; observation date/time for other types |
+| `identifyingcharacteristics` | Optional details, such as color or markings                       |
+| `occurredat`                 | Last-seen date for Missing; observation date/time for other types |
 | `latitude`, `longitude`      | Required coordinates of the author-selected public map point      |
 | `city`                       | City label associated with the public point, used for city search |
-| `createdAt`, `updatedAt`     | Record timestamps                                                 |
+| `createdat`, `updatedat`     | Record timestamps                                                 |
 
 The report type determines which report fields are applicable. Spotted and Temporary Care reports do not require a linked Missing report. A report's public point must never be replaced with a privately shared pickup/care address.
 
@@ -49,94 +51,101 @@ The report type determines which report fields are applicable. Spotted and Tempo
 | Field        | Type / notes                                                         |
 | ------------ | -------------------------------------------------------------------- |
 | `id`         | Primary key                                                          |
-| `reportId`   | Foreign key to `Report.id`                                           |
-| `storageKey` | Reference to the uploaded image in the selected file-storage service |
-| `altText`    | Accessible description                                               |
-| `sortOrder`  | Display order within the report                                      |
-| `createdAt`  | Upload timestamp                                                     |
+| `reportid`   | Foreign key to `Report.id`                                           |
+| `storagekey` | Reference to the uploaded image in the selected file-storage service |
+| `alttext`    | Accessible description                                               |
+| `sortorder`  | Display order within the report                                      |
+| `createdat`  | Upload timestamp                                                     |
 
 ### Conversation
 
 | Field         | Type / notes                                            |
 | ------------- | ------------------------------------------------------- |
 | `id`          | Primary key                                             |
-| `reportId`    | Foreign key to the report being discussed               |
-| `initiatorId` | Foreign key to the account that starts the conversation |
-| `authorId`    | Foreign key to the report's author                      |
-| `createdAt`   | Conversation creation timestamp                         |
+| `reportid`    | Foreign key to the report being discussed               |
+| `initiatorid` | Foreign key to the account that starts the conversation |
+| `authorid`    | Foreign key to the report's author                      |
+| `createdat`   | Conversation creation timestamp                         |
 
-For the MVP, allow at most one conversation per `(reportId, initiatorId)`. `authorId` must match the linked report's `authorId`; the initiator cannot be the report author.
+For the MVP, allow at most one conversation per `(reportid, initiatorid)`. `authorid` must match the linked report's `authorid`; the initiator cannot be the report author.
 
 ### Message
 
 | Field            | Type / notes                                                    |
 | ---------------- | --------------------------------------------------------------- |
 | `id`             | Primary key                                                     |
-| `conversationId` | Foreign key to `Conversation.id`                                |
-| `senderId`       | Foreign key to `Account.id`; must be a conversation participant |
+| `conversationid` | Foreign key to `Conversation.id`                                |
+| `senderid`       | Foreign key to `Account.id`; must be a conversation participant |
 | `body`           | Required private message text                                   |
-| `sentAt`         | Message timestamp                                               |
-| `readAt`         | Optional timestamp for inbox read state                         |
+| `sentat`         | Message timestamp                                               |
+| `readat`         | Optional timestamp for inbox read state                         |
+| `read`           | Required boolean indicating whether the recipient has read it  |
 
 Phone numbers and pickup/care addresses may be shared in message text, so messages must remain private to the conversation participants and must never be included in public report or map responses.
 
-Message responses also include a `read` boolean derived from `readAt`; it is not a separate database column. A future client-triggered action should mark a message read when its recipient first sees it, after verifying the recipient's identity. Fetching messages does not mark them read.
+The database stores both `read` and `readat`; creating a message sets `read` to `false`, and marking it read sets the boolean and timestamp. Fetching messages does not mark them read.
 
 ## Entity relationships
 
 ```mermaid
 erDiagram
-    ACCOUNT ||--o{ REPORT : authors
-    REPORT ||--o{ PHOTO : includes
-    REPORT ||--o{ CONVERSATION : discusses
-    ACCOUNT ||--o{ CONVERSATION : initiates
-    ACCOUNT ||--o{ CONVERSATION : receives_as_author
-    CONVERSATION ||--o{ MESSAGE : contains
-    ACCOUNT ||--o{ MESSAGE : sends
+    Account ||--o{ Report : authors
+    Report ||--o{ Photo : includes
+    Report ||--o{ Conversation : discusses
+    Account ||--o{ Conversation : initiates
+    Account ||--o{ Conversation : receives_as_author
+    Conversation ||--o{ Message : contains
+    Account ||--o{ Message : sends
 
-    ACCOUNT {
+    Account {
         integer id PK
         string email UK
-        string displayName
-        string preferredCity
-        enum role
         string username UK
-        string passwordHash
+        string displayname
+        string preferredcity
+        string role
+        datetime createdat
+        string passwordhash
     }
-    REPORT {
+    Report {
         integer id PK
-        integer authorId FK
-        enum type
-        enum caseStatus
+        integer authorid FK
+        report_type type
+        string casestatus
         string species
-        string petName
+        string petname
         string description
-        datetime occurredAt
+        string identifyingcharacteristics
+        datetime occurredat
         float latitude
         float longitude
         string city
+        datetime createdat
+        datetime updatedat
     }
-    PHOTO {
+    Photo {
         integer id PK
-        integer reportId FK
-        string storageKey
-        string altText
-        int sortOrder
+        integer reportid FK
+        string storagekey
+        string alttext
+        int sortorder
+        datetime createdat
     }
-    CONVERSATION {
+    Conversation {
         integer id PK
-        integer reportId FK
-        integer initiatorId FK
-        integer authorId FK
-        datetime createdAt
+        integer reportid FK
+        integer initiatorid FK
+        integer authorid FK
+        datetime createdat
     }
-    MESSAGE {
+    Message {
         integer id PK
-        integer conversationId FK
-        integer senderId FK
+        integer conversationid FK
+        integer senderid FK
         string body
-        datetime sentAt
-        datetime readAt
+        datetime sentat
+        datetime readat
+        boolean read
     }
 ```
 
@@ -148,7 +157,7 @@ erDiagram
 - A conversation can be opened by a signed-in user contacting the report author; a user cannot start a conversation with themself.
 - Only the report author can edit, delete, or resolve their report. Only conversation participants can read or send messages in that conversation.
 - Public report/map queries return report details, photos, and the public point only; they do not return messages or private contact/care information.
-- `type` (`MISSING`, `SPOTTED`, `TEMPORARY_CARE`) and `caseStatus` (`ACTIVE`, `RESOLVED`) are independent fields. Resolving a case must not change its report type.
+- `type` (`MISSING`, `SPOTTED`, `TEMPORARY_CARE`) and `casestatus` (`ACTIVE`, `RESOLVED`) are independent fields. Resolving a case must not change its report type.
 - Deleting a report cascades to its photo metadata, conversations, and messages. Deleting photo metadata does not remove a stored file; file-storage integration is not implemented.
 
 ## API implementation status
