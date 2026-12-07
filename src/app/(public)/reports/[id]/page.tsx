@@ -5,6 +5,7 @@ import PawIcon from "@/components/branding/PawIcon";
 import ContactReporter from "@/components/messaging/ContactReporter";
 import ReportUpdateCard from "@/components/reports/report-update-card";
 import ResolveReportButton from "@/components/reports/ResolveReportButton";
+import DeleteReportButton from "@/components/reports/DeleteReportButton";
 import { getCurrentAccount } from "@/lib/auth/access";
 import {
     getReportById,
@@ -138,11 +139,21 @@ async function ReportDetailsContent({ params }: PageProps) {
                     View public map point
                 </a>
                 <ContactReporter reportId={report.id} />
-                {ownsReport &&
-                    report.type === "MISSING" &&
-                    report.caseStatus === "ACTIVE" && (
-                    <ResolveReportButton report={report} />
-                    )}
+                {ownsReport && (
+                    <div className="mt-5 flex flex-wrap gap-3">
+                        <Link
+                            href={`/reports/${report.id}/edit`}
+                            className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        >
+                            Edit report
+                        </Link>
+                        <DeleteReportButton reportId={report.id} />
+                        {report.type === "MISSING" &&
+                            report.caseStatus === "ACTIVE" && (
+                                <ResolveReportButton report={report} />
+                            )}
+                    </div>
+                )}
             </section>
             <section
                 aria-labelledby="report-updates-heading"

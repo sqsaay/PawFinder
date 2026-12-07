@@ -20,24 +20,44 @@ export default async function DashboardPage() {
     ]);
 
     const reportCount =
-        reportsResult.status === "fulfilled" ? reportsResult.value.length : null;
+        reportsResult.status === "fulfilled"
+            ? reportsResult.value.filter(
+                  (report) => report.caseStatus === "ACTIVE",
+              ).length
+            : null;
     const inboxCount =
         conversationsResult.status === "fulfilled"
             ? conversationsResult.value.length
+            : null;
+    const resolvedReportCount =
+        reportsResult.status === "fulfilled"
+            ? reportsResult.value.filter(
+                  (report) => report.caseStatus === "RESOLVED",
+              ).length
             : null;
 
     const reportSummary =
         reportCount === null
             ? "Reports unavailable"
             : reportCount === 0
-              ? "No reports created"
-              : `${reportCount} ${reportCount === 1 ? "report" : "reports"}`;
+              ? "No open reports"
+              : `${reportCount} open ${reportCount === 1 ? "report" : "reports"}`;
     const inboxSummary =
         inboxCount === null
             ? "Inbox unavailable"
             : inboxCount === 0
               ? "No conversations"
               : `${inboxCount} ${inboxCount === 1 ? "conversation" : "conversations"}`;
+    let resolvedReportSummary = "Reports unavailable";
+    if (resolvedReportCount !== null) {
+        if (resolvedReportCount === 0) {
+            resolvedReportSummary = "No resolved reports";
+        } else {
+            resolvedReportSummary = `${resolvedReportCount} ${
+                resolvedReportCount === 1 ? "case resolved" : "cases resolved"
+            }`;
+        }
+    }
 
     return (
         <section aria-labelledby="dashboard-title" className="space-y-8">
@@ -61,7 +81,7 @@ export default async function DashboardPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <article className="paw-panel p-5">
                     <p className="text-sm font-medium text-muted">
-                        Your reports
+                        Open reports
                     </p>
                     <p className="mt-3 text-3xl font-bold text-foreground">
                         {reportCount ?? "—"}
@@ -101,21 +121,19 @@ export default async function DashboardPage() {
                 </article>
                 <article className="paw-panel p-5 sm:col-span-2 lg:col-span-1">
                     <p className="text-sm font-medium text-muted">
-                        Preferred city
+                        Resolved reports
                     </p>
-                    <p className="mt-3 text-lg font-semibold text-foreground">
-                        {account.preferredCity ?? "Not set"}
+                    <p className="mt-3 text-3xl font-bold text-foreground">
+                        {resolvedReportCount ?? "—"}
                     </p>
                     <p className="mt-1 text-sm text-muted">
-                        {account.preferredCity
-                            ? "Your saved city preference."
-                            : "Add a city to your profile preferences."}
+                        {resolvedReportSummary}
                     </p>
                     <Link
-                        href="/profile"
+                        href="/reports"
                         className="paw-button-secondary mt-3 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
-                        Manage profile
+                        View reports
                     </Link>
                 </article>
             </div>
@@ -124,11 +142,11 @@ export default async function DashboardPage() {
                 <PetIllustration className="w-36 shrink-0" />
                 <div>
                     <h2 className="text-xl font-bold text-foreground">
-                        Get started
+                        Update your profile
                     </h2>
                     <p className="mt-2 max-w-lg text-sm leading-6 text-muted">
-                        Set your profile preferences, create reports, and
-                        connect with other pet owners from your account.
+                        Update your display name and preferred city so new
+                        reports and nearby listings use your current location.
                     </p>
                     <Link
                         href="/profile"

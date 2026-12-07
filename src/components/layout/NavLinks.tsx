@@ -30,7 +30,6 @@ export default function NavLinks({
     ];
     if (isAuthenticated) {
         links.push({ href: "/dashboard", label: "Dashboard" });
-        links.push({ href: "/profile", label: "Profile" });
     } else {
         links.push({ href: "/login", label: "Sign in" });
         links.push({ href: "/register", label: "Create account" });

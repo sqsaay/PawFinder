@@ -70,9 +70,11 @@ export function parseReportFilters(
         };
     }
 
-    const caseStatusValue = getValue(params, "caseStatus") ?? "";
+    const caseStatusValue = getValue(params, "caseStatus");
     let caseStatus: ReportStatus | undefined;
-    if (caseStatusValue) {
+    if (!caseStatusValue) {
+        caseStatus = "ACTIVE";
+    } else if (caseStatusValue !== "ALL") {
         if (caseStatusValue !== "ACTIVE" && caseStatusValue !== "RESOLVED") {
             return { success: false, message: "Invalid case status." };
         }

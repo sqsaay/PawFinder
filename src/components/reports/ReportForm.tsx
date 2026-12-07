@@ -5,22 +5,37 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import LocationPicker, { type MapPoint } from "@/components/map/location-picker";
 import type { ApiFieldError, ReportResponse } from "@/types/api-responses-types";
-import type { NewReportInput, ReportType } from "@/types/reports-types";
+import type {
+    ExistingReport,
+    NewReportInput,
+    ReportType,
+} from "@/types/reports-types";
 
 export default function ReportForm({
     initialCity = "",
     initialType = "MISSING",
     initialSpecies = "",
     initialPetName = "",
+    initialReport,
 }: {
     initialCity?: string | null;
     initialType?: ReportType;
     initialSpecies?: string;
     initialPetName?: string;
+    initialReport?: ExistingReport;
 }) {
     const router = useRouter();
-    const [type, setType] = useState<ReportType>(initialType);
-    const [point, setPoint] = useState<MapPoint | null>(null);
+    const [type, setType] = useState<ReportType>(
+        initialReport?.type ?? initialType,
+    );
+    const [point, setPoint] = useState<MapPoint | null>(
+        initialReport
+            ? {
+                  latitude: initialReport.latitude,
+                  longitude: initialReport.longitude,
+              }
+            : null,
+    );
     const [pending, setPending] = useState(false);
     const [issues, setIssues] = useState<ApiFieldError[]>([]);
     const [error, setError] = useState("");
@@ -43,7 +58,7 @@ export default function ReportForm({
         }
         const payload: NewReportInput = {
             type,
-            caseStatus: "ACTIVE",
+            caseStatus: initialReport?.caseStatus ?? "ACTIVE",
             species: read("species"),
             petName: read("petName") || null,
             description: read("description"),
@@ -55,8 +70,11 @@ export default function ReportForm({
 
         setPending(true);
         try {
-            const response = await fetch("/api/reports", {
-                method: "POST",
+            const endpoint = initialReport
+                ? `/api/reports/${initialReport.id}`
+                : "/api/reports";
+            const response = await fetch(endpoint, {
+                method: initialReport ? "PUT" : "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
@@ -77,10 +95,15 @@ export default function ReportForm({
     }
 
     const field = "w-full rounded-lg border border-border bg-surface px-3 py-2";
+    const occurredAtDefault = initialReport
+        ? new Date(initialReport.occurredAt).toISOString().slice(0, 16)
+        : "";
 
     return (
         <section className="space-y-6">
-            <h1 className="text-3xl font-bold">Create a report</h1>
+            <h1 className="text-3xl font-bold">
+                {initialReport ? "Edit report" : "Create a report"}
+            </h1>
             <form onSubmit={submitReport} className="max-w-3xl space-y-5">
                 <fieldset disabled={pending} className="space-y-5">
                     <label className="block">
@@ -97,7 +120,9 @@ export default function ReportForm({
                         <input
                             name="species"
                             required
-                            defaultValue={initialSpecies}
+                            defaultValue={
+                                initialReport?.species ?? initialSpecies
+                            }
                             className={field}
                         />
                     </label>
@@ -106,28 +131,50 @@ export default function ReportForm({
                         <input
                             name="petName"
                             required={type === "MISSING"}
-                            defaultValue={initialPetName}
+                            defaultValue={
+                                initialReport?.petName ?? initialPetName
+                            }
                             className={field}
                         />
                     </label>
                     <label className="block">
                         <span className="font-semibold">Public description</span>
-                        <textarea name="description" required className={field} />
+                        <textarea
+                            name="description"
+                            required
+                            defaultValue={initialReport?.description}
+                            className={field}
+                        />
                     </label>
                     <label className="block">
                         <span className="font-semibold">Identifying characteristics</span>
-                        <input name="identifyingCharacteristics" required={type === "MISSING"} className={field} />
+                        <input
+                            name="identifyingCharacteristics"
+                            required={type === "MISSING"}
+                            defaultValue={
+                                initialReport?.identifyingCharacteristics ?? ""
+                            }
+                            className={field}
+                        />
                     </label>
                     <label className="block">
                         <span className="font-semibold">{type === "MISSING" ? "Last seen" : "Observed"} date and time</span>
-                        <input name="occurredAt" type="datetime-local" required className={field} />
+                        <input
+                            name="occurredAt"
+                            type="datetime-local"
+                            required
+                            defaultValue={occurredAtDefault}
+                            className={field}
+                        />
                     </label>
                     <label className="block">
                         <span className="font-semibold">City</span>
                         <input
                             name="city"
                             required
-                            defaultValue={initialCity ?? ""}
+                            defaultValue={
+                                initialReport?.city ?? initialCity ?? ""
+                            }
                             className={field}
                         />
                     </label>
@@ -146,9 +193,23 @@ export default function ReportForm({
                 <div className="flex gap-4">
                     <button type="submit" disabled={pending}
                         className="rounded-lg bg-brand px-4 py-2 text-white disabled:opacity-60">
-                        {pending ? "Creating…" : "Create report"}
+                        {pending
+                            ? initialReport
+                                ? "Saving…"
+                                : "Creating…"
+                            : initialReport
+                              ? "Save changes"
+                              : "Create report"}
                     </button>
-                    <Link href="/dashboard">Cancel</Link>
+                    <Link
+                        href={
+                            initialReport
+                                ? `/reports/${initialReport.id}`
+                                : "/dashboard"
+                        }
+                    >
+                        Cancel
+                    </Link>
                 </div>
             </form>
         </section>
