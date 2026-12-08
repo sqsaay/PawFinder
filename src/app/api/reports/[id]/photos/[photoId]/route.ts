@@ -1,6 +1,6 @@
 /**
  * @openapi
- * "/api/reports/{id}/Photo/{photoId}":
+ * "/api/reports/{id}/photos/{photoId}":
  *   parameters:
  *     - name: id
  *       in: path
@@ -18,8 +18,9 @@
  *         maximum: 2147483647
  *   delete:
  *     tags: [Photos]
- *     summary: Remove photo metadata
+ *     summary: "👤 OWNER — Remove photo metadata"
  *     description: Authentication and report ownership are required.
+ *     x-required-role: OWNER
  *     responses:
  *       "200":
  *         description: Photo metadata removed.

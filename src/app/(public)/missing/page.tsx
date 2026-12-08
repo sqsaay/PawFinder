@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import PublicReportListing from "@/components/reports/PublicReportListing";
-import type { MissingPageProps } from "@/lib/db/interfaces/pages";
+import type { MissingPageProps } from "@/lib/db/interfaces/reports";
 
 export const instant = false;
 

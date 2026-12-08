@@ -94,3 +94,73 @@ export interface ProfileFormActionState {
     displayName: string | null;
     preferredCity: string | null;
 }
+
+
+// This interface defines paginated account data used by administrative account tables.
+// It contains account records plus page, limit, and total metadata.
+// It differs from ExistingAccount because it groups multiple records with pagination.
+// Example use is when admins browse or search registered users.
+export interface PaginatedAccountsData {
+    accounts: ExistingAccount[];
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+}
+
+// This interface defines the search and filter values for the administrative account table.
+// It contains a text query, role filter, page, and page-size limit.
+// It differs from PaginatedAccountsData because it represents incoming table controls.
+// Example use is when an administrator searches accounts or filters by role.
+export interface AdminAccountFilterInput {
+    query: string;
+    role: "ALL" | AccountRole;
+    page: number;
+    limit: number;
+}
+
+// This interface defines props for the administrative accounts data table.
+// It contains paginated account records for desktop rows and mobile cards.
+// It differs from PaginatedAccountsData because it describes component presentation input.
+// Example use is when rendering the users tab of the administrator dashboard.
+export interface AdminAccountsTableProps {
+    accounts: ExistingAccount[];
+}
+
+// This interface defines props for account admin row actions.
+// It receives the account record displayed in view, edit, and delete dialogs.
+// It differs from ExistingAccount because it describes modal action behavior.
+// Example use is when an administrator manages a user from the admin table.
+export interface AdminAccountActionsProps {
+    account: ExistingAccount;
+}
+
+// This interface defines state returned by administrator account mutations.
+// It reports success and a user-facing message.
+// It differs from ExistingAccount because it represents mutation feedback.
+// Example use is when useActionState handles admin account edit or delete forms.
+export interface AdminAccountActionState {
+    success: boolean;
+    message: string;
+}
+
+// This interface defines state returned by the sign-out action.
+// It contains a user-facing status message for the sign-out transition.
+// It differs from ProfileFormActionState because it describes authentication exit feedback.
+// Example use is when useActionState displays a logging-out indicator.
+export interface SignOutActionState {
+    message: string;
+}
+
+// This interface defines props for administrative search controls.
+// It contains the active section and the current search/filter values.
+// It differs from AdminAccountFilterInput because it also identifies table section and query text.
+// Example use is when switching search fields between users and reports.
+export interface AdminDataSearchFilterProps {
+    section: "users" | "reports";
+    query: string;
+    role: "ALL" | AccountRole;
+    reportType: "ALL" | "MISSING" | "SPOTTED" | "TEMPORARY_CARE";
+    caseStatus: "ALL" | "ACTIVE" | "RESOLVED";
+}
+

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GET } from "../src/app/api/cities/route";
+import { getCities as GET } from "../src/lib/db/controllers/cities-controllers";
 
 afterEach(() => {
     vi.restoreAllMocks();

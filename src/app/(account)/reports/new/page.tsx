@@ -1,6 +1,6 @@
 import ReportForm from "@/components/forms/ReportForm";
 import { connection } from "next/server";
-import type { NewReportPageProps } from "@/lib/db/interfaces/pages";
+import type { NewReportPageProps } from "@/lib/db/interfaces/reports";
 import type { ExistingReport } from "@/lib/db/interfaces/reports";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { getReportAction } from "@/lib/actions/reports-actions";

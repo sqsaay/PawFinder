@@ -95,3 +95,125 @@ export interface ReportFilterActionState {
     message: string;
 }
 
+
+// This interface defines paginated report data used by administrative report tables.
+// It contains report records plus page, limit, and total metadata.
+// It differs from ExistingReport because it groups records with pagination.
+// Example use is when admins browse or search report submissions.
+export interface PaginatedReportsData {
+    reports: ExistingReport[];
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+}
+
+// This interface defines search and filter values for the administrative report table.
+// It contains a text query, report type, status, page, and page-size limit.
+// It differs from PaginatedReportsData because it represents incoming table controls.
+// Example use is when an administrator searches reports or filters by type and status.
+export interface AdminReportFilterInput {
+    query: string;
+    type: "ALL" | ReportType;
+    caseStatus: "ALL" | ReportStatus;
+    page: number;
+    limit: number;
+}
+
+// This interface defines props for the administrative reports data table.
+// It contains paginated report records for desktop rows and mobile cards.
+// It differs from PaginatedReportsData because it describes component presentation input.
+// Example use is when rendering the reports tab of the administrator dashboard.
+export interface AdminReportsTableProps {
+    reports: ExistingReport[];
+}
+
+// This interface defines props for administrative pagination controls.
+// It contains the current section, page, limit, and total item counts.
+// It differs from PaginatedAccountsData and PaginatedReportsData because it controls navigation.
+// Example use is when admins move between pages in users or reports tables.
+export interface AdminDataPaginationProps {
+    section: "users" | "reports";
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+    query: string;
+    role: "ALL" | "USER" | "ADMIN";
+    reportType: "ALL" | ReportType;
+    caseStatus: "ALL" | ReportStatus;
+}
+
+// This interface defines props for the missing-pet listing page.
+// It accepts the Next.js search parameter promise.
+// It differs from SpottedPageProps only by page routing context.
+// Example use is when rendering the missing report filter page.
+export interface MissingPageProps {
+    searchParams: Promise<
+        Record<string, string | string[] | undefined>
+    >;
+}
+
+// This interface defines props for the spotted-and-care listing page.
+// It accepts the Next.js search parameter promise.
+// It differs from MissingPageProps by targeting the spotted report section.
+// Example use is when rendering the spotted report filter page.
+export interface SpottedPageProps {
+    searchParams: Promise<
+        Record<string, string | string[] | undefined>
+    >;
+}
+
+// This interface defines props for the account report status page.
+// It accepts open or resolved status search parameters.
+// It differs from listing page props because it represents an account activity view.
+// Example use is when rendering your open or resolved reports.
+export interface ReportsPageProps {
+    searchParams: Promise<
+        Record<string, string | string[] | undefined>
+    >;
+}
+
+// This interface defines props for the new report page.
+// It accepts optional report and update-prefill search parameters.
+// It differs from EditReportPageProps because it creates rather than edits.
+// Example use is when opening a missing report or sighting update form.
+export interface NewReportPageProps {
+    searchParams: Promise<
+        Record<string, string | string[] | undefined>
+    >;
+}
+
+// This interface defines props for the report edit page.
+// It contains the report ID route parameter.
+// It differs from ReportDetailsPageProps because it targets editing.
+// Example use is when loading an owned report into the edit form.
+export interface EditReportPageProps {
+    params: Promise<{ id: string }>;
+}
+
+// This interface defines props for a public report detail page.
+// It contains the report ID route parameter.
+// It differs from EditReportPageProps because it provides read-only public details.
+// Example use is when loading report 87 or one of its updates.
+export interface ReportDetailsPageProps {
+    params: Promise<{ id: string }>;
+}
+
+// This interface defines props for report admin row actions.
+// It receives the report record displayed in view, edit, and delete dialogs.
+// It differs from ExistingReport because it describes modal action behavior.
+// Example use is when an administrator manages a report from the admin table.
+export interface AdminReportActionsProps {
+    report: ExistingReport;
+}
+
+// This interface defines state returned by administrator report mutations.
+// It reports success and a user-facing message.
+// It differs from ExistingReport because it represents mutation feedback.
+// Example use is when useActionState handles admin report edit or delete forms.
+export interface AdminReportActionState {
+    success: boolean;
+    message: string;
+}
+

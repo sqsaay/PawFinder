@@ -60,6 +60,49 @@ export async function getAccounts(): Promise<ExistingAccount[]> {
     return existingAccountSchema.array().parse(rows);
 }
 
+// GET paginated accounts for the administrator dashboard.
+// Example use is in the admin users table with search and role filters.
+export async function getPaginatedAccounts(
+    query = "",
+    role: "ALL" | "USER" | "ADMIN" = "ALL",
+    page = 1,
+    limit = 10,
+): Promise<ExistingAccount[]> {
+    const sql = getDatabase();
+    const normalizedQuery = query.trim();
+    const roleFilter = role === "ALL" ? null : role;
+    const offset = (page - 1) * limit;
+    const rows = await sql`
+        SELECT a.id, a.email, a.username, a.displayname AS "displayName",
+            a.preferredcity AS "preferredCity", a.role,
+            a.createdat AS "createdAt"
+        FROM "Account" a
+        WHERE position(lower(${normalizedQuery}) in lower(concat_ws(' ', a.email, a.username, a.displayname, a.role::text))) > 0
+            AND (${roleFilter}::text IS NULL OR a.role = ${roleFilter})
+        ORDER BY a.createdat DESC, a.id DESC
+        LIMIT ${limit} OFFSET ${offset}
+    `;
+    return existingAccountSchema.array().parse(rows);
+}
+
+// GET the account total for the administrator dashboard.
+// Example use is when calculating account table pagination.
+export async function getAccountsCount(
+    query = "",
+    role: "ALL" | "USER" | "ADMIN" = "ALL",
+): Promise<number> {
+    const sql = getDatabase();
+    const normalizedQuery = query.trim();
+    const roleFilter = role === "ALL" ? null : role;
+    const rows = await sql`
+        SELECT count(*)::integer AS count
+        FROM "Account" a
+        WHERE position(lower(${normalizedQuery}) in lower(concat_ws(' ', a.email, a.username, a.displayname, a.role::text))) > 0
+            AND (${roleFilter}::text IS NULL OR a.role = ${roleFilter})
+    `;
+    return Number(rows[0].count);
+}
+
 // CREATE account
 export async function createAccount(
     account: NewAccount,

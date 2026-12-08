@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ConversationList from "@/components/messaging/ConversationList";
 import { parseId } from "@/lib/utils/helpers";
-import type { ConversationPageProps } from "@/lib/db/interfaces/pages";
+import type { ConversationPageProps } from "@/lib/db/interfaces/conversations";
 
 export const instant = false;
 

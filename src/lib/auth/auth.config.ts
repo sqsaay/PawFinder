@@ -14,11 +14,19 @@ export const authConfig = {
             const isProtected =
                 pathname.startsWith("/dashboard") ||
                 pathname.startsWith("/inbox") ||
-                pathname.startsWith("/reports/new");
+                pathname === "/profile" ||
+                pathname === "/reports" ||
+                pathname.startsWith("/reports/new") ||
+                /^\/reports\/[^/]+\/edit$/.test(pathname);
 
             if (isProtected) {
                 if (isLoggedIn) return true;
                 return false;
+            }
+
+            if (pathname.startsWith("/admin")) {
+                if (isLoggedIn && auth?.user.role === "ADMIN") return true;
+                return Response.redirect(new URL("/dashboard", nextUrl));
             }
 
             if (

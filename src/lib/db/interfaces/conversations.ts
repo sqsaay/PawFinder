@@ -20,3 +20,11 @@ export interface InboxConversation extends ExistingConversation {
     reportName: string | null;
 }
 
+// This interface defines props for an account conversation page.
+// It contains the conversation ID route parameter.
+// It differs from ReportDetailsPageProps because it targets messaging.
+// Example use is when loading a conversation thread.
+export interface ConversationPageProps {
+    params: Promise<{ conversationId: string }>;
+}
+

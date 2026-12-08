@@ -83,6 +83,58 @@ export async function getReportsCount(
     return Number(rows[0].count);
 }
 
+// GET paginated reports for the administrator dashboard.
+// Example use is in the admin reports table with search and status filters.
+export async function getAdminPaginatedReports(
+    query = "",
+    type: "ALL" | "MISSING" | "SPOTTED" | "TEMPORARY_CARE" = "ALL",
+    caseStatus: "ALL" | "ACTIVE" | "RESOLVED" = "ALL",
+    page = 1,
+    limit = 10,
+): Promise<ExistingReport[]> {
+    const sql = getDatabase();
+    const normalizedQuery = query.trim();
+    const typeFilter = type === "ALL" ? null : type;
+    const statusFilter = caseStatus === "ALL" ? null : caseStatus;
+    const offset = (page - 1) * limit;
+    const rows = await sql`
+        SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
+            species, petname AS "petName", description,
+            identifyingcharacteristics AS "identifyingCharacteristics",
+            occurredat AS "occurredAt", latitude, longitude, city,
+            createdat AS "createdAt", updatedat AS "updatedAt"
+        FROM "Report"
+        WHERE position(lower(${normalizedQuery}) in lower(concat_ws(' ', type::text, casestatus, species, petname, description, city, identifyingcharacteristics))) > 0
+            AND (${typeFilter}::text IS NULL OR type = ${typeFilter})
+            AND (${statusFilter}::text IS NULL OR casestatus = ${statusFilter})
+        ORDER BY createdat DESC, id DESC
+        LIMIT ${limit} OFFSET ${offset}
+    `;
+    return existingReportSchema.array().parse(rows);
+}
+
+// GET the report total for the administrator dashboard.
+// Example use is when calculating report table pagination.
+export async function getAdminReportsCount(
+    query = "",
+    type: "ALL" | "MISSING" | "SPOTTED" | "TEMPORARY_CARE" = "ALL",
+    caseStatus: "ALL" | "ACTIVE" | "RESOLVED" = "ALL",
+): Promise<number> {
+    const sql = getDatabase();
+    const normalizedQuery = query.trim();
+    const typeFilter = type === "ALL" ? null : type;
+    const statusFilter = caseStatus === "ALL" ? null : caseStatus;
+    const rows = await sql`
+        SELECT count(*)::integer AS count
+        FROM "Report"
+        WHERE position(lower(${normalizedQuery}) in lower(concat_ws(' ', type::text, casestatus, species, petname, description, city, identifyingcharacteristics))) > 0
+            AND (${typeFilter}::text IS NULL OR type = ${typeFilter})
+            AND (${statusFilter}::text IS NULL OR casestatus = ${statusFilter})
+    `;
+    return Number(rows[0].count);
+}
+
 // GET report FILTER OPTIONS
 export async function getReportFilterOptions(
     section: "missing" | "spotted",

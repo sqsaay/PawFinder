@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getCurrentAccount } from "@/lib/auth/access";
+import { getCurrentAccount, requireAccountAdmin } from "@/lib/auth/access";
 import { validateNewData } from "@/lib/utils/validate";
 import type { NewReport } from "@/lib/db/interfaces/reports";
 import {
     getCaseReportsByAuthor,
+    getAdminPaginatedReports,
+    getAdminReportsCount,
     getOpenReportsByAuthor,
     getPaginatedReports,
     getReportFilterOptions,
@@ -19,6 +21,8 @@ import {
     resolveOriginReport,
 } from "@/lib/db/models/reports-models";
 import type {
+    AdminReportFilterInput,
+    PaginatedReportsData,
     ReportFilterInput,
     ReportFilterOptions,
 } from "@/lib/db/interfaces/reports";
@@ -274,6 +278,99 @@ export async function deleteReportAction(id: number): Promise<boolean> {
         return deleted;
     } catch (error) {
         console.error("Failed to delete report action:", error);
+        return false;
+    }
+}
+
+// Retrieve paginated report data for the administrator dashboard.
+// Example use is in the admin reports table with search and status filters.
+export async function getAdminReportsAction(
+    filters: AdminReportFilterInput,
+): Promise<PaginatedReportsData> {
+    try {
+        await requireAccountAdmin();
+        const page = Math.max(1, filters.page);
+        const limit = Math.min(50, Math.max(1, filters.limit));
+        const [reports, totalItems] = await Promise.all([
+            getAdminPaginatedReports(
+                filters.query,
+                filters.type,
+                filters.caseStatus,
+                page,
+                limit,
+            ),
+            getAdminReportsCount(
+                filters.query,
+                filters.type,
+                filters.caseStatus,
+            ),
+        ]);
+        return {
+            reports,
+            page,
+            limit,
+            totalItems,
+            totalPages: Math.max(1, Math.ceil(totalItems / limit)),
+        };
+    } catch (error) {
+        console.error("Failed to retrieve admin reports action:", error);
+        return {
+            reports: [],
+            page: 1,
+            limit: 10,
+            totalItems: 0,
+            totalPages: 1,
+        };
+    }
+}
+
+// Update a report for an administrator regardless of report ownership.
+// Example use is in the admin reports table edit dialog.
+export async function updateAdminReportAction(
+    id: number,
+    report: NewReport,
+): Promise<ExistingReport | null> {
+    try {
+        await requireAccountAdmin();
+        const parsed = validateNewData("report", report);
+        if (!parsed.success) return null;
+        const existing = await getReportById(id);
+        if (!existing) return null;
+        const updated = await updateReportById(id, existing.authorId, parsed.data);
+        if (updated) {
+            revalidatePath("/admin");
+            revalidatePath(`/reports/${id}`);
+            revalidatePath("/dashboard");
+            revalidatePath("/reports");
+            revalidatePath("/missing");
+            revalidatePath("/spotted");
+        }
+        return updated;
+    } catch (error) {
+        console.error("Failed to update admin report action:", error);
+        return null;
+    }
+}
+
+// Delete a report for an administrator regardless of report ownership.
+// Example use is in the admin reports table delete dialog.
+export async function deleteAdminReportAction(id: number): Promise<boolean> {
+    try {
+        await requireAccountAdmin();
+        const existing = await getReportById(id);
+        if (!existing) return false;
+        const deleted = await deleteReportById(id, existing.authorId);
+        if (deleted) {
+            revalidatePath("/admin");
+            revalidatePath("/dashboard");
+            revalidatePath("/reports");
+            revalidatePath("/missing");
+            revalidatePath("/spotted");
+            revalidatePath(`/reports/${id}`);
+        }
+        return deleted;
+    } catch (error) {
+        console.error("Failed to delete admin report action:", error);
         return false;
     }
 }

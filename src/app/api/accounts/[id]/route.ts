@@ -11,8 +11,9 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Accounts]
- *     summary: Get an account
+ *     summary: "🔑 USER/ADMIN — Get an account"
  *     description: Authentication is required. Admins may view any account; users may view themselves.
+ *     x-required-role: USER_OR_ADMIN
  *     responses:
  *       "200":
  *         description: Account retrieved successfully.
@@ -28,8 +29,22 @@
  *         description: The signed-in user may not view this account.
  *   put:
  *     tags: [Accounts]
- *     summary: Update an account
+ *     summary: "🔑 USER/ADMIN — Update an account"
  *     description: Authentication is required. Admins may update any account; users may update themselves.
+ *     x-required-role: USER_OR_ADMIN
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/AccountInput"
+ *           example:
+ *             email: user@example.com
+ *             username: example_user
+ *             displayName: Updated User
+ *             preferredCity: Orem
+ *             role: USER
+ *             password: TestPassword123!
  *     responses:
  *       "200":
  *         description: Account updated successfully.
@@ -49,8 +64,9 @@
  *         description: Internal server error.
  *   delete:
  *     tags: [Accounts]
- *     summary: Delete an account
+ *     summary: "🔑 USER/ADMIN — Delete an account"
  *     description: Authentication is required. Admins may delete any account; users may delete themselves.
+ *     x-required-role: USER_OR_ADMIN
  *     responses:
  *       "200":
  *         description: Account deleted successfully.

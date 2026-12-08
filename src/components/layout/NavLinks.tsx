@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useRef } from "react";
+import { useActionState, useId, useRef } from "react";
 import MobileMenu from "./MobileMenu";
 import { signOutAction } from "@/lib/actions/accounts-actions";
+import type { SignOutActionState } from "@/lib/db/interfaces/accounts";
 
 // Styles for navigation links
 // It is easier to read when separated from the component logic and easier to maintain
@@ -15,14 +16,25 @@ const inactiveLinkStyles =
 
 export default function NavLinks({
     isAuthenticated,
+    role,
 }: {
     isAuthenticated: boolean;
+    role?: "USER" | "ADMIN";
 }) {
     const pathname = usePathname();
     const signOutDialog = useRef<HTMLDialogElement>(null);
     const cancelSignOut = useRef<HTMLButtonElement>(null);
     const dialogTitle = useId();
     const dialogDescription = useId();
+    const initialSignOutState: SignOutActionState = {
+        message: "",
+    };
+    const [signOutState, signOutFormAction, signingOut] = useActionState(
+        signOutAction,
+        initialSignOutState,
+    );
+    let signOutLabel = "Sign out";
+    if (signingOut) signOutLabel = "Logging out...";
     const links = [
         { href: "/", label: "Home" },
         { href: "/missing", label: "Missing pets" },
@@ -30,6 +42,10 @@ export default function NavLinks({
     ];
     if (isAuthenticated) {
         links.push({ href: "/dashboard", label: "Dashboard" });
+        if (role === "ADMIN") {
+            links.push({ href: "/admin", label: "Admin" });
+            links.push({ href: "/api-doc", label: "API docs" });
+        }
     } else {
         links.push({ href: "/login", label: "Sign in" });
         links.push({ href: "/register", label: "Create account" });
@@ -87,18 +103,43 @@ export default function NavLinks({
                             <p id={dialogDescription} className="mt-2 text-sm text-muted">
                                 Are you sure you want to sign out of PawFinder?
                             </p>
-                            <form action={signOutAction} className="mt-6 flex flex-wrap justify-end gap-3">
+                            <form action={signOutFormAction} className="mt-6 space-y-4">
+                                {signingOut && (
+                                    <p
+                                        role="status"
+                                        aria-live="polite"
+                                        className="flex items-center gap-2 text-sm font-semibold text-brand"
+                                    >
+                                        <span
+                                            aria-hidden="true"
+                                            className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-r-transparent"
+                                        />
+                                        Logging out...
+                                    </p>
+                                )}
+                                {signOutState.message && (
+                                    <p role="alert" className="text-sm text-alert">
+                                        {signOutState.message}
+                                    </p>
+                                )}
+                                <div className="flex flex-wrap justify-end gap-3">
                                 <button
                                     ref={cancelSignOut}
                                     type="button"
+                                    disabled={signingOut}
                                     onClick={() => signOutDialog.current?.close()}
-                                    className={`${linkStyles} border border-border ${inactiveLinkStyles}`}
+                                    className={`${linkStyles} border border-border ${inactiveLinkStyles} disabled:cursor-not-allowed disabled:opacity-60`}
                                 >
                                     Cancel
                                 </button>
-                                <button type="submit" className={`${linkStyles} bg-brand text-white`}>
-                                    Sign out
+                                <button
+                                    type="submit"
+                                    disabled={signingOut}
+                                    className={`${linkStyles} min-w-28 bg-brand text-white disabled:cursor-not-allowed disabled:opacity-70`}
+                                >
+                                    {signOutLabel}
                                 </button>
+                                </div>
                             </form>
                         </dialog>
                     </li>

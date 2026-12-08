@@ -1,4 +1,4 @@
-import type { ReportsPageProps } from "@/lib/db/interfaces/pages";
+import type { ReportsPageProps } from "@/lib/db/interfaces/reports";
 import { firstSearchParam } from "@/lib/utils/helpers";
 import { connection } from "next/server";
 import { getCurrentAccount } from "@/lib/auth/access";

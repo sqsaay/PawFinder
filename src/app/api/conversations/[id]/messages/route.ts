@@ -11,8 +11,9 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Messages]
- *     summary: List private messages
+ *     summary: "🔒 PARTICIPANT — List private messages"
  *     description: Authentication is required and the signed-in account must participate.
+ *     x-required-role: PARTICIPANT
  *     responses:
  *       "200":
  *         description: Messages retrieved.
@@ -26,8 +27,23 @@
  *         description: Internal server error.
  *   post:
  *     tags: [Messages]
- *     summary: Send a private message
+ *     summary: "🔒 PARTICIPANT — Send a private message"
  *     description: Authentication is required and the signed-in account must participate.
+ *     x-required-role: PARTICIPANT
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [body]
+ *             properties:
+ *               body:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 5000
+ *           example:
+ *             body: I may have seen this pet near Central Park.
  *     responses:
  *       "201":
  *         description: Message sent.

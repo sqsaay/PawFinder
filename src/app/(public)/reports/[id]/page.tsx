@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import ReportDetails from "@/components/reports/ReportDetails";
-import type { ReportDetailsPageProps } from "@/lib/db/interfaces/pages";
+import type { ReportDetailsPageProps } from "@/lib/db/interfaces/reports";
 import { getCurrentAccount } from "@/lib/auth/access";
 import {
     getReportAction,

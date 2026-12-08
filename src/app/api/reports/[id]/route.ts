@@ -11,7 +11,8 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Reports]
- *     summary: Get a public report
+ *     summary: "🔓 PUBLIC — Get a public report"
+ *     x-required-role: PUBLIC
  *     responses:
  *       "200":
  *         description: Report details.
@@ -23,8 +24,27 @@
  *         description: Internal server error.
  *   put:
  *     tags: [Reports]
- *     summary: Replace an owned report
+ *     summary: "👤 OWNER — Replace an owned report"
  *     description: Authentication is required and the signed-in account must own the report.
+ *     x-required-role: OWNER
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/ReportInput"
+ *           example:
+ *             type: MISSING
+ *             caseStatus: ACTIVE
+ *             originReportId: null
+ *             species: Dog
+ *             petName: Scout
+ *             description: Brown dog missing from the east side.
+ *             identifyingCharacteristics: Blue collar and scar on left ear
+ *             occurredAt: "2026-12-07T18:30:00.000Z"
+ *             latitude: 40.2338
+ *             longitude: -111.6585
+ *             city: Provo
  *     responses:
  *       "200":
  *         description: Report updated.
@@ -42,8 +62,9 @@
  *         description: The signed-in account does not own the report.
  *   delete:
  *     tags: [Reports]
- *     summary: Delete an owned report
+ *     summary: "👤 OWNER — Delete an owned report"
  *     description: Authentication is required and the signed-in account must own the report.
+ *     x-required-role: OWNER
  *     responses:
  *       "200":
  *         description: Report deleted.

@@ -17,7 +17,10 @@ vi.mock("next/server", () => ({
     connection: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { getCurrentAccount } from "@/lib/auth/access";
+import {
+    getCurrentAccount,
+    requireAccountAdmin,
+} from "@/lib/auth/access";
 
 describe("Current account access", () => {
     beforeEach(() => {
@@ -47,5 +50,43 @@ describe("Current account access", () => {
             "Simulated account database failure",
         );
         consoleError.mockRestore();
+    });
+
+    it("allows administrator access for admin accounts", async () => {
+        authMock.mockResolvedValue({
+            user: { id: "1" },
+        });
+        getAccountByIdMock.mockResolvedValue({
+            id: 1,
+            email: "admin@example.com",
+            username: "admin",
+            displayName: "Administrator",
+            preferredCity: null,
+            role: "ADMIN",
+            createdAt: "2026-12-07T00:00:00.000Z",
+        });
+
+        const account = await requireAccountAdmin();
+
+        expect(account.role).toBe("ADMIN");
+    });
+
+    it("rejects administrator access for regular users", async () => {
+        authMock.mockResolvedValue({
+            user: { id: "2" },
+        });
+        getAccountByIdMock.mockResolvedValue({
+            id: 2,
+            email: "user@example.com",
+            username: "user",
+            displayName: "Regular User",
+            preferredCity: null,
+            role: "USER",
+            createdAt: "2026-12-07T00:00:00.000Z",
+        });
+
+        await expect(requireAccountAdmin()).rejects.toThrow(
+            "Administrator access is required.",
+        );
     });
 });

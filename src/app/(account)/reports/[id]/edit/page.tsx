@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import type { EditReportPageProps } from "@/lib/db/interfaces/pages";
+import type { EditReportPageProps } from "@/lib/db/interfaces/reports";
 import { notFound } from "next/navigation";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { getReportAction } from "@/lib/actions/reports-actions";

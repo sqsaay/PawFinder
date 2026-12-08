@@ -4,12 +4,17 @@ import { AuthError } from "next-auth";
 import { auth, signIn, signOut } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getCurrentAccount } from "@/lib/auth/access";
+import {
+    getCurrentAccount,
+    requireAccountAdmin,
+} from "@/lib/auth/access";
 import {
     createAccount,
     deleteAccount,
     getAccountByEmail,
     getAccountById,
+    getAccountsCount,
+    getPaginatedAccounts,
     updateAccount,
     updateAccountProfile,
     getAccountByIdentifier,
@@ -24,6 +29,9 @@ import type {
     NewAccount,
     AccountUpdate,
     AccountProfileUpdate,
+    AdminAccountFilterInput,
+    PaginatedAccountsData,
+    SignOutActionState,
 } from "@/lib/db/interfaces/accounts";
 
 // Register a new account from form data and redirect to the login page on success.
@@ -72,12 +80,14 @@ export async function authenticate(
 
 // Sign out the current user and redirect to the home page.
 // Example use is in a sign-out button to sign out the current user and redirect to the home page.
-export async function signOutAction() {
-    try {
-        await signOut({ redirectTo: "/" });
-    } catch (error) {
-        console.error("Failed to sign out action:", error);
-    }
+export async function signOutAction(
+    previousState: SignOutActionState,
+    _formData: FormData,
+): Promise<SignOutActionState> {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    revalidatePath("/", "layout");
+    await signOut({ redirectTo: "/" });
+    return previousState;
 }
 
 // Require an authenticated account session, throwing an error if the user is not signed in.
@@ -99,6 +109,9 @@ export async function requireAccountSession() {
 // Example use is in a server component to load an account by ID.
 export async function getAccountAction(id: number) {
     try {
+        const current = await getCurrentAccount();
+        if (!current) return null;
+        if (current.id !== id && current.role !== "ADMIN") return null;
         return await getAccountById(id);
     } catch (error) {
         console.error("Failed to retrieve account action:", error);
@@ -110,6 +123,7 @@ export async function getAccountAction(id: number) {
 // Example use is in a server component to load an account by email.
 export async function getAccountByEmailAction(email: string) {
     try {
+        await requireAccountAdmin();
         return await getAccountByEmail(email);
     } catch (error) {
         console.error("Failed to retrieve account by email action:", error);
@@ -170,6 +184,7 @@ export async function updateAccountAction(
         if (updated) {
             revalidatePath("/dashboard");
             revalidatePath("/profile");
+            revalidatePath("/admin");
         }
         return updated;
     } catch (error) {
@@ -189,7 +204,10 @@ export async function deleteAccountAction(id: number) {
         if (!current) return false;
         if (current.id !== id && current.role !== "ADMIN") return false;
         const deleted = await deleteAccount(id);
-        if (deleted) revalidatePath("/");
+        if (deleted) {
+            revalidatePath("/");
+            revalidatePath("/admin");
+        }
         return deleted;
     } catch (error) {
         console.error("Failed to delete account action:", error);
@@ -247,5 +265,37 @@ export async function updateMyProfileAction(
     } catch (error) {
         console.error("Failed to update profile action:", error);
         return null;
+    }
+}
+
+// Retrieve paginated account data for the administrator dashboard.
+// Example use is in the admin users table with search and role filters.
+export async function getAdminAccountsAction(
+    filters: AdminAccountFilterInput,
+): Promise<PaginatedAccountsData> {
+    try {
+        await requireAccountAdmin();
+        const page = Math.max(1, filters.page);
+        const limit = Math.min(50, Math.max(1, filters.limit));
+        const [accounts, totalItems] = await Promise.all([
+            getPaginatedAccounts(filters.query, filters.role, page, limit),
+            getAccountsCount(filters.query, filters.role),
+        ]);
+        return {
+            accounts,
+            page,
+            limit,
+            totalItems,
+            totalPages: Math.max(1, Math.ceil(totalItems / limit)),
+        };
+    } catch (error) {
+        console.error("Failed to retrieve admin accounts action:", error);
+        return {
+            accounts: [],
+            page: 1,
+            limit: 10,
+            totalItems: 0,
+            totalPages: 1,
+        };
     }
 }
