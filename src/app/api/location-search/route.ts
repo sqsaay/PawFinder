@@ -1,4 +1,5 @@
-import type { LocationSearchResult } from "@/types/location-search";
+import type { LocationSearchResult, LocationSearchProviderResult } from "@/lib/db/interfaces/location-search";
+import { toLocation } from "@/lib/utils/location-helpers";
 
 const publicEndpoint = "https://nominatim.openstreetmap.org/search";
 const cache = new Map<
@@ -7,45 +8,12 @@ const cache = new Map<
 >();
 let nextRequestAt = 0;
 
-type ProviderResult = {
-    place_id: number;
-    display_name: string;
-    lat: string;
-    lon: string;
-    boundingbox?: string[];
-};
-
-function toLocation(result: ProviderResult): LocationSearchResult | null {
-    if (!result?.display_name || !Number.isFinite(result.place_id)) return null;
-
-    const latitude = Number(result.lat);
-    const longitude = Number(result.lon);
-    if (!(Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180)) return null;
-
-    const [south, north, west, east] = result.boundingbox?.map(Number) ?? [];
-    const hasBounds =
-        south >= -90 &&
-        north <= 90 &&
-        south < north &&
-        west >= -180 &&
-        east <= 180 &&
-        west < east;
-
-    return {
-        id: result.place_id,
-        label: result.display_name,
-        latitude,
-        longitude,
-        bounds: hasBounds ? [south, west, north, east] : undefined,
-    };
-}
-
 export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
-    const query =
-        typeof body?.query === "string"
-            ? body.query.trim().replace(/\s+/g, " ")
-            : "";
+    let query = "";
+    if (typeof body?.query === "string") {
+        query = body.query.trim().replace(/\s+/g, " ");
+    }
     if (query.length < 3 || query.length > 160) {
         return Response.json(
             { error: "Enter a place or address between 3 and 160 characters." },
@@ -103,7 +71,7 @@ export async function POST(request: Request) {
         });
         if (!response.ok) throw new Error("Location provider unavailable");
 
-        const places = (await response.json()) as ProviderResult[];
+        const places = (await response.json()) as LocationSearchProviderResult[];
         const results = places
             .map(toLocation)
             .filter((place) => place !== null);

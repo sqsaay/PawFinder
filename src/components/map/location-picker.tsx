@@ -1,73 +1,30 @@
 "use client";
 
 import Script from "next/script";
-import type { LocationSearchResult } from "@/types/location-search";
+import type { LocationSearchResult } from "@/lib/db/interfaces/location-search";
+import type {
+    LeafletLibrary,
+    LocationPickerProps,
+    MapPoint,
+    MapMarker,
+    MapView,
+} from "@/lib/db/interfaces/map";
 import LocationSearch from "./location-search";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
-
-export type MapPoint = { latitude: number; longitude: number };
-
-type Coordinates = [number, number];
-
-type Marker = {
-    addTo: (map: MapView) => Marker;
-    setLatLng: (point: Coordinates) => void;
-    remove: () => void;
-};
-
-type MapView = {
-    setView: (point: Coordinates, zoom: number) => MapView;
-    on: (
-        event: "click",
-        callback: (event: { latlng: { lat: number; lng: number } }) => void,
-    ) => void;
-    getBounds: () => { contains: (point: Coordinates) => boolean };
-    panTo: (point: Coordinates) => void;
-    fitBounds: (
-        bounds: [Coordinates, Coordinates],
-        options: { maxZoom: number; padding: Coordinates },
-    ) => void;
-    remove: () => void;
-};
-
-type Leaflet = {
-    map: (element: HTMLDivElement) => MapView;
-    tileLayer: (
-        url: string,
-        options: { attribution: string; maxZoom: number },
-    ) => {
-        addTo: (map: MapView) => void;
-    };
-    icon: (options: {
-        iconUrl: string;
-        iconRetinaUrl: string;
-        iconSize: Coordinates;
-        iconAnchor: Coordinates;
-    }) => object;
-    marker: (
-        point: Coordinates,
-        options: { icon: object; interactive: boolean; keyboard: boolean },
-    ) => Marker;
-};
 
 const leafletAssets = "https://unpkg.com/leaflet@1.9.4/dist";
 const defaultCenter: MapPoint = { latitude: 20, longitude: 0 };
 
-type Props = {
-    value: MapPoint | null;
-    onChange: (point: MapPoint) => void;
-    initialCenter?: MapPoint;
-};
 
 export default function LocationPicker({
     value,
     onChange,
     initialCenter = defaultCenter,
-}: Props) {
+}: LocationPickerProps) {
     const mapElement = useRef<HTMLDivElement>(null);
     const map = useRef<MapView | null>(null);
-    const marker = useRef<Marker | null>(null);
-    const leaflet = useRef<Leaflet | null>(null);
+    const marker = useRef<MapMarker | null>(null);
+    const leaflet = useRef<LeafletLibrary | null>(null);
     const [mapStatus, setMapStatus] = useState<
         "loading" | "ready" | "unavailable"
     >("loading");
@@ -84,10 +41,13 @@ export default function LocationPicker({
         },
     );
 
-    const getStartLocation = useEffectEvent(() => ({
-        point: value ?? initialCenter,
-        zoom: value ? 13 : 2,
-    }));
+    const getStartLocation = useEffectEvent(() => {
+        let zoom = 2;
+        if (value) zoom = 13;
+        let point = initialCenter;
+        if (value) point = value;
+        return { point, zoom };
+    });
 
     useEffect(() => {
         const library = leaflet.current;
@@ -126,7 +86,7 @@ export default function LocationPicker({
             return;
         }
 
-        const point: Coordinates = [value.latitude, value.longitude];
+        const point: [number, number] = [value.latitude, value.longitude];
         if (marker.current) {
             marker.current.setLatLng(point);
         } else {
@@ -163,8 +123,19 @@ export default function LocationPicker({
     }, [mapStatus, place]);
 
     function loadMap() {
-        leaflet.current = (window as Window & { L?: Leaflet }).L ?? null;
-        setMapStatus(leaflet.current ? "ready" : "unavailable");
+        leaflet.current = (window as Window & { L?: LeafletLibrary }).L ?? null;
+        if (leaflet.current) {
+            setMapStatus("ready");
+        } else {
+            setMapStatus("unavailable");
+        }
+    }
+    let mapStatusText =
+        "The map is unavailable. Use the search field to choose a location.";
+    if (mapStatus === "loading") mapStatusText = "Loading the map…";
+    let selectedPointText = "No location selected.";
+    if (value) {
+        selectedPointText = `Selected point: ${value.latitude}, ${value.longitude}`;
     }
 
     return (
@@ -201,18 +172,14 @@ export default function LocationPicker({
             />
             {mapStatus !== "ready" && (
                 <p role="status" className="text-sm text-muted">
-                    {mapStatus === "loading"
-                        ? "Loading the map…"
-                        : "The map is unavailable. Use the search field to choose a location."}
+                    {mapStatusText}
                 </p>
             )}
             <p
                 aria-live="polite"
                 className="rounded-xl border border-border bg-slate-50 px-4 py-3 text-sm text-muted"
             >
-                {value
-                    ? `Selected point: ${value.latitude}, ${value.longitude}`
-                    : "No location selected."}
+                {selectedPointText}
             </p>
         </section>
     );

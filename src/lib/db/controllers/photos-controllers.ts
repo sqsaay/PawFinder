@@ -16,6 +16,7 @@ import {
     deletePhotoById as removePhotoById,
 } from "@/lib/db/models/photos-models";
 
+// Get all photos for a report.
 export async function getAllPhotos(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -49,6 +50,7 @@ export async function getAllPhotos(
     }
 }
 
+// Create a photo for a report belonging to the current authenticated account.
 export async function createPhoto(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -102,6 +104,7 @@ export async function createPhoto(
     });
 }
 
+// Delete a photo from a report belonging to the current authenticated account.
 export async function deletePhoto(
     _request: Request,
     { params }: { params: Promise<{ id: string; photoId: string }> },

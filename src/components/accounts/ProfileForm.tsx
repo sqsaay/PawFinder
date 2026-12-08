@@ -2,12 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import type { ApiResponse } from "@/types/api-responses-types";
-
-type ProfileData = {
-    displayName: string;
-    preferredCity: string | null;
-};
+import type { ApiResponse } from "@/lib/db/interfaces/api-responses";
+import type { AccountProfileData } from "@/lib/db/interfaces/accounts";
 
 export default function ProfileForm({
     initialDisplayName,
@@ -40,7 +36,7 @@ export default function ProfileForm({
                     preferredCity: preferredCity.trim() || null,
                 }),
             });
-            const result: ApiResponse<ProfileData> = await response.json();
+            const result: ApiResponse<AccountProfileData> = await response.json();
 
             if (!response.ok || !result.data) {
                 const fieldErrors =
@@ -48,13 +44,15 @@ export default function ProfileForm({
                         ?.flatMap((item) => item.fieldErrors ?? [])
                         .map((item) => item.message)
                         .join(" ") ?? "";
-                setError(
-                    response.status === 401
-                        ? "Your session ended. Sign in again to update your profile."
-                        : fieldErrors ||
-                              result.errors?.[0]?.message ||
-                              "Could not save your profile.",
-                );
+                let saveError =
+                    fieldErrors ||
+                    result.errors?.[0]?.message ||
+                    "Could not save your profile.";
+                if (response.status === 401) {
+                    saveError =
+                        "Your session ended. Sign in again to update your profile.";
+                }
+                setError(saveError);
                 return;
             }
 
@@ -68,6 +66,9 @@ export default function ProfileForm({
             setPending(false);
         }
     }
+
+    let saveLabel = "Save profile";
+    if (pending) saveLabel = "Saving...";
 
     return (
         <form onSubmit={saveProfile} className="paw-panel max-w-2xl space-y-5 p-6">
@@ -128,7 +129,7 @@ export default function ProfileForm({
                 disabled={pending}
                 className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
-                {pending ? "Saving..." : "Save profile"}
+                {saveLabel}
             </button>
         </form>
     );

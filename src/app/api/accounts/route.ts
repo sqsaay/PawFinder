@@ -29,7 +29,7 @@
  *           format: password
  *           minLength: 8
  *           maxLength: 128
- *     LoginAccountInput:
+ *     AccountLogin:
  *       type: object
  *       required: [identifier, password]
  *       properties:

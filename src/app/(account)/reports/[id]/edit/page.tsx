@@ -2,15 +2,12 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import ReportForm from "@/components/reports/ReportForm";
 import { getCurrentAccount } from "@/lib/auth/access";
-import { getReportById } from "@/lib/db/models/reports-models";
+import { getReportAction } from "@/lib/actions/reports-actions";
+import type { EditReportPageProps } from "@/lib/db/interfaces/pages";
 
 export const instant = false;
 
-type PageProps = {
-    params: Promise<{ id: string }>;
-};
-
-export default async function EditReportPage({ params }: PageProps) {
+export default async function EditReportPage({ params }: EditReportPageProps) {
     await connection();
     const account = await getCurrentAccount();
     if (!account) notFound();
@@ -21,7 +18,7 @@ export default async function EditReportPage({ params }: PageProps) {
     const id = Number(idParam);
     if (!Number.isSafeInteger(id)) notFound();
 
-    const report = await getReportById(id);
+    const report = await getReportAction(id);
     if (
         !report ||
         report.authorId !== account.id ||

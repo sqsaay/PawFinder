@@ -2,26 +2,11 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { registerAction } from "@/lib/actions/accounts-actions";
-import { redirect } from "next/navigation";
-
-async function register(previousState: string | undefined, formData: FormData) {
-    const account = {
-        email: String(formData.get("email") || "").trim(),
-        username: String(formData.get("username") || "").trim(),
-        displayName: String(formData.get("name") || "").trim(),
-        preferredCity: null,
-        role: "USER" as const,
-        password: String(formData.get("password") || ""),
-    };
-    const errorMessage = await registerAction(account);
-    if (errorMessage) return errorMessage;
-    redirect("/login");
-}
+import { registerFormAction } from "@/lib/actions/accounts-actions";
 
 export default function RegisterPage() {
     const [errorMessage, formAction, isPending] = useActionState(
-        register,
+        registerFormAction,
         undefined,
     );
 

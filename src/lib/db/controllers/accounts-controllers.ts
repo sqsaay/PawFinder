@@ -6,10 +6,7 @@ import {
     getValidationErrorResponse,
     validateAccountId,
 } from "@/lib/utils/helpers";
-import {
-    canManageAccounts,
-    getCurrentAccount,
-} from "@/lib/auth/access";
+import { canManageAccounts, getCurrentAccount } from "@/lib/auth/access";
 import { validateNewData, isDuplicateError } from "@/lib/utils/validate";
 import {
     createAccount as insertAccount,
@@ -21,6 +18,7 @@ import {
 } from "@/lib/db/models/accounts-models";
 import { connection } from "next/server";
 
+// Get all accounts for administrators.
 export async function getAccount() {
     await connection();
     let account;
@@ -52,6 +50,7 @@ export async function getAccount() {
     return getApiResponse(200, "Accounts retrieved successfully.", accounts);
 }
 
+// Get the current authenticated account.
 export async function getMe() {
     await connection();
     let account;
@@ -75,6 +74,7 @@ export async function getMe() {
     return getAccountByAccountId(String(account.id), account.id);
 }
 
+// Get an account by ID for administrators or the account owner.
 export async function getAccountByIdRoute(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -117,6 +117,7 @@ export async function getAccountByIdRoute(
     return getAccountByAccountId(idParam, account.id);
 }
 
+// Update an account by ID for administrators or the account owner.
 export async function updateAccount(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -159,6 +160,7 @@ export async function updateAccount(
     return updateAccountByAccountId(request, idParam, account.id, account.role);
 }
 
+// Delete an account by ID for administrators or the account owner.
 export async function deleteAccount(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -201,6 +203,7 @@ export async function deleteAccount(
     return deleteAccountByAccountId(idParam, account.id);
 }
 
+// Update the current authenticated account.
 export async function updateMe(request: Request) {
     await connection();
     let account;
@@ -229,6 +232,7 @@ export async function updateMe(request: Request) {
     );
 }
 
+// Update the profile of the current authenticated account.
 export async function updateMyProfile(request: Request) {
     const account = await getCurrentAccount();
     if (!account) {
@@ -262,6 +266,7 @@ export async function updateMyProfile(request: Request) {
     });
 }
 
+// Delete the current authenticated account.
 export async function deleteMe(_request: Request) {
     await connection();
     let account;
@@ -285,10 +290,8 @@ export async function deleteMe(_request: Request) {
     return deleteAccountByAccountId(String(account.id), account.id);
 }
 
-async function getAccountByAccountId(
-    idParam: string,
-    accountId: number,
-) {
+// Get an account by ID after validating the requesting account's permissions.
+export async function getAccountByAccountId(idParam: string, accountId: number) {
     return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null) {
@@ -310,6 +313,7 @@ async function getAccountByAccountId(
     });
 }
 
+// Register a new account with the default USER role.
 export async function registerAccount(request: Request) {
     const body = await readJsonBody(request);
     if ("response" in body) return body.response;
@@ -352,7 +356,8 @@ export async function registerAccount(request: Request) {
     }
 }
 
-async function updateAccountByAccountId(
+// Update an account by ID after validating the requesting account's permissions.
+export async function updateAccountByAccountId(
     request: Request,
     idParam: string,
     accountId: number,
@@ -430,10 +435,8 @@ async function updateAccountByAccountId(
     });
 }
 
-async function deleteAccountByAccountId(
-    idParam: string,
-    accountId: number,
-) {
+// Delete an account by ID after validating the requesting account's permissions.
+export async function deleteAccountByAccountId(idParam: string, accountId: number) {
     return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null) {

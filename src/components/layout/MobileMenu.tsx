@@ -39,6 +39,9 @@ export default function MobileMenu({ children }: { children: ReactNode }) {
 
         // function to check if a given target element is outside the menu and button, used to determine if the menu should be closed when clicking or focusing outside
         function hideMenuIfOutside(target: EventTarget | null) {
+            let menuLabel = "Open navigation menu";
+            if (isOpen) menuLabel = "Close navigation menu";
+
             return (
                 target instanceof Node &&
                 !buttonRef.current?.contains(target) &&
@@ -90,6 +93,9 @@ export default function MobileMenu({ children }: { children: ReactNode }) {
         };
     }, [isOpen]);
 
+    let menuLabel = "Open navigation menu";
+    if (isOpen) menuLabel = "Close navigation menu";
+
     return (
         <>
             <button
@@ -97,7 +103,7 @@ export default function MobileMenu({ children }: { children: ReactNode }) {
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls="primary-navigation"
-                aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-label={menuLabel}
                 onClick={() => setIsOpen((open) => !open)}
                 className="flex h-11 w-11 items-center justify-center rounded-xl border border-border text-foreground transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 lg:hidden"
             >

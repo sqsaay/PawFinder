@@ -44,61 +44,10 @@
  *       "503":
  *         description: City search is not configured.
  */
+import type { CitySearchSuggestion } from "@/lib/db/interfaces/cities";
+import { toCitySearchSuggestion } from "@/lib/utils/cities-helpers";
+
 const publicEndpoint = "https://nominatim.openstreetmap.org/search";
-const cityTypes = new Set([
-    "city",
-    "town",
-    "village",
-    "municipality",
-    "hamlet",
-]);
-
-type CitySuggestion = {
-    id: number;
-    name: string;
-    country: string | null;
-    label: string;
-};
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null;
-}
-
-function toCitySuggestion(value: unknown): CitySuggestion | null {
-    if (!isRecord(value)) return null;
-    const address = isRecord(value.address) ? value.address : null;
-    const type =
-        typeof value.addresstype === "string" ? value.addresstype : value.type;
-    if (!address || typeof type !== "string" || !cityTypes.has(type)) {
-        return null;
-    }
-
-    const name = ["city", "town", "village", "municipality", "hamlet"]
-        .map((key) => address[key])
-        .find(
-            (item): item is string =>
-                typeof item === "string" && item.trim().length > 0,
-        )
-        ?.trim();
-    if (
-        !name ||
-        typeof value.place_id !== "number" ||
-        !Number.isSafeInteger(value.place_id)
-    ) {
-        return null;
-    }
-
-    const country =
-        typeof address.country === "string" && address.country.trim()
-            ? address.country.trim()
-            : null;
-    return {
-        id: value.place_id,
-        name,
-        country,
-        label: country ? `${name}, ${country}` : name,
-    };
-}
 
 export async function GET(request: Request) {
     const rawQuery = new URL(request.url).searchParams.get("query");
@@ -153,8 +102,8 @@ export async function GET(request: Request) {
 
         const seen = new Set<string>();
         const results = providerResults
-            .map(toCitySuggestion)
-            .filter((city): city is CitySuggestion => city !== null)
+            .map(toCitySearchSuggestion)
+            .filter((city): city is CitySearchSuggestion => city !== null)
             .filter((city) => {
                 const key = `${city.name.toLowerCase()}|${city.country?.toLowerCase() ?? ""}`;
                 if (seen.has(key)) return false;
@@ -165,9 +114,11 @@ export async function GET(request: Request) {
 
         return Response.json({ results });
     } catch (error) {
+        let errorName = "UnknownError";
+        if (error instanceof Error) errorName = error.name;
         console.error(
             "City suggestion provider request failed.",
-            error instanceof Error ? error.name : "UnknownError",
+            errorName,
         );
         return Response.json(
             { error: "City search is unavailable. Try again later." },

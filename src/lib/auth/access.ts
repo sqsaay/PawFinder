@@ -1,18 +1,18 @@
 import { auth } from "@/lib/auth/auth";
-import { getAccountById } from "@/lib/db/models/accounts-models";
-import type { AccountRole, ExistingAccount } from "@/types/accounts-types";
+import { getAccountByIdAction } from "@/lib/actions/auth-account-actions";
+import { AccountRole } from "@/lib/db/types/accounts-types";
+import type { ExistingAccount } from "@/lib/db/interfaces/accounts";
 import { getErrorResponse } from "@/lib/utils/helpers";
 import { isValidPositiveInteger } from "@/lib/utils/validate";
-
 
 export async function getCurrentAccount(): Promise<ExistingAccount | null> {
     const session = await auth();
     if (!session?.user?.id) return null;
     if (!isValidPositiveInteger(session.user.id)) return null;
-    return getAccountById(Number(session.user.id));
+    return getAccountByIdAction(Number(session.user.id));
 }
 
-export function canManageAccounts(role: AccountRole): boolean {
+export function canManageAccounts(role: "USER" | "ADMIN"): boolean {
     return role === "ADMIN";
 }
 

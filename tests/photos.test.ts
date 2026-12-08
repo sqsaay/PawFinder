@@ -33,7 +33,7 @@ describe("Photo API", () => {
 
         const created = await api(
             "POST",
-            "/api/Report",
+            "/api/reports",
             {
                 type: "SPOTTED",
                 caseStatus: "ACTIVE",
@@ -57,24 +57,24 @@ describe("Photo API", () => {
     });
 
     it("validates public photo list IDs and missing reports", async () => {
-        const invalid = await api("GET", "/api/Report/not-an-id/Photo");
+        const invalid = await api("GET", "/api/reports/not-an-id/photos");
         expect(invalid.response.status).toBe(400);
 
-        const missing = await api("GET", "/api/Report/2147483647/Photo");
+        const missing = await api("GET", "/api/reports/2147483647/photos");
         expect(missing.response.status).toBe(404);
     });
 
     it("requires authentication and validates photo input", async () => {
         const unauthorized = await api(
             "POST",
-            `/api/Report/${reportId}/Photo`,
+            `/api/reports/${reportId}/photos`,
             { storageKey: "test/photo.jpg", altText: "Test", sortOrder: 0 },
         );
         expect(unauthorized.response.status).toBe(401);
 
         const invalid = await api(
             "POST",
-            `/api/Report/${reportId}/Photo`,
+            `/api/reports/${reportId}/photos`,
             { storageKey: "", altText: "", sortOrder: -1 },
             ownerLogin.cookie,
         );
@@ -85,7 +85,7 @@ describe("Photo API", () => {
     it("creates, lists, and deletes a photo for the report owner", async () => {
         const wrongOwner = await api(
             "POST",
-            `/api/Report/${reportId}/Photo`,
+            `/api/reports/${reportId}/photos`,
             { storageKey: "test/photo.jpg", altText: "Test", sortOrder: 0 },
             visitorLogin.cookie,
         );
@@ -93,7 +93,7 @@ describe("Photo API", () => {
 
         const created = await api(
             "POST",
-            `/api/Report/${reportId}/Photo`,
+            `/api/reports/${reportId}/photos`,
             {
                 storageKey: "api-test/photo.jpg",
                 altText: "API test photo",
@@ -104,7 +104,7 @@ describe("Photo API", () => {
         expect(created.response.status).toBe(201);
         photoId = created.data.data.id;
 
-        const listed = await api("GET", `/api/Report/${reportId}/Photo`);
+        const listed = await api("GET", `/api/reports/${reportId}/photos`);
         expect(listed.response.status).toBe(200);
         expect(
             listed.data.data.some(
@@ -114,7 +114,7 @@ describe("Photo API", () => {
 
         const wrongDelete = await api(
             "DELETE",
-            `/api/Report/${reportId}/Photo/${photoId}`,
+            `/api/reports/${reportId}/photos/${photoId}`,
             undefined,
             visitorLogin.cookie,
         );
@@ -122,7 +122,7 @@ describe("Photo API", () => {
 
         const deleted = await api(
             "DELETE",
-            `/api/Report/${reportId}/Photo/${photoId}`,
+            `/api/reports/${reportId}/photos/${photoId}`,
             undefined,
             ownerLogin.cookie,
         );
@@ -132,7 +132,7 @@ describe("Photo API", () => {
     it("rejects invalid photo and report IDs for delete", async () => {
         const invalid = await api(
             "DELETE",
-            `/api/Report/not-an-id/Photo/not-an-id`,
+            `/api/reports/not-an-id/photos/not-an-id`,
             undefined,
             ownerLogin.cookie,
         );

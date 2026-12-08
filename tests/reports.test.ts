@@ -157,16 +157,13 @@ describe("Report API", () => {
         expect(wrongDelete.response.status).toBe(404);
     });
 
-    it("deletes an owned report and returns not found afterward", async () => {
+    it("blocks deleting a resolved owned report", async () => {
         const deleted = await api(
             "DELETE",
             `/api/reports/${reportId}`,
             undefined,
             ownerLogin.cookie,
         );
-        expect(deleted.response.status).toBe(200);
-
-        const missing = await api("GET", `/api/reports/${reportId}`);
-        expect(missing.response.status).toBe(404);
+        expect(deleted.response.status).toBe(409);
     });
 });

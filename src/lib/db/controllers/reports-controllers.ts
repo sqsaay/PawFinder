@@ -4,12 +4,14 @@ import {
     parseId,
     readJsonBody,
     getValidationErrorResponse,
-    validateAccountId           ,
+    validateAccountId,
 } from "@/lib/utils/helpers";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { connection } from "next/server";
-import { isValidPositiveInteger, validateNewData } from "@/lib/utils/validate";
-import { parseReportFilters } from "@/lib/reports/report-filters";
+import {
+    isValidPositiveInteger,
+    validateNewData,
+} from "@/lib/utils/validate";
 import {
     getReportById as findReportById,
     getReportsCount as findReportsCount,
@@ -21,15 +23,19 @@ import {
     resolveOriginReport as resolveOrigin,
     deleteReportById as removeReport,
 } from "@/lib/db/models/reports-models";
+import { parseReportFilterInput } from "@/lib/utils/reports-validation";
 
+// Get all reports with optional search, filters, and pagination.
 export async function getAllReports(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
-        const parsedFilters = parseReportFilters(searchParams);
+        const parsedFilters = parseReportFilterInput(
+            Object.fromEntries(searchParams.entries()),
+        );
         if (!parsedFilters.success) {
             return getErrorResponse(
                 "INVALID_FILTERS",
-                parsedFilters.message,
+                parsedFilters.message ?? "Invalid filters.",
                 400,
             );
         }
@@ -116,6 +122,7 @@ export async function getAllReports(request: Request) {
     }
 }
 
+// Get a report by ID.
 export async function getReportById(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -147,6 +154,7 @@ export async function getReportById(
         );
     }
 }
+// Get all reports for the current authenticated account.
 export async function getMyReports() {
     await connection();
     let account;
@@ -174,6 +182,7 @@ export async function getMyReports() {
     });
 }
 
+// Create a report for the current authenticated account.
 export async function createReport(request: Request) {
     await connection();
     let account;
@@ -207,6 +216,8 @@ export async function createReport(request: Request) {
             }
             payload = { ...data };
             delete (payload as Record<string, unknown>).originId;
+            (payload as Record<string, unknown>).originReportId =
+                originId ?? null;
         }
         const parsed = validateNewData("report", payload);
         if (!parsed.success)
@@ -247,6 +258,7 @@ export async function createReport(request: Request) {
     });
 }
 
+// Update a report belonging to the current authenticated account.
 export async function updateReport(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -286,26 +298,34 @@ export async function updateReport(
         if (!parsed.success)
             return getValidationErrorResponse("INVALID_REPORT", parsed.error);
         const existing = await findReportById(id);
+        if (existing && existing.authorId !== accountId) {
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        }
         if (!existing)
             return getErrorResponse(
                 "REPORT_NOT_FOUND",
                 "No owned report was found with that ID.",
                 404,
             );
-        if (
-            existing.type !== "SPOTTED" &&
-            existing.caseStatus === "RESOLVED"
-        ) {
+        if (existing.authorId !== accountId) {
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        }
+        if (existing.type !== "SPOTTED" && existing.caseStatus === "RESOLVED") {
             return getErrorResponse(
                 "REPORT_RESOLVED",
                 "Resolved reports cannot be edited or deleted.",
                 409,
             );
         }
-        if (
-            existing.type !== "MISSING" &&
-            parsed.data.type === "MISSING"
-        ) {
+        if (existing.type !== "MISSING" && parsed.data.type === "MISSING") {
             return getErrorResponse(
                 "INVALID_UPDATE_REPORT",
                 "Sighting and temporary-care reports cannot become missing reports.",
@@ -325,10 +345,11 @@ export async function updateReport(
         }
         let report;
         if (parsed.data.caseStatus === "RESOLVED") {
-            report =
-                existing.type === "MISSING"
-                    ? await resolveOrigin(id, accountId)
-                    : await replaceReport(id, accountId, parsed.data);
+            if (existing.type === "MISSING") {
+                report = await resolveOrigin(id, accountId);
+            } else {
+                report = await replaceReport(id, accountId, parsed.data);
+            }
         } else {
             report = await replaceReport(id, accountId, parsed.data);
         }
@@ -342,6 +363,7 @@ export async function updateReport(
     });
 }
 
+// Delete a report belonging to the current authenticated account.
 export async function deleteReport(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -376,6 +398,13 @@ export async function deleteReport(
                 400,
             );
         const existing = await findReportById(id);
+        if (existing && existing.authorId !== accountId) {
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        }
         if (
             existing &&
             existing.type !== "SPOTTED" &&

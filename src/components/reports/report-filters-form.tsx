@@ -2,24 +2,28 @@
 
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import type { ReportFilters, ReportSection } from "@/types/reports-types";
+import type { ReportFilterInput } from "@/lib/db/interfaces/reports";
 import PawIcon from "@/components/branding/PawIcon";
 
-export default function ReportFiltersForm({
+export default function ReportFilterInputForm({
     section,
     filters,
     cities,
     species,
     initialCaseStatus = "ACTIVE",
 }: {
-    section: ReportSection;
-    filters: ReportFilters;
+    section: NonNullable<ReportFilterInput["section"]>;
+    filters: ReportFilterInput;
     cities: string[];
     species: string[];
     initialCaseStatus?: string;
 }) {
     const router = useRouter();
-    const action = section === "missing" ? "/missing" : "/spotted";
+    let action = "/spotted";
+    if (section === "missing") action = "/missing";
+    let initialStatus: "ACTIVE" | "RESOLVED" | "ALL" =
+        filters.caseStatus ?? "ACTIVE";
+    if (initialCaseStatus === "ALL") initialStatus = "ALL";
 
     function applyFilters(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -127,11 +131,7 @@ export default function ReportFiltersForm({
                         <select
                             id={`${section}-status`}
                             name="caseStatus"
-                            defaultValue={
-                                initialCaseStatus === "ALL"
-                                    ? "ALL"
-                                    : (filters.caseStatus ?? "ACTIVE")
-                            }
+                            defaultValue={initialStatus}
                             className="paw-field"
                         >
                             <option value="ALL">All statuses</option>

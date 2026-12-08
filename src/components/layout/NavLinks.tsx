@@ -51,7 +51,10 @@ export default function NavLinks({
                             {/* for the className attribute, check if the link is active and apply the appropriate styles */}
                             <Link
                                 href={href}
-                                aria-current={isActive ? "page" : undefined}
+                                aria-current={(() => {
+                                    if (isActive) return "page";
+                                    return undefined;
+                                })()}
                                 className={`${linkStyles} ${isActive ? activeLinkStyles : inactiveLinkStyles}`}
                             >
                                 {label}

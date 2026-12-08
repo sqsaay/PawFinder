@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { ReportResponse } from "@/types/api-responses-types";
-import type { ExistingReport } from "@/types/reports-types";
+import type { ApiResponse } from "@/lib/db/interfaces/api-responses";
+import type { ExistingReport } from "@/lib/db/interfaces/reports";
 
 export default function ResolveReportButton({
     report,
@@ -27,6 +27,7 @@ export default function ResolveReportButton({
                 body: JSON.stringify({
                     type: report.type,
                     caseStatus: "RESOLVED",
+                    originReportId: report.originReportId,
                     species: report.species,
                     petName: report.petName,
                     description: report.description,
@@ -38,7 +39,7 @@ export default function ResolveReportButton({
                     city: report.city,
                 }),
             });
-            const result: ReportResponse = await response.json();
+            const result: ApiResponse<ExistingReport> = await response.json();
 
             if (!response.ok || !result.data) {
                 setError(
@@ -47,7 +48,6 @@ export default function ResolveReportButton({
                 );
                 return;
             }
-
             router.refresh();
         } catch {
             setError("Could not mark this report as resolved.");
@@ -55,6 +55,9 @@ export default function ResolveReportButton({
             setPending(false);
         }
     }
+
+    let actionLabel = label ?? "Mark report resolved";
+    if (pending) actionLabel = "Resolving…";
 
     return (
         <div className="flex min-w-0 flex-col items-stretch space-y-2 sm:items-start">
@@ -64,9 +67,7 @@ export default function ResolveReportButton({
                 disabled={pending}
                 className="paw-button-secondary w-full whitespace-nowrap focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
-                {pending
-                    ? "Resolving…"
-                    : (label ?? "Mark report resolved")}
+                {actionLabel}
             </button>
             {error && (
                 <p role="alert" className="text-sm text-alert">

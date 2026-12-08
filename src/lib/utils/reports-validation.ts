@@ -1,23 +1,22 @@
+import type { ReportFilterInput } from "@/lib/db/interfaces/reports";
 import type {
-    ReportFilters,
-    ReportSection,
-    ReportStatus,
-} from "@/types/reports-types";
+    ReportFilterParseResult,
+    ReportSearchParams,
+} from "@/lib/db/types/reports-types";
 
-type SearchParams =
-    URLSearchParams | Record<string, string | string[] | undefined>;
-
-type ParseResult =
-    | { success: true; filters: ReportFilters }
-    | { success: false; message: string };
-
-function getValue(params: SearchParams, key: string): string | null {
+function getValue(params: ReportSearchParams, key: string): string | null {
     if (params instanceof URLSearchParams) return params.get(key);
-    const value = params[key];
-    return Array.isArray(value) ? (value[0] ?? null) : (value ?? null);
+    const record = params as Record<string, string | string[] | undefined>;
+    const value = record[key];
+    if (Array.isArray(value)) {
+        if (value[0]) return value[0];
+        return null;
+    }
+    if (value) return value;
+    return null;
 }
 
-function isDate(value: string): boolean {
+export function isValidReportDate(value: string): boolean {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const parsed = new Date(`${value}T00:00:00.000Z`);
     return (
@@ -26,10 +25,10 @@ function isDate(value: string): boolean {
     );
 }
 
-export function parseReportFilters(
-    params: SearchParams,
-    fixedSection?: ReportSection,
-): ParseResult {
+export function parseReportFilterInput(
+    params: ReportSearchParams,
+    fixedSection?: NonNullable<ReportFilterInput["section"]>,
+): ReportFilterParseResult {
     const sectionValue = getValue(params, "section");
     let section = fixedSection;
     if (!fixedSection && sectionValue) {
@@ -46,7 +45,6 @@ export function parseReportFilters(
             message: "City must be 120 characters or fewer.",
         };
     }
-
     const species = getValue(params, "species")?.trim() ?? "";
     if (species.length > 80) {
         return {
@@ -54,13 +52,12 @@ export function parseReportFilters(
             message: "Species must be 80 characters or fewer.",
         };
     }
-
     const dateFrom = getValue(params, "dateFrom") ?? "";
     const dateTo = getValue(params, "dateTo") ?? "";
-    if (dateFrom && !isDate(dateFrom)) {
+    if (dateFrom && !isValidReportDate(dateFrom)) {
         return { success: false, message: "Start date must be a valid date." };
     }
-    if (dateTo && !isDate(dateTo)) {
+    if (dateTo && !isValidReportDate(dateTo)) {
         return { success: false, message: "End date must be a valid date." };
     }
     if (dateFrom && dateTo && dateFrom > dateTo) {
@@ -69,9 +66,8 @@ export function parseReportFilters(
             message: "Start date must be on or before the end date.",
         };
     }
-
     const caseStatusValue = getValue(params, "caseStatus");
-    let caseStatus: ReportStatus | undefined;
+    let caseStatus: "ACTIVE" | "RESOLVED" | undefined;
     if (!caseStatusValue) {
         caseStatus = "ACTIVE";
     } else if (caseStatusValue !== "ALL") {
@@ -80,14 +76,12 @@ export function parseReportFilters(
         }
         caseStatus = caseStatusValue;
     }
-
-    const filters: ReportFilters = {};
+    const filters: ReportFilterInput = {};
     if (section) filters.section = section;
     if (city && city.toLowerCase() !== "all") filters.city = city;
     if (species) filters.species = species;
     if (dateFrom) filters.dateFrom = dateFrom;
     if (dateTo) filters.dateTo = dateTo;
     if (caseStatus) filters.caseStatus = caseStatus;
-
     return { success: true, filters };
 }

@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import LocationPicker, { type MapPoint } from "@/components/map/location-picker";
-import type { ApiFieldError, ReportResponse } from "@/types/api-responses-types";
+import LocationPicker from "@/components/map/location-picker";
+import type { MapPoint } from "@/lib/db/interfaces/map";
+import type { ApiFieldError } from "@/lib/db/interfaces/api-responses";
+import type { ApiResponse } from "@/lib/db/interfaces/api-responses";
 import type {
     ExistingReport,
-    NewReportInput,
-    ReportType,
-} from "@/types/reports-types";
+    NewReport,
+} from "@/lib/db/interfaces/reports";
 
 export default function ReportForm({
     initialCity = "",
@@ -21,7 +22,7 @@ export default function ReportForm({
     originId,
 }: {
     initialCity?: string | null;
-    initialType?: ReportType;
+    initialType?: ExistingReport["type"];
     initialSpecies?: string;
     initialPetName?: string;
     initialReport?: ExistingReport;
@@ -29,17 +30,17 @@ export default function ReportForm({
     originId?: number;
 }) {
     const router = useRouter();
-    const [type, setType] = useState<ReportType>(
+    const [type, setType] = useState<ExistingReport["type"]>(
         initialReport?.type ?? initialType,
     );
-    const [point, setPoint] = useState<MapPoint | null>(
-        initialReport
-            ? {
-                  latitude: initialReport.latitude,
-                  longitude: initialReport.longitude,
-              }
-            : null,
-    );
+    let initialPoint: MapPoint | null = null;
+    if (initialReport) {
+        initialPoint = {
+            latitude: initialReport.latitude,
+            longitude: initialReport.longitude,
+        };
+    }
+    const [point, setPoint] = useState<MapPoint | null>(initialPoint);
     const [pending, setPending] = useState(false);
     const [issues, setIssues] = useState<ApiFieldError[]>([]);
     const [error, setError] = useState("");
@@ -57,43 +58,58 @@ export default function ReportForm({
         const read = (key: string) => String(form.get(key) ?? "").trim();
         const date = new Date(read("occurredAt"));
         if (!Number.isFinite(date.getTime())) {
-            setIssues([{ field: "occurredAt", message: "Enter a valid date and time." }]);
+            setIssues([
+                {
+                    field: "occurredAt",
+                    message: "Enter a valid date and time.",
+                },
+            ]);
             return;
         }
-        const payload: NewReportInput = {
+        const payload: NewReport = {
             type,
             caseStatus: initialReport?.caseStatus ?? "ACTIVE",
+            originReportId: originId ?? null,
             species: read("species"),
             petName: read("petName") || null,
             description: read("description"),
-            identifyingCharacteristics: read("identifyingCharacteristics") || null,
+            identifyingCharacteristics:
+                read("identifyingCharacteristics") || null,
             occurredAt: date.toISOString(),
             ...point,
             city: read("city"),
         };
-        const payloadWithOrigin = originId
-            ? { ...payload, originId }
-            : payload;
+        const payloadWithOrigin: NewReport & { originId?: number } = {
+            ...payload,
+        };
+        if (originId) payloadWithOrigin.originId = originId;
 
         setPending(true);
         try {
-            const endpoint = initialReport
-                ? `/api/reports/${initialReport.id}`
-                : "/api/reports";
+            let endpoint = "/api/reports";
+            let method: "POST" | "PUT" = "POST";
+            if (initialReport) {
+                endpoint = `/api/reports/${initialReport.id}`;
+                method = "PUT";
+            }
             const response = await fetch(endpoint, {
-                method: initialReport ? "PUT" : "POST",
+                method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payloadWithOrigin),
             });
-            const result: ReportResponse = await response.json();
+            const result: ApiResponse<ExistingReport> = await response.json();
             if (response.ok && result.data) {
                 router.push(`/reports/${result.data.id}`);
                 return;
             }
             setIssues(result.errors?.[0]?.fieldErrors ?? []);
-            setError(response.status === 401
-                ? "Your session ended. Sign in again before submitting."
-                : result.errors?.[0]?.message ?? "Could not create the report.");
+            let submissionError =
+                result.errors?.[0]?.message ?? "Could not create the report.";
+            if (response.status === 401) {
+                submissionError =
+                    "Your session ended. Sign in again before submitting.";
+            }
+            setError(submissionError);
         } catch {
             setError("Could not create the report. Try again.");
         } finally {
@@ -102,14 +118,15 @@ export default function ReportForm({
     }
 
     const field = "w-full rounded-lg border border-border bg-surface px-3 py-2";
-    const occurredAtDefault = initialReport
-        ? new Date(initialReport.occurredAt).toISOString().slice(0, 16)
-        : "";
+    let occurredAtDefault = "";
+    if (initialReport) {
+        occurredAtDefault = new Date(initialReport.occurredAt)
+            .toISOString()
+            .slice(0, 16);
+    }
     let reportTypeOptions;
     if (initialReport?.type === "MISSING") {
-        reportTypeOptions = (
-            <option value="MISSING">Missing pet</option>
-        );
+        reportTypeOptions = <option value="MISSING">Missing pet</option>;
     } else if (initialReport) {
         reportTypeOptions = (
             <>
@@ -133,22 +150,40 @@ export default function ReportForm({
             </>
         );
     }
+    let formTitle = "Create a report";
+    if (updatesOnly) formTitle = "Create a sighting or in-care update";
+    if (initialReport) formTitle = "Edit report";
+    let dateLabel = "Observed date and time";
+    if (type === "MISSING") dateLabel = "Last seen date and time";
+    let submitPendingLabel = "Creating…";
+    if (initialReport) submitPendingLabel = "Saving…";
+    if (updatesOnly) submitPendingLabel = "Creating update…";
+    let submitLabel = "Create report";
+    if (initialReport) submitLabel = "Save changes";
+    if (updatesOnly) submitLabel = "Create update";
+    let cancelHref = "/dashboard";
+    if (initialReport) cancelHref = `/reports/${initialReport.id}`;
+    let buttonText = submitLabel;
+    if (pending) buttonText = submitPendingLabel;
 
     return (
         <section className="space-y-6">
-            <h1 className="text-3xl font-bold">
-                {updatesOnly
-                    ? "Create a sighting or in-care update"
-                    : initialReport
-                      ? "Edit report"
-                      : "Create a report"}
-            </h1>
+            <h1 className="text-3xl font-bold">{formTitle}</h1>
             <form onSubmit={submitReport} className="max-w-3xl space-y-5">
                 <fieldset disabled={pending} className="space-y-5">
                     <label className="block">
                         <span className="font-semibold">Report type</span>
-                        <select name="type" className={field} value={type}
-                            onChange={(event) => setType(event.target.value as ReportType)}>
+                        <select
+                            name="type"
+                            className={field}
+                            value={type}
+                            onChange={(event) =>
+                                setType(
+                                    event.target
+                                        .value as ExistingReport["type"],
+                                )
+                            }
+                        >
                             {reportTypeOptions}
                         </select>
                     </label>
@@ -175,7 +210,9 @@ export default function ReportForm({
                         />
                     </label>
                     <label className="block">
-                        <span className="font-semibold">Public description</span>
+                        <span className="font-semibold">
+                            Public description
+                        </span>
                         <textarea
                             name="description"
                             required
@@ -184,7 +221,9 @@ export default function ReportForm({
                         />
                     </label>
                     <label className="block">
-                        <span className="font-semibold">Identifying characteristics</span>
+                        <span className="font-semibold">
+                            Identifying characteristics
+                        </span>
                         <input
                             name="identifyingCharacteristics"
                             required={type === "MISSING"}
@@ -195,7 +234,7 @@ export default function ReportForm({
                         />
                     </label>
                     <label className="block">
-                        <span className="font-semibold">{type === "MISSING" ? "Last seen" : "Observed"} date and time</span>
+                        <span className="font-semibold">{dateLabel}</span>
                         <input
                             name="occurredAt"
                             type="datetime-local"
@@ -221,36 +260,25 @@ export default function ReportForm({
                     <div role="alert">
                         {error && <p>{error}</p>}
                         {issues.length > 0 && (
-                            <ul>{issues.map((issue, index) => (
-                                <li key={`${issue.field}-${index}`}>{issue.field}: {issue.message}</li>
-                            ))}</ul>
+                            <ul>
+                                {issues.map((issue, index) => (
+                                    <li key={`${issue.field}-${index}`}>
+                                        {issue.field}: {issue.message}
+                                    </li>
+                                ))}
+                            </ul>
                         )}
                     </div>
                 )}
                 <div className="flex gap-4">
-                    <button type="submit" disabled={pending}
-                        className="rounded-lg bg-brand px-4 py-2 text-white disabled:opacity-60">
-                        {pending
-                            ? initialReport
-                                ? "Saving…"
-                                : updatesOnly
-                                  ? "Creating update…"
-                                  : "Creating…"
-                            : initialReport
-                              ? "Save changes"
-                              : updatesOnly
-                                ? "Create update"
-                              : "Create report"}
-                    </button>
-                    <Link
-                        href={
-                            initialReport
-                                ? `/reports/${initialReport.id}`
-                                : "/dashboard"
-                        }
+                    <button
+                        type="submit"
+                        disabled={pending}
+                        className="rounded-lg bg-brand px-4 py-2 text-white disabled:opacity-60"
                     >
-                        Cancel
-                    </Link>
+                        {buttonText}
+                    </button>
+                    <Link href={cancelHref}>Cancel</Link>
                 </div>
             </form>
         </section>

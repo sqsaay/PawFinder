@@ -15,6 +15,7 @@ import {
     createMessage as insertMessage,
 } from "@/lib/db/models/messages-models";
 
+// Get all messages for a conversation belonging to the current authenticated account.
 export async function getMessages(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -63,6 +64,7 @@ export async function getMessages(
     });
 }
 
+// Create a message in a conversation belonging to the current authenticated account.
 export async function createMessage(
     request: Request,
     { params }: { params: Promise<{ id: string }> },

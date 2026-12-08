@@ -52,6 +52,8 @@ export const updateAccountSchema = z.strictObject({
     password: z.string().min(8).max(128).optional(),
 });
 
+// This schema validates the profile fields that can be updated for an existing account.
+// Example use is to validate profile data before saving changes to the database.
 export const profileUpdateSchema = z
     .strictObject({
         displayName: z.string().trim().min(1).max(255).optional(),

@@ -8,13 +8,10 @@ import ResolveReportButton from "@/components/reports/ResolveReportButton";
 import DeleteReportButton from "@/components/reports/DeleteReportButton";
 import { getCurrentAccount } from "@/lib/auth/access";
 import {
-    getReportById,
-    getReportUpdates,
-} from "@/lib/db/models/reports-models";
-
-type PageProps = {
-    params: Promise<{ id: string }>;
-};
+    getReportAction,
+    getReportUpdatesAction,
+} from "@/lib/actions/reports-actions";
+import type { ReportDetailsPageProps } from "@/lib/db/interfaces/pages";
 
 const typeLabels = {
     MISSING: "Missing",
@@ -22,7 +19,7 @@ const typeLabels = {
     TEMPORARY_CARE: "In temporary care",
 } as const;
 
-export default function ReportDetailsPage({ params }: PageProps) {
+export default function ReportDetailsPage({ params }: ReportDetailsPageProps) {
     return (
         <Suspense
             fallback={
@@ -36,19 +33,19 @@ export default function ReportDetailsPage({ params }: PageProps) {
     );
 }
 
-async function ReportDetailsContent({ params }: PageProps) {
+async function ReportDetailsContent({ params }: ReportDetailsPageProps) {
     const { id: idParam } = await params;
     if (!/^[1-9]\d*$/.test(idParam)) notFound();
 
     const id = Number(idParam);
     if (!Number.isSafeInteger(id)) notFound();
 
-    const report = await getReportById(id);
+    const report = await getReportAction(id);
     if (!report) notFound();
 
     const account = await getCurrentAccount();
     const ownsReport = account?.id === report.authorId;
-    const updates = await getReportUpdates(report);
+    const updates = await getReportUpdatesAction(report.id);
 
     const mapUrl = new URL("https://www.openstreetmap.org/");
     mapUrl.searchParams.set("mlat", String(report.latitude));
@@ -59,14 +56,56 @@ async function ReportDetailsContent({ params }: PageProps) {
         city: report.city,
         originId: String(report.id),
         species: report.species,
-        ...(report.petName ? { petName: report.petName } : {}),
     });
+    if (report.petName) updateParams.set("petName", report.petName);
     const createUpdateHref = `/reports/new?${updateParams.toString()}`;
+    let backHref = "/spotted";
+    if (report.type === "MISSING") backHref = "/missing";
+    let dateLabel = "Observed";
+    if (report.type === "MISSING") dateLabel = "Last seen";
+    let statusLabel = "Resolved";
+    if (report.caseStatus === "ACTIVE") statusLabel = "Active";
+    let updateControl = null;
+    if (report.caseStatus === "ACTIVE") {
+        if (account) {
+            updateControl = (
+                <Link
+                    href={createUpdateHref}
+                    className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                >
+                    Create sighting or in-care update
+                </Link>
+            );
+        } else {
+            updateControl = (
+                <Link
+                    href="/login"
+                    className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                >
+                    Sign in to add an update
+                </Link>
+            );
+        }
+    }
+    let updatesContent = (
+        <p role="status" className="paw-panel-soft p-5 text-sm text-muted">
+            No sightings or in-care updates have been posted for this report yet.
+        </p>
+    );
+    if (updates.length > 0) {
+        updatesContent = (
+            <div className="grid gap-4">
+                {updates.map((update) => (
+                    <ReportUpdateCard key={update.id} update={update} />
+                ))}
+            </div>
+        );
+    }
 
     return (
         <article className="mx-auto max-w-3xl space-y-6">
             <Link
-                href={report.type === "MISSING" ? "/missing" : "/spotted"}
+                href={backHref}
                 className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-brand hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand"
             >
                 Back to reports
@@ -117,9 +156,7 @@ async function ReportDetailsContent({ params }: PageProps) {
                     </div>
                     <div>
                         <dt className="text-sm text-muted">
-                            {report.type === "MISSING"
-                                ? "Last seen"
-                                : "Observed"}
+                            {dateLabel}
                         </dt>
                         <dd className="mt-1 font-semibold">
                             {new Date(report.occurredAt).toLocaleString()}
@@ -129,9 +166,7 @@ async function ReportDetailsContent({ params }: PageProps) {
                         <div>
                             <dt className="text-sm text-muted">Case status</dt>
                             <dd className="mt-1 font-semibold">
-                                {report.caseStatus === "ACTIVE"
-                                    ? "Active"
-                                    : "Resolved"}
+                                {statusLabel}
                             </dd>
                         </div>
                     )}
@@ -194,46 +229,14 @@ async function ReportDetailsContent({ params }: PageProps) {
                             >
                                 Sightings &amp; in-care updates
                             </h2>
-                            {report.caseStatus === "ACTIVE" &&
-                                (account ? (
-                                    <Link
-                                        href={createUpdateHref}
-                                        className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                                    >
-                                        Create sighting or in-care update
-                                    </Link>
-                                ) : (
-                                    <Link
-                                        href="/login"
-                                        className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                                    >
-                                        Sign in to add an update
-                                    </Link>
-                                ))}
+                            {updateControl}
                         </div>
                         <p className="mt-2 text-sm text-muted">
                             Recent updates in the same city and for the same species,
                             ordered newest to oldest.
                         </p>
                     </header>
-                    {updates.length > 0 ? (
-                        <div className="grid gap-4">
-                            {updates.map((update) => (
-                                <ReportUpdateCard
-                                    key={update.id}
-                                    update={update}
-                                />
-                            ))}
-                        </div>
-                    ) : (
-                        <p
-                            role="status"
-                            className="paw-panel-soft p-5 text-sm text-muted"
-                        >
-                            No sightings or in-care updates have been posted for
-                            this report yet.
-                        </p>
-                    )}
+                    {updatesContent}
                 </section>
             )}
         </article>

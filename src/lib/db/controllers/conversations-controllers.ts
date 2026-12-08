@@ -15,6 +15,7 @@ import {
     createConversation as insertConversation,
 } from "@/lib/db/models/conversations-models";
 
+// Get all conversations for the current authenticated account.
 export async function getConversations() {
     await connection();
     let account;
@@ -46,6 +47,7 @@ export async function getConversations() {
     });
 }
 
+// Get a conversation by ID for the current authenticated account.
 export async function getConversation(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -94,6 +96,7 @@ export async function getConversation(
     });
 }
 
+// Create a conversation for the current authenticated account.
 export async function createConversation(request: Request) {
     await connection();
     let account;

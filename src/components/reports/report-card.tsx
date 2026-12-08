@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ExistingReport } from "@/types/reports-types";
+import type { ExistingReport } from "@/lib/db/interfaces/reports";
 
 const reportLabels = {
     MISSING: {
@@ -27,6 +27,8 @@ export default function ReportCard({ report }: { report: ExistingReport }) {
     const occurredAt = new Date(report.occurredAt);
     const isResolved =
         report.type !== "SPOTTED" && report.caseStatus === "RESOLVED";
+    let statusLabel = "Resolved";
+    if (report.caseStatus === "ACTIVE") statusLabel = "Active";
 
     return (
         <article
@@ -54,7 +56,7 @@ export default function ReportCard({ report }: { report: ExistingReport }) {
                                 : "border-emerald-200 bg-emerald-50 text-emerald-900"
                         }`}
                     >
-                        {report.caseStatus === "ACTIVE" ? "Active" : "Resolved"}
+                        {statusLabel}
                     </span>
                 )}
             </div>

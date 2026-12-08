@@ -2,10 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ConversationList from "@/components/messaging/ConversationList";
 import { parseId } from "@/lib/utils/helpers";
-
-type ConversationPageProps = {
-    params: Promise<{ conversationId: string }>;
-};
+import type { ConversationPageProps } from "@/lib/db/interfaces/pages";
 
 async function ConversationContent({ params }: ConversationPageProps) {
     const { conversationId } = await params;

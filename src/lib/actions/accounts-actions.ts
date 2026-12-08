@@ -17,11 +17,28 @@ import {
     verifyPassword,
 } from "@/lib/utils/validate";
 import type {
-    LoginAccountInput,
-    NewAccountInput,
-    UpdateAccountInput,
-} from "@/types/accounts-types";
+    AccountLogin,
+    NewAccount,
+    AccountUpdate,
+} from "@/lib/db/interfaces/accounts";
 
+export async function registerFormAction(
+    previousState: string | undefined,
+    formData: FormData,
+): Promise<string | undefined> {
+    const account: NewAccount = {
+        email: String(formData.get("email") || "").trim(),
+        username: String(formData.get("username") || "").trim(),
+        displayName: String(formData.get("name") || "").trim(),
+        preferredCity: null,
+        role: "USER",
+        password: String(formData.get("password") || ""),
+    };
+    const errorMessage = await registerAction(account);
+    if (errorMessage) return errorMessage;
+    redirect("/login");
+    return undefined;
+}
 
 // Authenticate a user with email or username and password, returning an error message for invalid credentials or other authentication errors.
 // Example use is to pass the previous state and form data to authenticate a user and display any returned error message.
@@ -77,15 +94,16 @@ export async function getAccountByEmailAction(email: string) {
 
 // Register a new account with the USER role.
 // Example use is to call registerAction(account) to create an account with the USER role.
-export async function registerAction(account: NewAccountInput) {
+export async function registerAction(account: NewAccount) {
     const parsed = validateNewData("account", account);
     if (!parsed.success) {
-        const passwordIsInvalid = parsed.error.issues.some((issue) =>
-            issue.path.includes("password"),
+        const passwordIsInvalid = parsed.error.issues.some(
+            (issue: { path: PropertyKey[] }) => issue.path.includes("password"),
         );
-        return passwordIsInvalid
-            ? "Password must be between 8 and 128 characters."
-            : "Please check your details and try again.";
+        if (passwordIsInvalid) {
+            return "Password must be between 8 and 128 characters.";
+        }
+        return "Please check your details and try again.";
     }
 
     try {
@@ -115,7 +133,7 @@ export async function registerAction(account: NewAccountInput) {
 // Example use is to call updateAccountAction(id, account) to update an account by ID.
 export async function updateAccountAction(
     id: number,
-    account: UpdateAccountInput,
+    account: AccountUpdate,
 ) {
     return updateAccount(id, account);
 }
@@ -128,7 +146,7 @@ export async function deleteAccountAction(id: number) {
 
 // Authenticate a user with email or username and password, returning null for invalid credentials.
 // Example use is to call loginAction(login) to verify credentials and retrieve account details.
-export async function loginAction(login: LoginAccountInput) {
+export async function loginAction(login: AccountLogin) {
     const parsed = validateNewData("loginAccount", login);
     if (!parsed.success) return null;
     const account = await getAccountByIdentifier(parsed.data.identifier);

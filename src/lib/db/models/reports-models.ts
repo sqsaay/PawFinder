@@ -5,10 +5,10 @@ import {
 } from "@/lib/db/models/schemas/reports-schemas";
 import type {
     ExistingReport,
-    NewReportInput,
+    NewReport,
     ReportFilterOptions,
-    ReportFilters,
-} from "@/types/reports-types";
+    ReportFilterInput,
+} from "@/lib/db/interfaces/reports";
 
 // Report Limit Per Page
 export const ITEMS_PER_PAGE = 6;
@@ -18,7 +18,7 @@ export async function getPaginatedReports(
     query = "",
     page = 1,
     limit = ITEMS_PER_PAGE,
-    filters: ReportFilters = {},
+    filters: ReportFilterInput = {},
 ): Promise<ExistingReport[]> {
     const sql = getDatabase();
     const section = filters.section ?? null;
@@ -29,6 +29,7 @@ export async function getPaginatedReports(
     const caseStatus = filters.caseStatus ?? null;
     const rows = await sql`
         SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
             species, petname AS "petName", description,
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,
@@ -52,10 +53,10 @@ export async function getPaginatedReports(
     return existingReportSchema.array().parse(rows);
 }
 
-// GET ALLreports COUNT
+// GET ALL reports COUNT
 export async function getReportsCount(
     query = "",
-    filters: ReportFilters = {},
+    filters: ReportFilterInput = {},
 ): Promise<number> {
     const sql = getDatabase();
     const section = filters.section ?? null;
@@ -82,6 +83,7 @@ export async function getReportsCount(
     return Number(rows[0].count);
 }
 
+// GET report FILTER OPTIONS
 export async function getReportFilterOptions(
     section: "missing" | "spotted",
 ): Promise<ReportFilterOptions> {
@@ -106,6 +108,7 @@ export async function getReportById(
     const sql = getDatabase();
     const rows = await sql`
         SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
             species, petname AS "petName", description,
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,
@@ -116,22 +119,21 @@ export async function getReportById(
     return existingReportSchema.parse(rows[0]);
 }
 
-// GET sighting and in-care updates related to a report
+// GET report UPDATES BY originReportId
 export async function getReportUpdates(
     report: ExistingReport,
 ): Promise<ExistingReport[]> {
     const sql = getDatabase();
     const rows = await sql`
         SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
             species, petname AS "petName", description,
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,
             createdat AS "createdAt", updatedat AS "updatedAt"
         FROM "Report"
-        WHERE id <> ${report.id}
+        WHERE originreportid = ${report.id}
             AND type IN ('SPOTTED', 'TEMPORARY_CARE')
-            AND lower(city) = lower(${report.city})
-            AND lower(species) = lower(${report.species})
         ORDER BY occurredat DESC, id DESC
         LIMIT 12
     `;
@@ -141,17 +143,18 @@ export async function getReportUpdates(
 // CREATE report
 export async function createReport(
     authorId: number,
-    report: NewReportInput,
+    report: NewReport,
 ): Promise<ExistingReport> {
     report = newReportSchema.parse(report);
     const sql = getDatabase();
     const rows = await sql`
-        INSERT INTO "Report" (authorid, type, casestatus, species, petname, description,
+        INSERT INTO "Report" (authorid, type, casestatus, originreportid, species, petname, description,
             identifyingcharacteristics, occurredat, latitude, longitude, city)
-        VALUES (${authorId}, ${report.type}, ${report.caseStatus}, ${report.species}, ${report.petName},
+        VALUES (${authorId}, ${report.type}, ${report.caseStatus}, ${report.originReportId}, ${report.species}, ${report.petName},
             ${report.description}, ${report.identifyingCharacteristics}, ${report.occurredAt},
             ${report.latitude}, ${report.longitude}, ${report.city})
         RETURNING id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
             species, petname AS "petName", description,
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,
@@ -164,17 +167,19 @@ export async function createReport(
 export async function updateReportById(
     id: number,
     authorId: number,
-    report: NewReportInput,
+    report: NewReport,
 ): Promise<ExistingReport | null> {
     report = newReportSchema.parse(report);
     const sql = getDatabase();
     const rows = await sql`
         UPDATE "Report" SET type = ${report.type}, casestatus = ${report.caseStatus},
+            originreportid = ${report.originReportId},
             species = ${report.species}, petname = ${report.petName}, description = ${report.description},
             identifyingcharacteristics = ${report.identifyingCharacteristics}, occurredat = ${report.occurredAt},
             latitude = ${report.latitude}, longitude = ${report.longitude}, city = ${report.city}, updatedat = now()
         WHERE id = ${id} AND authorid = ${authorId}
         RETURNING id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
             species, petname AS "petName", description,
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,
@@ -184,6 +189,7 @@ export async function updateReportById(
     return existingReportSchema.parse(rows[0]);
 }
 
+// RESOLVE origin REPORT BY ID
 export async function resolveOriginReport(
     id: number,
     authorId: number,
@@ -196,6 +202,7 @@ export async function resolveOriginReport(
             AND authorid = ${authorId}
             AND type = 'MISSING'
         RETURNING id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
             species, petname AS "petName", description,
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,
@@ -207,15 +214,14 @@ export async function resolveOriginReport(
     await sql`
         UPDATE "Report"
         SET casestatus = 'RESOLVED', updatedat = now()
-        WHERE type = 'TEMPORARY_CARE'
-            AND lower(city) = lower(${origin.city})
-            AND lower(species) = lower(${origin.species})
+        WHERE originreportid = ${origin.id}
+            AND type = 'TEMPORARY_CARE'
     `;
 
     return origin;
 }
 
-// DELETE report
+// DELETE report BY ID
 export async function deleteReportById(
     id: number,
     authorId: number,
@@ -233,6 +239,7 @@ export async function getReportsByAuthor(
     const sql = getDatabase();
     const rows = await sql`
         SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
             species, petname AS "petName", description,
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,
@@ -244,13 +251,14 @@ export async function getReportsByAuthor(
     return existingReportSchema.array().parse(rows);
 }
 
-// GET open missing and temporary-care reports BY AUTHOR
+// GET open missing and temporary-care reports BY AUTHOR ID
 export async function getOpenReportsByAuthor(
     authorId: number,
 ): Promise<ExistingReport[]> {
     const sql = getDatabase();
     const rows = await sql`
         SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
             species, petname AS "petName", description,
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,
@@ -264,6 +272,7 @@ export async function getOpenReportsByAuthor(
     return existingReportSchema.array().parse(rows);
 }
 
+// GET case reports BY AUTHOR ID
 export async function getCaseReportsByAuthor(
     authorId: number,
     caseStatus: "ACTIVE" | "RESOLVED",
@@ -271,6 +280,7 @@ export async function getCaseReportsByAuthor(
     const sql = getDatabase();
     const rows = await sql`
         SELECT id, authorid AS "authorId", type, casestatus AS "caseStatus",
+            originreportid AS "originReportId",
             species, petname AS "petName", description,
             identifyingcharacteristics AS "identifyingCharacteristics",
             occurredat AS "occurredAt", latitude, longitude, city,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ExistingReport } from "@/types/reports-types";
+import type { ExistingReport } from "@/lib/db/interfaces/reports";
 
 export default function ReportUpdateCard({
     update,
@@ -10,6 +10,8 @@ export default function ReportUpdateCard({
     const isResolved =
         update.type !== "SPOTTED" && update.caseStatus === "RESOLVED";
     const occurredAt = new Date(update.occurredAt);
+    let updateLabel = "Sighting";
+    if (isInCare) updateLabel = "In temporary care";
 
     return (
         <article
@@ -30,7 +32,7 @@ export default function ReportUpdateCard({
                                 : "border-sky-200 bg-sky-50 text-sky-900"
                         }`}
                     >
-                        {isInCare ? "In temporary care" : "Sighting"}
+                        {updateLabel}
                     </span>
                     <h3 className="mt-3 text-lg font-bold">
                         {update.petName || update.species}

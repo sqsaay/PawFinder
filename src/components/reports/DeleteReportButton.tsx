@@ -27,7 +27,6 @@ export default function DeleteReportButton({
                 setError("Could not delete this report.");
                 return;
             }
-
             router.push("/reports");
             router.refresh();
         } catch {
@@ -37,6 +36,9 @@ export default function DeleteReportButton({
         }
     }
 
+    let buttonLabel = "Delete report";
+    if (pending) buttonLabel = "Deleting…";
+
     return (
         <div className="flex min-w-0 flex-col items-stretch space-y-2 sm:items-start">
             <button
@@ -45,7 +47,7 @@ export default function DeleteReportButton({
                 disabled={pending}
                 className="paw-button-secondary w-full border-alert text-alert focus-visible:ring-2 focus-visible:ring-alert focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
-                {pending ? "Deleting…" : "Delete report"}
+                {buttonLabel}
             </button>
             {error && (
                 <p role="alert" className="text-sm text-alert">

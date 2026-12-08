@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { LocationSearchResult } from "@/types/location-search";
+import type { LocationSearchResult } from "@/lib/db/interfaces/location-search";
 
 export default function LocationSearch({
     onSelect,
@@ -36,11 +36,10 @@ export default function LocationSearch({
 
             const places: LocationSearchResult[] = data.results;
             setResults(places);
-            setStatus(
-                places.length
-                    ? "Choose a match to zoom in."
-                    : "No places found. Try including a city or country.",
-            );
+            let placeStatus =
+                "No places found. Try including a city or country.";
+            if (places.length > 0) placeStatus = "Choose a match to zoom in.";
+            setStatus(placeStatus);
         } catch {
             setStatus(
                 "Could not search right now. You can still choose a point on the map.",

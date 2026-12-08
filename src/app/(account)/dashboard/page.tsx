@@ -4,11 +4,11 @@ import { connection } from "next/server";
 import PawIcon from "@/components/branding/PawIcon";
 import PetIllustration from "@/components/branding/PetIllustration";
 import { getCurrentAccount } from "@/lib/auth/access";
-import { getAllConversations } from "@/lib/db/models/conversations-models";
+import { getConversationsAction } from "@/lib/actions/conversations-actions";
 import {
-    getCaseReportsByAuthor,
-    getOpenReportsByAuthor,
-} from "@/lib/db/models/reports-models";
+    getCaseOwnedReportsAction,
+    getOpenOwnedReportsAction,
+} from "@/lib/actions/reports-actions";
 
 export const instant = false;
 
@@ -19,44 +19,52 @@ export default async function DashboardPage() {
 
     const [openReportsResult, resolvedReportsResult, conversationsResult] =
         await Promise.allSettled([
-            getOpenReportsByAuthor(account.id),
-            getCaseReportsByAuthor(account.id, "RESOLVED"),
-            getAllConversations(account.id),
+            getOpenOwnedReportsAction(account.id),
+            getCaseOwnedReportsAction(account.id, "RESOLVED"),
+            getConversationsAction(account.id),
         ]);
 
-    const reportCount =
-        openReportsResult.status === "fulfilled"
-            ? openReportsResult.value.length
-            : null;
-    const inboxCount =
-        conversationsResult.status === "fulfilled"
-            ? conversationsResult.value.length
-            : null;
-    const resolvedReportCount =
-        resolvedReportsResult.status === "fulfilled"
-            ? resolvedReportsResult.value.length
-            : null;
+    let reportCount: number | null = null;
+    if (openReportsResult.status === "fulfilled") {
+        reportCount = openReportsResult.value.length;
+    }
+    let inboxCount: number | null = null;
+    if (conversationsResult.status === "fulfilled") {
+        inboxCount = conversationsResult.value.length;
+    }
+    let resolvedReportCount: number | null = null;
+    if (resolvedReportsResult.status === "fulfilled") {
+        resolvedReportCount = resolvedReportsResult.value.length;
+    }
 
-    const reportSummary =
-        reportCount === null
-            ? "Reports unavailable"
-            : reportCount === 0
-              ? "No open reports"
-              : `${reportCount} open ${reportCount === 1 ? "report" : "reports"}`;
-    const inboxSummary =
-        inboxCount === null
-            ? "Inbox unavailable"
-            : inboxCount === 0
-              ? "No conversations"
-              : `${inboxCount} ${inboxCount === 1 ? "conversation" : "conversations"}`;
+    let reportSummary = "Reports unavailable";
+    if (reportCount !== null) {
+        if (reportCount === 0) {
+            reportSummary = "No open reports";
+        } else {
+            let reportNoun = "reports";
+            if (reportCount === 1) reportNoun = "report";
+            reportSummary = `${reportCount} open ${reportNoun}`;
+        }
+    }
+    let inboxSummary = "Inbox unavailable";
+    if (inboxCount !== null) {
+        if (inboxCount === 0) {
+            inboxSummary = "No conversations";
+        } else {
+            let conversationNoun = "conversations";
+            if (inboxCount === 1) conversationNoun = "conversation";
+            inboxSummary = `${inboxCount} ${conversationNoun}`;
+        }
+    }
     let resolvedReportSummary = "Reports unavailable";
     if (resolvedReportCount !== null) {
         if (resolvedReportCount === 0) {
             resolvedReportSummary = "No resolved reports";
         } else {
-            resolvedReportSummary = `${resolvedReportCount} ${
-                resolvedReportCount === 1 ? "case resolved" : "cases resolved"
-            }`;
+            let resolvedNoun = "cases resolved";
+            if (resolvedReportCount === 1) resolvedNoun = "case resolved";
+            resolvedReportSummary = `${resolvedReportCount} ${resolvedNoun}`;
         }
     }
 

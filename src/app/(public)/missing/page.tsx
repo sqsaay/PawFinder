@@ -1,13 +1,10 @@
 import { Suspense } from "react";
 import PublicReportListing from "@/components/reports/public-report-listing";
-
-type PageProps = {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
+import type { MissingPageProps } from "@/lib/db/interfaces/pages";
 
 export const instant = false;
 
-export default function MissingPetsPage({ searchParams }: PageProps) {
+export default function MissingPetsPage({ searchParams }: MissingPageProps) {
     return (
         <Suspense
             fallback={

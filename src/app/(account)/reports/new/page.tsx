@@ -2,31 +2,25 @@ import ReportForm from "@/components/reports/ReportForm";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { getReportById } from "@/lib/db/models/reports-models";
+import { getReportAction } from "@/lib/actions/reports-actions";
+import type { NewReportPageProps } from "@/lib/db/interfaces/pages";
+import { firstSearchParam } from "@/lib/utils/helpers";
 
 export const instant = false;
 
-type PageProps = {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
-
-function firstValue(value: string | string[] | undefined): string | undefined {
-    return Array.isArray(value) ? value[0] : value;
-}
-
-export default async function NewReportPage({ searchParams }: PageProps) {
+export default async function NewReportPage({ searchParams }: NewReportPageProps) {
     await connection();
     const account = await getCurrentAccount();
     if (!account) notFound();
 
     const params = await searchParams;
-    const originIdValue = firstValue(params.originId);
+    const originIdValue = firstSearchParam(params.originId);
     let originReport = null;
     if (originIdValue) {
         if (!/^[1-9]\d*$/.test(originIdValue)) notFound();
         const originId = Number(originIdValue);
         if (!Number.isSafeInteger(originId)) notFound();
-        originReport = await getReportById(originId);
+        originReport = await getReportAction(originId);
         if (
             !originReport ||
             originReport.type !== "MISSING" ||
@@ -36,18 +30,17 @@ export default async function NewReportPage({ searchParams }: PageProps) {
         }
     }
 
-    const typeValue = firstValue(params.type);
-    const initialType =
-        typeValue === "SPOTTED" || typeValue === "TEMPORARY_CARE"
-            ? typeValue
-            : "MISSING";
+    const typeValue = firstSearchParam(params.type);
+    let initialType: "MISSING" | "SPOTTED" | "TEMPORARY_CARE" = "MISSING";
+    if (typeValue === "SPOTTED") initialType = "SPOTTED";
+    if (typeValue === "TEMPORARY_CARE") initialType = "TEMPORARY_CARE";
 
     return (
         <ReportForm
-            initialCity={firstValue(params.city) || account.preferredCity}
+            initialCity={firstSearchParam(params.city) || account.preferredCity}
             initialType={initialType}
-            initialSpecies={firstValue(params.species)}
-            initialPetName={firstValue(params.petName)}
+            initialSpecies={firstSearchParam(params.species)}
+            initialPetName={firstSearchParam(params.petName)}
             updatesOnly={Boolean(originReport)}
             originId={originReport?.id}
         />

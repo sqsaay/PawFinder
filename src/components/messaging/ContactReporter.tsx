@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { ApiResponse } from "@/types/api-responses-types";
-import type { ExistingConversation } from "@/types/conversations-types";
+import type { ApiResponse } from "@/lib/db/interfaces/api-responses";
+import type { ExistingConversation } from "@/lib/db/interfaces/conversations";
 
 export default function ContactReporter({ reportId }: { reportId: number }) {
     const router = useRouter();
@@ -49,11 +49,14 @@ export default function ContactReporter({ reportId }: { reportId: number }) {
         }
     }
 
+    let buttonLabel = "Contact reporter privately";
+    if (pending) buttonLabel = "Opening conversation…";
+
     return (
         <div className="mt-4">
             <button type="button" onClick={openConversation} disabled={pending}
                 className="inline-flex min-h-11 items-center rounded-lg border border-brand px-4 text-brand disabled:opacity-60">
-                {pending ? "Opening conversation…" : "Contact reporter privately"}
+                {buttonLabel}
             </button>
             {error && <p role="alert" className="mt-2 text-sm">{error}</p>}
         </div>
