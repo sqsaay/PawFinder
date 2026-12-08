@@ -6,7 +6,10 @@ import { useState, type FormEvent } from "react";
 import LocationPicker from "@/components/map/location-picker";
 import type { MapPoint } from "@/lib/db/interfaces/map";
 import type { ApiFieldError } from "@/lib/db/interfaces/api-responses";
-import type { ApiResponse } from "@/lib/db/interfaces/api-responses";
+import {
+    createReportAction,
+    updateReportAction,
+} from "@/lib/actions/reports-actions";
 import type {
     ExistingReport,
     NewReport,
@@ -86,30 +89,20 @@ export default function ReportForm({
 
         setPending(true);
         try {
-            let endpoint = "/api/reports";
-            let method: "POST" | "PUT" = "POST";
+            let result: ExistingReport | null = null;
             if (initialReport) {
-                endpoint = `/api/reports/${initialReport.id}`;
-                method = "PUT";
+                result = await updateReportAction(
+                    initialReport.id,
+                    payloadWithOrigin,
+                );
+            } else {
+                result = await createReportAction(payloadWithOrigin);
             }
-            const response = await fetch(endpoint, {
-                method,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payloadWithOrigin),
-            });
-            const result: ApiResponse<ExistingReport> = await response.json();
-            if (response.ok && result.data) {
-                router.push(`/reports/${result.data.id}`);
+            if (result) {
+                router.push(`/reports/${result.id}`);
                 return;
             }
-            setIssues(result.errors?.[0]?.fieldErrors ?? []);
-            let submissionError =
-                result.errors?.[0]?.message ?? "Could not create the report.";
-            if (response.status === 401) {
-                submissionError =
-                    "Your session ended. Sign in again before submitting.";
-            }
-            setError(submissionError);
+            setError("Could not save the report.");
         } catch {
             setError("Could not create the report. Try again.");
         } finally {

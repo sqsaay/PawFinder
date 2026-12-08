@@ -10,6 +10,7 @@ import { getCurrentAccount } from "@/lib/auth/access";
 import { getConversationById } from "@/lib/db/models/conversations-models";
 import { validateNewData } from "@/lib/utils/validate";
 import { connection } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
     getAllMessages as listMessages,
     createMessage as insertMessage,
@@ -110,6 +111,8 @@ export async function createMessage(
                 "Conversation not found.",
                 404,
             );
+        revalidatePath(`/inbox/${id}`);
+        revalidatePath("/inbox");
         return getApiResponse(201, "Message sent successfully.", message);
     });
 }

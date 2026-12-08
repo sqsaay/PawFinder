@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { ApiResponse } from "@/lib/db/interfaces/api-responses";
-import type { ExistingConversation } from "@/lib/db/interfaces/conversations";
+import {
+    createConversationAction,
+    getConversationAction,
+    getConversationsAction,
+} from "@/lib/actions/conversations-actions";
 
 export default function ContactReporter({ reportId }: { reportId: number }) {
     const router = useRouter();
@@ -14,34 +17,24 @@ export default function ContactReporter({ reportId }: { reportId: number }) {
         setPending(true);
         setError("");
         try {
-            const response = await fetch("/api/conversations", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ reportId }),
-            });
-            if (response.status === 401) {
-                router.push("/login");
-                return;
+            let conversation = await createConversationAction(reportId);
+            if (!conversation) {
+                const conversations = await getConversationsAction();
+                const existing = conversations.find(
+                    (item) => item.reportId === reportId,
+                );
+                if (existing) conversation = existing;
             }
-            if (response.status === 409) {
-                const list = await fetch("/api/conversations", { cache: "no-store" });
-                if (list.ok) {
-                    const payload: ApiResponse<ExistingConversation[]> = await list.json();
-                    const existing = payload.data?.find(
-                        (conversation) => conversation.reportId === reportId,
-                    );
-                    if (existing) {
-                        router.push(`/inbox/${existing.id}`);
-                        return;
-                    }
+            if (conversation) {
+                const verified = await getConversationAction(conversation.id);
+                if (!verified) {
+                    setError("Could not open a conversation.");
+                    return;
                 }
-            }
-            const payload: ApiResponse<ExistingConversation> = await response.json();
-            if (response.ok && payload.data) {
-                router.push(`/inbox/${payload.data.id}`);
+                router.push(`/inbox/${conversation.id}`);
                 return;
             }
-            setError(payload.errors?.[0]?.message ?? "Could not open a conversation.");
+            setError("Could not open a conversation.");
         } catch {
             setError("Could not open a conversation. Try again.");
         } finally {

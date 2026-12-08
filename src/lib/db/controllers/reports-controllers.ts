@@ -8,6 +8,7 @@ import {
 } from "@/lib/utils/helpers";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { connection } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
     isValidPositiveInteger,
     validateNewData,
@@ -254,6 +255,10 @@ export async function createReport(request: Request) {
             }
         }
         const report = await insertReport(accountId, parsed.data);
+        revalidatePath("/dashboard");
+        revalidatePath("/reports");
+        revalidatePath("/missing");
+        revalidatePath("/spotted");
         return getApiResponse(201, "Report created successfully.", report);
     });
 }
@@ -359,6 +364,11 @@ export async function updateReport(
                 "No owned report was found with that ID.",
                 404,
             );
+        revalidatePath(`/reports/${id}`);
+        revalidatePath("/dashboard");
+        revalidatePath("/reports");
+        revalidatePath("/missing");
+        revalidatePath("/spotted");
         return getApiResponse(200, "Report updated successfully.", report);
     });
 }
@@ -423,6 +433,11 @@ export async function deleteReport(
                 "No owned report was found with that ID.",
                 404,
             );
+        revalidatePath("/dashboard");
+        revalidatePath("/reports");
+        revalidatePath("/missing");
+        revalidatePath("/spotted");
+        revalidatePath(`/reports/${id}`);
         return getApiResponse(200, "Report deleted successfully.", null);
     });
 }

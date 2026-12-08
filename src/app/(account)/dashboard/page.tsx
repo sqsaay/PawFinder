@@ -21,7 +21,7 @@ export default async function DashboardPage() {
         await Promise.allSettled([
             getOpenOwnedReportsAction(account.id),
             getCaseOwnedReportsAction(account.id, "RESOLVED"),
-            getConversationsAction(account.id),
+            getConversationsAction(),
         ]);
 
     let reportCount: number | null = null;

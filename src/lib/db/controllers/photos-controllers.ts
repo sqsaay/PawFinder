@@ -10,6 +10,7 @@ import { getCurrentAccount } from "@/lib/auth/access";
 import { getReportById } from "@/lib/db/models/reports-models";
 import { validateNewData } from "@/lib/utils/validate";
 import { connection } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
     getPhotosByReportId,
     createPhoto as insertPhoto,
@@ -96,6 +97,7 @@ export async function createPhoto(
                 "No owned report was found with that ID.",
                 404,
             );
+        revalidatePath(`/reports/${id}`);
         return getApiResponse(
             201,
             "Photo metadata created successfully.",
@@ -146,6 +148,7 @@ export async function deletePhoto(
                 "No photo was found on an owned report.",
                 404,
             );
+        revalidatePath(`/reports/${id}`);
         return getApiResponse(
             200,
             "Photo metadata deleted successfully.",

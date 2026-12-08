@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import type { ApiResponse } from "@/lib/db/interfaces/api-responses";
 import type { InboxConversation } from "@/lib/db/interfaces/conversations";
 import type {
     ExistingMessage,
@@ -12,6 +11,10 @@ import type {
     ConversationThreadState,
 } from "@/lib/db/types/messages-types";
 import { getConversationThreadProblem } from "@/lib/utils/messages-helpers";
+import {
+    getConversationMessagesAction,
+    sendConversationMessageAction,
+} from "@/lib/actions/conversations-actions";
 
 const problemMessages: Record<
     "signed-out" | "not-found" | "unavailable" | "error",
@@ -35,7 +38,6 @@ export default function MessageThread({
     conversation: InboxConversation;
 }) {
     const { id: conversationId, viewerId, participantName } = conversation;
-    const endpoint = `/api/conversations/${conversationId}/messages`;
     const messageList = useRef<HTMLDivElement>(null);
     const composerId = useId();
     const [thread, setThread] = useState<ConversationThreadState>({ status: "loading" });
@@ -50,22 +52,11 @@ export default function MessageThread({
         async function loadMessages() {
             let next: ConversationThreadState = { status: "blocked", reason: "error" };
             try {
-                const response = await fetch(endpoint, {
-                    cache: "no-store",
-                    signal: controller.signal,
-                });
-
-                if (response.ok) {
-                    const payload: ApiResponse<ExistingMessage[]> =
-                        await response.json();
-                    if (Array.isArray(payload.data)) {
-                        next = { status: "ready", messages: payload.data };
-                    }
-                } else {
-                    next = {
-                        status: "blocked",
-                        reason: getConversationThreadProblem(response.status) ?? "error",
-                    };
+                const messages = await getConversationMessagesAction(
+                    conversationId,
+                );
+                if (messages) {
+                    next = { status: "ready", messages };
                 }
             } catch {
                 // Keep the load error state unless this request was canceled.
@@ -76,7 +67,7 @@ export default function MessageThread({
 
         void loadMessages();
         return () => controller.abort();
-    }, [endpoint, attempt]);
+    }, [conversationId, attempt]);
 
     useEffect(() => {
         const container = messageList.current;
@@ -92,30 +83,14 @@ export default function MessageThread({
         setSendError("");
 
         try {
-            const response = await fetch(endpoint, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ body }),
-            });
-
-            if (!response.ok) {
-                const reason = getConversationThreadProblem(response.status);
-                if (reason === "signed-out" || reason === "not-found") {
-                    setThread({ status: "blocked", reason });
-                    return;
-                }
-
-                let sendErrorText =
-                    "We couldn't send your message. Please try again.";
-                if (reason === "unavailable") {
-                    sendErrorText = problemMessages.unavailable;
-                }
-                setSendError(sendErrorText);
+            const message = await sendConversationMessageAction(
+                conversationId,
+                body,
+            );
+            if (!message) {
+                setSendError("We couldn't send your message. Please try again.");
                 return;
             }
-
-            const { data: message }: ApiResponse<ExistingMessage> =
-                await response.json();
             if (!message || message.conversationId !== conversationId) {
                 setSendError("We couldn't confirm that your message was sent.");
                 return;

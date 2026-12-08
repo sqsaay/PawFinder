@@ -9,6 +9,7 @@ import {
 import { getCurrentAccount } from "@/lib/auth/access";
 import { isDuplicateError, validateNewData } from "@/lib/utils/validate";
 import { connection } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
     getAllConversations as listConversations,
     getConversationById as findConversation,
@@ -138,6 +139,8 @@ export async function createConversation(request: Request) {
                     "The report was not found or belongs to you.",
                     404,
                 );
+            revalidatePath("/inbox");
+            revalidatePath(`/inbox/${conversation.id}`);
             return getApiResponse(
                 201,
                 "Conversation created successfully.",

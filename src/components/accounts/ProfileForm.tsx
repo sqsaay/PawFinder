@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import type { ApiResponse } from "@/lib/db/interfaces/api-responses";
 import type { AccountProfileData } from "@/lib/db/interfaces/accounts";
+import { updateMyProfileAction } from "@/lib/actions/accounts-actions";
 
 export default function ProfileForm({
     initialDisplayName,
@@ -28,36 +28,17 @@ export default function ProfileForm({
         setStatus("");
 
         try {
-            const response = await fetch("/api/me/account", {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    displayName,
-                    preferredCity: preferredCity.trim() || null,
-                }),
+            const updated = await updateMyProfileAction({
+                displayName,
+                preferredCity: preferredCity.trim() || null,
             });
-            const result: ApiResponse<AccountProfileData> = await response.json();
-
-            if (!response.ok || !result.data) {
-                const fieldErrors =
-                    result.errors
-                        ?.flatMap((item) => item.fieldErrors ?? [])
-                        .map((item) => item.message)
-                        .join(" ") ?? "";
-                let saveError =
-                    fieldErrors ||
-                    result.errors?.[0]?.message ||
-                    "Could not save your profile.";
-                if (response.status === 401) {
-                    saveError =
-                        "Your session ended. Sign in again to update your profile.";
-                }
-                setError(saveError);
+            if (!updated) {
+                setError("Could not save your profile.");
                 return;
             }
 
-            setDisplayName(result.data.displayName);
-            setPreferredCity(result.data.preferredCity ?? "");
+            setDisplayName(updated.displayName);
+            setPreferredCity(updated.preferredCity ?? "");
             setStatus("Your profile was saved.");
             router.refresh();
         } catch {

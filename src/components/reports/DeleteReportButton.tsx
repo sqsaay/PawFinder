@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { deleteReportAction } from "@/lib/actions/reports-actions";
 
 export default function DeleteReportButton({
     reportId,
@@ -19,11 +20,8 @@ export default function DeleteReportButton({
         setError("");
 
         try {
-            const response = await fetch(`/api/reports/${reportId}`, {
-                method: "DELETE",
-            });
-
-            if (!response.ok) {
+            const deleted = await deleteReportAction(reportId);
+            if (!deleted) {
                 setError("Could not delete this report.");
                 return;
             }

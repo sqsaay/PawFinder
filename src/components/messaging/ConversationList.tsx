@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { ApiResponse } from "@/lib/db/interfaces/api-responses";
 import type {
     InboxConversation,
 } from "@/lib/db/interfaces/conversations";
 import type { ConversationInboxState } from "@/lib/db/types/conversations-types";
 import type { ReactNode } from "react";
+import { getConversationsAction } from "@/lib/actions/conversations-actions";
 import MessageThread from "./MessageThread";
 
 
@@ -24,18 +24,8 @@ export default function ConversationList({ activeId }: { activeId?: number }) {
         async function loadConversations() {
             let next: ConversationInboxState = { status: "error" };
             try {
-                const response = await fetch("/api/conversations", {
-                    cache: "no-store",
-                    signal: controller.signal,
-                });
-                if (response.status === 401) next = { status: "signed-out" };
-                else if (response.status === 503) next = { status: "unavailable" };
-                else if (response.ok) {
-                    const payload: ApiResponse<InboxConversation[]> = await response.json();
-                    if (Array.isArray(payload.data)) {
-                        next = { status: "ready", conversations: payload.data };
-                    }
-                }
+                const conversations = await getConversationsAction();
+                next = { status: "ready", conversations };
             } catch {
                 // Leave the error state in place if the network request fails.
             }
