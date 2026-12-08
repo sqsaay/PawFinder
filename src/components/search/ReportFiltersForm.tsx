@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
+import { useActionState } from "react";
 import type { ReportFilterInput } from "@/lib/db/interfaces/reports";
+import type { ReportFilterActionState } from "@/lib/db/interfaces/reports";
 import PawIcon from "@/components/branding/PawIcon";
 
 export default function ReportFilterInputForm({
@@ -25,32 +26,39 @@ export default function ReportFilterInputForm({
         filters.caseStatus ?? "ACTIVE";
     if (initialCaseStatus === "ALL") initialStatus = "ALL";
 
-    function applyFilters(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
+    const initialState: ReportFilterActionState = { message: "" };
+    async function applyFilters(
+        previousState: ReportFilterActionState,
+        formData: FormData,
+    ): Promise<ReportFilterActionState> {
         const params = new URLSearchParams();
 
-        const city = String(form.get("city") ?? "").trim();
+        const city = String(formData.get("city") ?? "").trim();
         params.set("city", city || "all");
 
-        const selectedSpecies = String(form.get("species") ?? "").trim();
+        const selectedSpecies = String(formData.get("species") ?? "").trim();
         if (selectedSpecies) params.set("species", selectedSpecies);
 
-        const caseStatus = String(form.get("caseStatus") ?? "");
+        const caseStatus = String(formData.get("caseStatus") ?? "");
         if (caseStatus === "ACTIVE" || caseStatus === "RESOLVED") {
             params.set("caseStatus", caseStatus);
         } else {
             params.set("caseStatus", "ALL");
         }
 
-        const dateFrom = String(form.get("dateFrom") ?? "").trim();
+        const dateFrom = String(formData.get("dateFrom") ?? "").trim();
         if (dateFrom) params.set("dateFrom", dateFrom);
 
-        const dateTo = String(form.get("dateTo") ?? "").trim();
+        const dateTo = String(formData.get("dateTo") ?? "").trim();
         if (dateTo) params.set("dateTo", dateTo);
 
         router.push(`${action}?${params.toString()}`, { scroll: false });
+        return { ...previousState, message: "" };
     }
+    const [, filterAction] = useActionState(
+        applyFilters,
+        initialState,
+    );
 
     function clearFilters() {
         router.push(`${action}?city=all&caseStatus=ALL`, { scroll: false });
@@ -58,7 +66,7 @@ export default function ReportFilterInputForm({
 
     return (
         <form
-            onSubmit={applyFilters}
+            action={filterAction}
             className="paw-panel p-5 sm:p-6"
         >
             <div className="mb-5 flex items-start gap-3">

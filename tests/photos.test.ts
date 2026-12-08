@@ -137,5 +137,21 @@ describe("Photo API", () => {
             ownerLogin.cookie,
         );
         expect(invalid.response.status).toBe(400);
+
+        const missingPhoto = await api(
+            "DELETE",
+            `/api/reports/${reportId}/photos/2147483647`,
+            undefined,
+            ownerLogin.cookie,
+        );
+        expect(missingPhoto.response.status).toBe(404);
+
+        const deletedAgain = await api(
+            "DELETE",
+            `/api/reports/${reportId}/photos/${photoId}`,
+            undefined,
+            ownerLogin.cookie,
+        );
+        expect(deletedAgain.response.status).toBe(404);
     });
 });

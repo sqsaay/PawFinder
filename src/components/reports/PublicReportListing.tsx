@@ -21,8 +21,8 @@ import type {
 import type { ReportSearchParams } from "@/lib/db/types/reports-types";
 import PawIcon from "@/components/branding/PawIcon";
 import PetIllustration from "@/components/branding/PetIllustration";
-import ReportCard from "./report-card";
-import ReportFiltersForm from "./report-filters-form";
+import ReportCard from "./ReportCard";
+import ReportFiltersForm from "@/components/search/ReportFiltersForm";
 
 const ITEMS_PER_PAGE = 6;
 

@@ -163,5 +163,13 @@ describe("Conversation API", () => {
             thirdLogin.cookie,
         );
         expect(thirdGet.response.status).toBe(404);
+
+        const missingConversation = await api(
+            "GET",
+            "/api/conversations/2147483647",
+            undefined,
+            visitorLogin.cookie,
+        );
+        expect(missingConversation.response.status).toBe(404);
     });
 });

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import ProfileForm from "@/components/accounts/ProfileForm";
 import { getCurrentAccount } from "@/lib/auth/access";
+import ProfileForm from "@/components/forms/ProfileForm";
 
 export default async function ProfilePage() {
     const account = await getCurrentAccount();
@@ -21,7 +21,6 @@ export default async function ProfilePage() {
                     your account.
                 </p>
             </header>
-
             <div className="paw-panel max-w-2xl space-y-3 p-6">
                 <dl className="space-y-3">
                     <div>
@@ -42,7 +41,6 @@ export default async function ProfilePage() {
                     here.
                 </p>
             </div>
-
             <ProfileForm
                 initialDisplayName={account.displayName}
                 initialPreferredCity={account.preferredCity}

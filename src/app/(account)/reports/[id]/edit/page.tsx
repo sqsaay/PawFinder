@@ -1,9 +1,9 @@
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import ReportForm from "@/components/reports/ReportForm";
+import type { EditReportPageProps } from "@/lib/db/interfaces/pages";
+import { notFound } from "next/navigation";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { getReportAction } from "@/lib/actions/reports-actions";
-import type { EditReportPageProps } from "@/lib/db/interfaces/pages";
+import ReportForm from "@/components/forms/ReportForm";
 
 export const instant = false;
 

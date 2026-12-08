@@ -1,9 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import type { AccountProfileData } from "@/lib/db/interfaces/accounts";
+import { useActionState, useState } from "react";
 import { updateMyProfileAction } from "@/lib/actions/accounts-actions";
+import type { ProfileFormActionState } from "@/lib/db/interfaces/accounts";
 
 export default function ProfileForm({
     initialDisplayName,
@@ -12,47 +11,50 @@ export default function ProfileForm({
     initialDisplayName: string;
     initialPreferredCity: string | null;
 }) {
-    const router = useRouter();
     const [displayName, setDisplayName] = useState(initialDisplayName);
     const [preferredCity, setPreferredCity] = useState(
         initialPreferredCity ?? "",
     );
-    const [pending, setPending] = useState(false);
-    const [error, setError] = useState("");
-    const [status, setStatus] = useState("");
-
-    async function saveProfile(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        setPending(true);
-        setError("");
-        setStatus("");
-
-        try {
-            const updated = await updateMyProfileAction({
-                displayName,
-                preferredCity: preferredCity.trim() || null,
-            });
-            if (!updated) {
-                setError("Could not save your profile.");
-                return;
-            }
-
-            setDisplayName(updated.displayName);
-            setPreferredCity(updated.preferredCity ?? "");
-            setStatus("Your profile was saved.");
-            router.refresh();
-        } catch {
-            setError("Could not save your profile. Try again.");
-        } finally {
-            setPending(false);
+    const initialState: ProfileFormActionState = {
+        message: "",
+        displayName: null,
+        preferredCity: null,
+    };
+    async function saveProfile(
+        previousState: ProfileFormActionState,
+        formData: FormData,
+    ): Promise<ProfileFormActionState> {
+        const updated = await updateMyProfileAction({
+            displayName: String(formData.get("displayName") ?? "").trim(),
+            preferredCity:
+                String(formData.get("preferredCity") ?? "").trim() || null,
+        });
+        if (!updated) {
+            return {
+                ...previousState,
+                message: "Could not save your profile.",
+                displayName: null,
+                preferredCity: null,
+            };
         }
+        setDisplayName(updated.displayName);
+        setPreferredCity(updated.preferredCity ?? "");
+        return {
+            message: "Your profile was saved.",
+            displayName: updated.displayName,
+            preferredCity: updated.preferredCity,
+        };
     }
+    const [state, formAction, pending] = useActionState(
+        saveProfile,
+        initialState,
+    );
 
     let saveLabel = "Save profile";
     if (pending) saveLabel = "Saving...";
 
     return (
-        <form onSubmit={saveProfile} className="paw-panel max-w-2xl space-y-5 p-6">
+        <form action={formAction} className="paw-panel max-w-2xl space-y-5 p-6">
             <fieldset disabled={pending} className="space-y-5">
                 <label className="block">
                     <span className="mb-1 block text-sm font-semibold">
@@ -96,13 +98,8 @@ export default function ProfileForm({
                 </label>
             </fieldset>
 
-            {error && (
-                <p role="alert" className="text-sm font-medium text-red-700">
-                    {error}
-                </p>
-            )}
             <p role="status" aria-live="polite" className="text-sm text-muted">
-                {status}
+                {state.message}
             </p>
 
             <button

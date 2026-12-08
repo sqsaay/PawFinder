@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import LocationPicker from "@/components/map/location-picker";
+import LocationPicker from "@/components/map/LocationPicker";
 import type { MapPoint } from "@/lib/db/interfaces/map";
 
 export default function LocationPickerDemo() {

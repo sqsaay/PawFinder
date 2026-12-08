@@ -1,9 +1,10 @@
-import ReportForm from "@/components/reports/ReportForm";
-import { getCurrentAccount } from "@/lib/auth/access";
-import { notFound } from "next/navigation";
+import ReportForm from "@/components/forms/ReportForm";
 import { connection } from "next/server";
-import { getReportAction } from "@/lib/actions/reports-actions";
 import type { NewReportPageProps } from "@/lib/db/interfaces/pages";
+import type { ExistingReport } from "@/lib/db/interfaces/reports";
+import { getCurrentAccount } from "@/lib/auth/access";
+import { getReportAction } from "@/lib/actions/reports-actions";
+import { notFound } from "next/navigation";
 import { firstSearchParam } from "@/lib/utils/helpers";
 
 export const instant = false;
@@ -15,7 +16,7 @@ export default async function NewReportPage({ searchParams }: NewReportPageProps
 
     const params = await searchParams;
     const originIdValue = firstSearchParam(params.originId);
-    let originReport = null;
+    let originReport: ExistingReport | null = null;
     if (originIdValue) {
         if (!/^[1-9]\d*$/.test(originIdValue)) notFound();
         const originId = Number(originIdValue);

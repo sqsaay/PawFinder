@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import ScrollToTop from "@/components/ux/ScrollToTop";
+import ScrollToTop from "@/components/ui/ScrollToTop";
 import { auth } from "@/lib/auth/auth";
 import "./globals.css";
 

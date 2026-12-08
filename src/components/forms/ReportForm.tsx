@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import LocationPicker from "@/components/map/location-picker";
+import { useActionState, useState } from "react";
+import LocationPicker from "@/components/map/LocationPicker";
 import type { MapPoint } from "@/lib/db/interfaces/map";
 import type { ApiFieldError } from "@/lib/db/interfaces/api-responses";
+import type { ReportFormActionState } from "@/lib/db/interfaces/reports";
 import {
     createReportAction,
     updateReportAction,
@@ -44,30 +45,34 @@ export default function ReportForm({
         };
     }
     const [point, setPoint] = useState<MapPoint | null>(initialPoint);
-    const [pending, setPending] = useState(false);
-    const [issues, setIssues] = useState<ApiFieldError[]>([]);
-    const [error, setError] = useState("");
-
-    async function submitReport(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        setError("");
-        setIssues([]);
+    const initialState: ReportFormActionState = {
+        message: "",
+        fieldErrors: [],
+    };
+    async function submitReport(
+        previousState: ReportFormActionState,
+        formData: FormData,
+    ): Promise<ReportFormActionState> {
         if (!point) {
-            setError("Choose a public map point before creating your report.");
-            return;
+            return {
+                message: "Choose a public map point before creating your report.",
+                fieldErrors: [],
+            };
         }
 
-        const form = new FormData(event.currentTarget);
-        const read = (key: string) => String(form.get(key) ?? "").trim();
+        const read = (key: string) =>
+            String(formData.get(key) ?? "").trim();
         const date = new Date(read("occurredAt"));
         if (!Number.isFinite(date.getTime())) {
-            setIssues([
-                {
-                    field: "occurredAt",
-                    message: "Enter a valid date and time.",
-                },
-            ]);
-            return;
+            return {
+                message: "",
+                fieldErrors: [
+                    {
+                        field: "occurredAt",
+                        message: "Enter a valid date and time.",
+                    },
+                ],
+            };
         }
         const payload: NewReport = {
             type,
@@ -87,28 +92,34 @@ export default function ReportForm({
         };
         if (originId) payloadWithOrigin.originId = originId;
 
-        setPending(true);
-        try {
-            let result: ExistingReport | null = null;
-            if (initialReport) {
-                result = await updateReportAction(
-                    initialReport.id,
-                    payloadWithOrigin,
-                );
-            } else {
-                result = await createReportAction(payloadWithOrigin);
-            }
-            if (result) {
-                router.push(`/reports/${result.id}`);
-                return;
-            }
-            setError("Could not save the report.");
-        } catch {
-            setError("Could not create the report. Try again.");
-        } finally {
-            setPending(false);
+        let result: ExistingReport | null = null;
+        if (initialReport) {
+            result = await updateReportAction(
+                initialReport.id,
+                payloadWithOrigin,
+            );
+        } else {
+            result = await createReportAction(payloadWithOrigin);
         }
+        if (result) {
+            router.push(`/reports/${result.id}`);
+            return {
+                message: "Report saved.",
+                fieldErrors: [],
+            };
+        }
+        return {
+            ...previousState,
+            message: "Could not save the report.",
+            fieldErrors: [],
+        };
     }
+    const [state, formAction, pending] = useActionState(
+        submitReport,
+        initialState,
+    );
+    const issues: ApiFieldError[] = state.fieldErrors;
+    const error = state.message;
 
     const field = "w-full rounded-lg border border-border bg-surface px-3 py-2";
     let occurredAtDefault = "";
@@ -162,7 +173,7 @@ export default function ReportForm({
     return (
         <section className="space-y-6">
             <h1 className="text-3xl font-bold">{formTitle}</h1>
-            <form onSubmit={submitReport} className="max-w-3xl space-y-5">
+            <form action={formAction} className="max-w-3xl space-y-5">
                 <fieldset disabled={pending} className="space-y-5">
                     <label className="block">
                         <span className="font-semibold">Report type</span>

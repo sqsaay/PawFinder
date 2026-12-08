@@ -74,3 +74,23 @@ export interface AccountProfileData {
     displayName: string;
     preferredCity: string | null;
 }
+
+// This interface defines dashboard count values used by the dashboard stats component.
+// It contains nullable totals so unavailable data can be shown separately from zero.
+// It differs from report list props by describing summary metrics instead of records.
+// Example use is when displaying open reports, resolved reports, and inbox totals.
+export interface DashboardStatsProps {
+    reportCount: number | null;
+    inboxCount: number | null;
+    resolvedReportCount: number | null;
+}
+
+// This interface defines the state returned by the profile form action.
+// It contains a user-facing status or error message and the updated profile values.
+// It differs from AccountProfileUpdate by representing the action result shown after submission.
+// Example use is when useActionState renders profile save feedback.
+export interface ProfileFormActionState {
+    message: string;
+    displayName: string | null;
+    preferredCity: string | null;
+}

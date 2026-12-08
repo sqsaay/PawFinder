@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import type { InboxConversation } from "@/lib/db/interfaces/conversations";
 import type {
     ExistingMessage,
+    MessageFormActionState,
 } from "@/lib/db/interfaces/messages";
 import type {
     ConversationThreadProblem,
@@ -43,8 +44,49 @@ export default function MessageThread({
     const [thread, setThread] = useState<ConversationThreadState>({ status: "loading" });
     const [attempt, setAttempt] = useState(0);
     const [draft, setDraft] = useState("");
-    const [sending, setSending] = useState(false);
-    const [sendError, setSendError] = useState("");
+    const initialSendState: MessageFormActionState = {
+        message: "",
+        sentMessage: null,
+    };
+    async function sendMessage(
+        previousState: MessageFormActionState,
+        formData: FormData,
+    ): Promise<MessageFormActionState> {
+        const body = String(formData.get("body") ?? "").trim();
+        if (thread.status !== "ready" || !body) {
+            return {
+                ...previousState,
+                message: "Write a message before sending.",
+            };
+        }
+        const message = await sendConversationMessageAction(
+            conversationId,
+            body,
+        );
+        if (!message) {
+            return {
+                ...previousState,
+                message: "We couldn't send your message. Please try again.",
+                sentMessage: null,
+            };
+        }
+        if (message.conversationId !== conversationId) {
+            return {
+                ...previousState,
+                message: "We couldn't confirm that your message was sent.",
+                sentMessage: null,
+            };
+        }
+        setDraft("");
+        return {
+            message: "",
+            sentMessage: message,
+        };
+    }
+    const [sendState, sendMessageAction, sending] = useActionState(
+        sendMessage,
+        initialSendState,
+    );
 
     useEffect(() => {
         const controller = new AbortController();
@@ -74,47 +116,21 @@ export default function MessageThread({
         if (container) container.scrollTop = container.scrollHeight;
     }, [thread]);
 
-    async function sendMessage(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        const body = draft.trim();
-        if (thread.status !== "ready" || !body || sending) return;
-
-        setSending(true);
-        setSendError("");
-
-        try {
-            const message = await sendConversationMessageAction(
-                conversationId,
-                body,
-            );
-            if (!message) {
-                setSendError("We couldn't send your message. Please try again.");
-                return;
-            }
-            if (!message || message.conversationId !== conversationId) {
-                setSendError("We couldn't confirm that your message was sent.");
-                return;
-            }
-
+    useEffect(() => {
+        const sentMessage = sendState.sentMessage;
+        if (sentMessage) {
             setThread((current) => {
                 if (current.status !== "ready") return current;
                 let currentMessages: ExistingMessage[] = [];
                 if (current.messages) currentMessages = current.messages;
                 return {
                     status: "ready",
-                    messages: [...currentMessages, message],
+                    messages: [...currentMessages, sentMessage],
                 };
             });
-            setDraft("");
-        } catch {
-            setSendError("We couldn't confirm that your message was sent.");
-        } finally {
-            setSending(false);
         }
-    }
+    }, [sendState.sentMessage]);
 
-    let sendLabel = "Send message";
-    if (sending) sendLabel = "Sending…";
     let messagesContent = (
         <p className="text-muted">No messages in this conversation yet.</p>
     );
@@ -202,7 +218,7 @@ export default function MessageThread({
             <div ref={messageList} className="min-h-72 flex-1 overflow-y-auto bg-background px-4 py-5 sm:px-6 md:max-h-[60vh]">
                 {messagesContent}
             </div>
-            <form onSubmit={sendMessage} className="flex flex-wrap items-end gap-2 border-t border-border bg-surface px-4 py-3 sm:px-6">
+            <form action={sendMessageAction} className="flex flex-wrap items-end gap-2 border-t border-border bg-surface px-4 py-3 sm:px-6">
                 <label htmlFor={composerId} className="sr-only">Message</label>
                 <textarea
                     id={composerId}
@@ -220,11 +236,11 @@ export default function MessageThread({
                     disabled={sending || !draft.trim()}
                     className="min-h-11 rounded-lg bg-brand px-4 py-2.5 font-semibold text-white focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-60"
                 >
-                    {sendLabel}
+                    {sending ? "Sending…" : "Send message"}
                 </button>
-                {sendError && (
+                {sendState.message && (
                     <p role="alert" className="w-full text-sm text-muted">
-                        {sendError}
+                        {sendState.message}
                     </p>
                 )}
             </form>

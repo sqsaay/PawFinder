@@ -9,7 +9,7 @@ import type {
     MapMarker,
     MapView,
 } from "@/lib/db/interfaces/map";
-import LocationSearch from "./location-search";
+import LocationSearch from "@/components/search/LocationSearch";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
 const leafletAssets = "https://unpkg.com/leaflet@1.9.4/dist";

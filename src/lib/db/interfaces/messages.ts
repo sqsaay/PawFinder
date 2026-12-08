@@ -19,3 +19,12 @@ export interface ExistingMessage extends NewMessage {
     read: boolean;
 }
 
+// This interface defines the state returned by the conversation message form action.
+// It contains a status message and the newly persisted message.
+// It differs from ExistingMessage because it is form-action state rather than a record.
+// Example use is when useActionState confirms or rejects a sent message.
+export interface MessageFormActionState {
+    message: string;
+    sentMessage: ExistingMessage | null;
+}
+

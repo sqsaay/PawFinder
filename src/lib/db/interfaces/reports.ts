@@ -3,6 +3,7 @@ import type {
     ReportStatus,
     ReportType,
 } from "@/lib/db/types/reports-types";
+import type { ApiFieldError } from "@/lib/db/interfaces/api-responses";
 
 // This interface defines report filters submitted to report list operations.
 // It contains optional location, species, status, and date fields.
@@ -55,5 +56,42 @@ export interface ExistingReport extends NewReport {
     authorId: number;
     createdAt: string;
     updatedAt: string;
+}
+
+// This interface defines props for the owned report list component.
+// It receives report records and whether the view represents resolved reports.
+// It differs from DashboardStatsProps by describing report records rather than summary counts.
+// Example use is when rendering open or resolved report cards on the account page.
+export interface OwnedReportsListProps {
+    reports: ExistingReport[];
+    isResolved: boolean;
+}
+
+// This interface defines props for the report detail component.
+// It receives the resolved report, updates, and signed-in ownership state.
+// It differs from OwnedReportsListProps by representing one report detail view.
+// Example use is when rendering the detail page for a missing report.
+export interface ReportDetailsProps {
+    report: ExistingReport;
+    updates: ExistingReport[];
+    ownsReport: boolean;
+    signedIn: boolean;
+}
+
+// This interface defines the state returned by the report form action.
+// It contains an overall error and field-level validation feedback.
+// It differs from ProfileFormActionState because it validates and returns report mutation errors.
+// Example use is when useActionState renders report create or edit feedback.
+export interface ReportFormActionState {
+    message: string;
+    fieldErrors: ApiFieldError[];
+}
+
+// This interface defines the state returned by the report filter form action.
+// It contains no persisted data because filters navigate to a query string.
+// It differs from ReportFilterInput by representing submission feedback instead of filter values.
+// Example use is when useActionState handles report filter navigation.
+export interface ReportFilterActionState {
+    message: string;
 }
 
