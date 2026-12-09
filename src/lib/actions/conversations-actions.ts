@@ -22,7 +22,7 @@ export async function getConversationsAction() {
         return await getAllConversations(current.id);
     } catch (error) {
         console.error("Failed to retrieve conversations action:", error);
-        return [];
+        throw error;
     }
 }
 

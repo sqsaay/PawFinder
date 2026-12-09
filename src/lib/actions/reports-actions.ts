@@ -35,7 +35,7 @@ export async function getReportAction(id: number): Promise<ExistingReport | null
         return await getReportById(id);
     } catch (error) {
         console.error("Failed to retrieve report action:", error);
-        return null;
+        throw error;
     }
 }
 
@@ -50,7 +50,7 @@ export async function getReportUpdatesAction(
         return await getReportUpdates(report);
     } catch (error) {
         console.error("Failed to retrieve report updates action:", error);
-        return [];
+        throw error;
     }
 }
     
@@ -82,7 +82,7 @@ export async function getOpenOwnedReportsAction(
         return await getOpenReportsByAuthor(accountId);
     } catch (error) {
         console.error("Failed to retrieve open owned reports action:", error);
-        return [];
+        throw error;
     }
 }
 
@@ -99,7 +99,7 @@ export async function getCaseOwnedReportsAction(
         return await getCaseReportsByAuthor(accountId, status);
     } catch (error) {
         console.error("Failed to retrieve case reports action:", error);
-        return [];
+        throw error;
     }
 }
 
@@ -115,7 +115,7 @@ export async function getPublicReportsAction(
         return await getPaginatedReports("", page, limit, filters);
     } catch (error) {
         console.error("Failed to retrieve public reports action:", error);
-        return [];
+        throw error;
     }
 }
 
@@ -128,7 +128,7 @@ export async function getPublicReportsCountAction(
         return await getReportsCount("", filters);
     } catch (error) {
         console.error("Failed to retrieve public reports count action:", error);
-        return 0;
+        throw error;
     }
 }
 
@@ -141,7 +141,7 @@ export async function getPublicReportFilterOptionsAction(
         return await getReportFilterOptions(section);
     } catch (error) {
         console.error("Failed to retrieve report filter options action:", error);
-        return { cities: [], species: [] };
+        throw error;
     }
 }
 
@@ -314,13 +314,7 @@ export async function getAdminReportsAction(
         };
     } catch (error) {
         console.error("Failed to retrieve admin reports action:", error);
-        return {
-            reports: [],
-            page: 1,
-            limit: 10,
-            totalItems: 0,
-            totalPages: 1,
-        };
+        throw error;
     }
 }
 

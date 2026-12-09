@@ -290,12 +290,6 @@ export async function getAdminAccountsAction(
         };
     } catch (error) {
         console.error("Failed to retrieve admin accounts action:", error);
-        return {
-            accounts: [],
-            page: 1,
-            limit: 10,
-            totalItems: 0,
-            totalPages: 1,
-        };
+        throw error;
     }
 }

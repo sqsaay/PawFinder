@@ -6,7 +6,6 @@ import ResolveReportButton from "@/components/reports/ResolveReportButton";
 import DeleteReportButton from "@/components/reports/DeleteReportButton";
 import type { ReportDetailsProps } from "@/lib/db/interfaces/reports";
 
-
 const typeLabels = {
     MISSING: "Missing",
     SPOTTED: "Spotted",
@@ -44,10 +43,7 @@ export default function ReportDetails({
     if (report.caseStatus === "ACTIVE") {
         if (signedIn) {
             updateControl = (
-                <Link
-                    href={createUpdateHref}
-                    className="paw-button-primary"
-                >
+                <Link href={createUpdateHref} className="paw-button-primary">
                     Create sighting or in-care update
                 </Link>
             );
@@ -62,7 +58,8 @@ export default function ReportDetails({
 
     let updatesContent = (
         <p role="status" className="paw-panel-soft p-5 text-sm text-muted">
-            No sightings or in-care updates have been posted for this report yet.
+            No sightings or in-care updates have been posted for this report
+            yet.
         </p>
     );
     if (updates.length > 0) {
@@ -136,7 +133,9 @@ export default function ReportDetails({
                     {report.type !== "SPOTTED" && (
                         <div>
                             <dt className="text-sm text-muted">Case status</dt>
-                            <dd className="mt-1 font-semibold">{statusLabel}</dd>
+                            <dd className="mt-1 font-semibold">
+                                {statusLabel}
+                            </dd>
                         </div>
                     )}
                     {report.identifyingCharacteristics && (
@@ -158,7 +157,7 @@ export default function ReportDetails({
                 >
                     View public map point
                 </a>
-                <ContactReporter reportId={report.id} />
+                <ContactReporter reportId={report.id} signedIn={signedIn} />
                 {ownsReport && report.caseStatus === "ACTIVE" && (
                     <div className="mt-5 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
                         <Link
@@ -199,8 +198,8 @@ export default function ReportDetails({
                             {updateControl}
                         </div>
                         <p className="mt-2 text-sm text-muted">
-                            Recent updates in the same city and for the same species,
-                            ordered newest to oldest.
+                            Recent updates in the same city and for the same
+                            species, ordered newest to oldest.
                         </p>
                     </header>
                     {updatesContent}

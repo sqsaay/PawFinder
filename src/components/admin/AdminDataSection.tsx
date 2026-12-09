@@ -1,6 +1,6 @@
 import { getAdminAccountsAction } from "@/lib/actions/accounts-actions";
 import { getAdminReportsAction } from "@/lib/actions/reports-actions";
-import { requireAccountAdmin } from "@/lib/auth/access";
+import { canManageAccounts, getCurrentAccount } from "@/lib/auth/access";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -91,11 +91,8 @@ async function AdminRecords({
 
 export default async function AdminDataSection({ searchParams }: AdminPageProps) {
     await connection();
-    try {
-        await requireAccountAdmin();
-    } catch {
-        notFound();
-    }
+    const account = await getCurrentAccount();
+    if (!account || !canManageAccounts(account.role)) notFound();
 
     const params = await searchParams;
     const getValue = (key: string) => {

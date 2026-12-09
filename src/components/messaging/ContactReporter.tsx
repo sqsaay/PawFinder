@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
     createConversationAction,
@@ -8,7 +9,13 @@ import {
     getConversationsAction,
 } from "@/lib/actions/conversations-actions";
 
-export default function ContactReporter({ reportId }: { reportId: number }) {
+export default function ContactReporter({
+    reportId,
+    signedIn,
+}: {
+    reportId: number;
+    signedIn: boolean;
+}) {
     const router = useRouter();
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
@@ -45,13 +52,34 @@ export default function ContactReporter({ reportId }: { reportId: number }) {
     let buttonLabel = "Contact reporter privately";
     if (pending) buttonLabel = "Opening conversation…";
 
+    if (!signedIn) {
+        return (
+            <div className="mt-4">
+                <Link
+                    href="/login"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-brand px-4 text-brand"
+                >
+                    Sign in to contact reporter
+                </Link>
+            </div>
+        );
+    }
+
     return (
         <div className="mt-4">
-            <button type="button" onClick={openConversation} disabled={pending}
-                className="inline-flex min-h-11 items-center rounded-lg border border-brand px-4 text-brand disabled:opacity-60">
+            <button
+                type="button"
+                onClick={openConversation}
+                disabled={pending}
+                className="inline-flex min-h-11 items-center rounded-lg border border-brand px-4 text-brand disabled:opacity-60"
+            >
                 {buttonLabel}
             </button>
-            {error && <p role="alert" className="mt-2 text-sm">{error}</p>}
+            {error && (
+                <p role="alert" className="mt-2 text-sm">
+                    {error}
+                </p>
+            )}
         </div>
     );
 }
