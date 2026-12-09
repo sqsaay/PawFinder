@@ -1,22 +1,22 @@
 import type { ReportsPageProps } from "@/lib/db/interfaces/reports";
-import { firstSearchParam } from "@/lib/utils/helpers";
-import { connection } from "next/server";
-import { getCurrentAccount } from "@/lib/auth/access";
-import { getCaseOwnedReportsAction } from "@/lib/actions/reports-actions";
-import OwnedReportsList from "@/components/account/OwnedReportsList";
+import OwnedReportsSection from "@/components/account/OwnedReportsSection";
+import SectionLoading from "@/components/ui/SectionLoading";
+import { Suspense } from "react";
 
 export const instant = false;
 
-export default async function ReportsPage({ searchParams }: ReportsPageProps) {
-    await connection();
-    const account = await getCurrentAccount();
-    if (!account) return null;
-    const params = await searchParams;
-    const statusParam = firstSearchParam(params.status);
-    let status: "ACTIVE" | "RESOLVED" = "ACTIVE";
-    if (statusParam === "resolved") status = "RESOLVED";
-    const reports = await getCaseOwnedReportsAction(account.id, status);
-    let isResolved = false;
-    if (status === "RESOLVED") isResolved = true;
-    return <OwnedReportsList reports={reports} isResolved={isResolved} />;
+export default function ReportsPage({ searchParams }: ReportsPageProps) {
+    return (
+        <section aria-labelledby="reports-page-title" className="space-y-6">
+            <header className="space-y-2">
+                <p className="paw-eyebrow">Your activity</p>
+                <h1 id="reports-page-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
+                    Your reports
+                </h1>
+            </header>
+            <Suspense fallback={<SectionLoading label="Loading your reports..." />}>
+                <OwnedReportsSection searchParams={searchParams} />
+            </Suspense>
+        </section>
+    );
 }

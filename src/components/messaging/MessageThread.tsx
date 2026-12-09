@@ -12,6 +12,7 @@ import type {
     ConversationThreadState,
 } from "@/lib/db/types/messages-types";
 import { getConversationThreadProblem } from "@/lib/utils/messages-helpers";
+import SectionLoading from "@/components/ui/SectionLoading";
 import {
     getConversationMessagesAction,
     sendConversationMessageAction,
@@ -174,9 +175,7 @@ export default function MessageThread({
 
     if (thread.status === "loading") {
         return (
-            <p role="status" className="text-muted">
-                Loading messages.
-            </p>
+            <SectionLoading label="Loading messages..." />
         );
     }
 

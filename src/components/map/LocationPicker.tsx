@@ -10,6 +10,7 @@ import type {
     MapView,
 } from "@/lib/db/interfaces/map";
 import LocationSearch from "@/components/search/LocationSearch";
+import SectionLoading from "@/components/ui/SectionLoading";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
 const leafletAssets = "https://unpkg.com/leaflet@1.9.4/dist";
@@ -170,7 +171,10 @@ export default function LocationPicker({
                 aria-describedby={instructionsId}
                 className="h-80 w-full overflow-hidden rounded-2xl border border-teal-100 bg-slate-100 shadow-inner"
             />
-            {mapStatus !== "ready" && (
+            {mapStatus === "loading" && (
+                <SectionLoading label="Loading the map..." />
+            )}
+            {mapStatus !== "ready" && mapStatus !== "loading" && (
                 <p role="status" className="text-sm text-muted">
                     {mapStatusText}
                 </p>

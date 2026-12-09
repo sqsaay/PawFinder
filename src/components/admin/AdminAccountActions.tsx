@@ -10,6 +10,7 @@ import {
     deleteAccountAction,
     updateAccountAction,
 } from "@/lib/actions/accounts-actions";
+import Modal from "@/components/ui/Modal";
 
 export default function AdminAccountActions({
     account,
@@ -125,7 +126,7 @@ export default function AdminAccountActions({
                 Delete
             </button>
 
-            <dialog
+            <Modal
                 ref={viewDialog}
                 className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-950/45"
             >
@@ -163,9 +164,9 @@ export default function AdminAccountActions({
                 >
                     Close
                 </button>
-            </dialog>
+            </Modal>
 
-            <dialog
+            <Modal
                 ref={editDialog}
                 className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-950/45"
             >
@@ -266,9 +267,9 @@ export default function AdminAccountActions({
                         </button>
                     </div>
                 </form>
-            </dialog>
+            </Modal>
 
-            <dialog
+            <Modal
                 ref={deleteDialog}
                 className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-950/45"
             >
@@ -297,7 +298,7 @@ export default function AdminAccountActions({
                         {deleteLabel}
                     </button>
                 </form>
-            </dialog>
+            </Modal>
         </div>
     );
 }

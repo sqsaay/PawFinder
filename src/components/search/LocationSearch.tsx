@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import type { LocationSearchResult } from "@/lib/db/interfaces/location-search";
+import SectionLoading from "@/components/ui/SectionLoading";
 
 export default function LocationSearch({
     onSelect,
@@ -92,9 +93,12 @@ export default function LocationSearch({
                     Search
                 </button>
             </div>
-            <p role="status" className="text-sm text-slate-700">
-                {status}
-            </p>
+            {pending && <SectionLoading label="Searching for places..." />}
+            {!pending && status && (
+                <p role="status" className="text-sm text-slate-700">
+                    {status}
+                </p>
+            )}
             {results.length > 0 && (
                 <ul
                     aria-label="Search results"

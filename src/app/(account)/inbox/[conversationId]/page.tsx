@@ -1,19 +1,22 @@
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import ConversationList from "@/components/messaging/ConversationList";
-import { parseId } from "@/lib/utils/helpers";
+import ConversationSection from "@/components/messaging/ConversationSection";
+import SectionLoading from "@/components/ui/SectionLoading";
 import type { ConversationPageProps } from "@/lib/db/interfaces/conversations";
 
 export const instant = false;
 
-export default async function ConversationPage({ params }: ConversationPageProps) {
-    const { conversationId } = await params;
-    const id = parseId(conversationId);
-
-    if (id === null) notFound();
+export default function ConversationPage({ params }: ConversationPageProps) {
     return (
-        <Suspense fallback={<p role="status">Loading conversation…</p>}>
-            <ConversationList activeId={id} />
-        </Suspense>
+        <section aria-labelledby="conversation-title" className="space-y-6">
+            <header className="space-y-2">
+                <p className="paw-eyebrow">Messages</p>
+                <h1 id="conversation-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
+                    Conversation
+                </h1>
+            </header>
+            <Suspense fallback={<SectionLoading label="Loading conversation..." />}>
+                <ConversationSection params={params} />
+            </Suspense>
+        </section>
     );
 }

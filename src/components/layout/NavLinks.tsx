@@ -4,6 +4,7 @@ import { useActionState, useId, useRef } from "react";
 import MobileMenu from "./MobileMenu";
 import { signOutAction } from "@/lib/actions/accounts-actions";
 import type { SignOutActionState } from "@/lib/db/interfaces/accounts";
+import Modal from "@/components/ui/Modal";
 
 // Styles for navigation links
 // It is easier to read when separated from the component logic and easier to maintain
@@ -91,8 +92,11 @@ export default function NavLinks({
                         >
                             Sign out
                         </button>
-                        <dialog
+                        <Modal
                             ref={signOutDialog}
+                            onClick={(event) => {
+                                if (signingOut) event.preventDefault();
+                            }}
                             aria-labelledby={dialogTitle}
                             aria-describedby={dialogDescription}
                             className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-950/45"
@@ -141,7 +145,7 @@ export default function NavLinks({
                                 </button>
                                 </div>
                             </form>
-                        </dialog>
+                        </Modal>
                     </li>
                 )}
             </ul>

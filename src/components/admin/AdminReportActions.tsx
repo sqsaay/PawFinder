@@ -10,6 +10,7 @@ import {
     deleteAdminReportAction,
     updateAdminReportAction,
 } from "@/lib/actions/reports-actions";
+import Modal from "@/components/ui/Modal";
 
 export default function AdminReportActions({
     report,
@@ -157,7 +158,7 @@ export default function AdminReportActions({
                 Delete
             </button>
 
-            <dialog
+            <Modal
                 ref={viewDialog}
                 className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-950/45"
             >
@@ -205,9 +206,9 @@ export default function AdminReportActions({
                 >
                     Close
                 </button>
-            </dialog>
+            </Modal>
 
-            <dialog
+            <Modal
                 ref={editDialog}
                 className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-950/45"
             >
@@ -331,9 +332,9 @@ export default function AdminReportActions({
                         </button>
                     </div>
                 </form>
-            </dialog>
+            </Modal>
 
-            <dialog
+            <Modal
                 ref={deleteDialog}
                 className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-950/45"
             >
@@ -362,7 +363,7 @@ export default function AdminReportActions({
                         {deleteLabel}
                     </button>
                 </form>
-            </dialog>
+            </Modal>
         </div>
     );
 }

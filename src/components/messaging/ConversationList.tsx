@@ -9,6 +9,7 @@ import type { ConversationInboxState } from "@/lib/db/types/conversations-types"
 import type { ReactNode } from "react";
 import { getConversationsAction } from "@/lib/actions/conversations-actions";
 import MessageThread from "./MessageThread";
+import SectionLoading from "@/components/ui/SectionLoading";
 
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
@@ -56,7 +57,9 @@ export default function ConversationList({ activeId }: { activeId?: number }) {
     }
     const feedback = (
         <div className="space-y-2 px-4 py-5 text-sm text-muted">
-            {inbox.status === "loading" && <p role="status">Loading conversations…</p>}
+            {inbox.status === "loading" && (
+                <SectionLoading label="Loading conversations..." />
+            )}
             {inbox.status === "ready" && conversations.length === 0 && (
                 <p role="status">No conversations yet.</p>
             )}

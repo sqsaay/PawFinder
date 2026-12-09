@@ -19,7 +19,6 @@ import type {
     ReportFilterInput,
 } from "@/lib/db/interfaces/reports";
 import type { ReportSearchParams } from "@/lib/db/types/reports-types";
-import PawIcon from "@/components/branding/PawIcon";
 import PetIllustration from "@/components/branding/PetIllustration";
 import ReportCard from "./ReportCard";
 import ReportFiltersForm from "@/components/search/ReportFiltersForm";
@@ -89,15 +88,6 @@ export default async function PublicReportListing({
             ITEMS_PER_PAGE,
             filters,
         );
-    }
-
-    let title = "Spotted & in temporary care";
-    if (section === "missing") title = "Missing pets";
-    let description =
-        "Browse animals who have been spotted or are currently in temporary care.";
-    if (section === "missing") {
-        description =
-            "Browse active and resolved reports for pets who have gone missing.";
     }
 
     let filterError: ReactNode = null;
@@ -209,18 +199,6 @@ export default async function PublicReportListing({
 
     return (
         <section className="space-y-8">
-            <header className="max-w-3xl space-y-3">
-                <p className="paw-eyebrow">
-                    <PawIcon className="h-4 w-4" />
-                    Community reports
-                </p>
-                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-                    {title}
-                </h1>
-                <p className="max-w-2xl text-base leading-7 text-muted">
-                    {description}
-                </p>
-            </header>
             <ReportFiltersForm
                 section={section}
                 filters={filters}
