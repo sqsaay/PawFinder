@@ -29,7 +29,7 @@
  *           format: password
  *           minLength: 8
  *           maxLength: 128
- *     LoginAccountInput:
+ *     AccountLogin:
  *       type: object
  *       required: [identifier, password]
  *       properties:
@@ -90,8 +90,9 @@
  * /api/accounts:
  *   get:
  *     tags: [Accounts]
- *     summary: List accounts
+ *     summary: "🛡️ ADMIN — List accounts"
  *     description: Administrator access is required.
+ *     x-required-role: ADMIN
  *     responses:
  *       "200":
  *         description: Accounts retrieved successfully.
@@ -103,8 +104,22 @@
  *         description: Internal server error.
  *   post:
  *     tags: [Accounts]
- *     summary: Register an account
+ *     summary: "🔓 PUBLIC — Register an account"
  *     description: Public registration creates a USER account.
+ *     x-required-role: PUBLIC
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/AccountInput"
+ *           example:
+ *             email: new.user@example.com
+ *             username: new_user
+ *             displayName: New User
+ *             preferredCity: Provo
+ *             role: USER
+ *             password: TestPassword123!
  *     responses:
  *       "201":
  *         description: Account created successfully.

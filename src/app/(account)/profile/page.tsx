@@ -1,11 +1,15 @@
-import { notFound } from "next/navigation";
-import ProfileForm from "@/components/accounts/ProfileForm";
-import { getCurrentAccount } from "@/lib/auth/access";
+import type { Metadata } from "next";
+import ProfileSection from "@/components/account/ProfileSection";
+import SectionLoading from "@/components/ui/SectionLoading";
+import { Suspense } from "react";
 
-export default async function ProfilePage() {
-    const account = await getCurrentAccount();
-    if (!account) notFound();
+export const metadata: Metadata = {
+    title: "Profile and preferences | PawFinder",
+    description: "Manage your PawFinder profile and preferred city.",
+    robots: { index: false, follow: false },
+};
 
+export default function ProfilePage() {
     return (
         <section aria-labelledby="profile-title" className="space-y-6">
             <header className="space-y-3">
@@ -21,32 +25,9 @@ export default async function ProfilePage() {
                     your account.
                 </p>
             </header>
-
-            <div className="paw-panel max-w-2xl space-y-3 p-6">
-                <dl className="space-y-3">
-                    <div>
-                        <dt className="text-sm font-semibold text-muted">
-                            Username
-                        </dt>
-                        <dd className="mt-1">{account.username}</dd>
-                    </div>
-                    <div>
-                        <dt className="text-sm font-semibold text-muted">
-                            Email
-                        </dt>
-                        <dd className="mt-1">{account.email}</dd>
-                    </div>
-                </dl>
-                <p className="text-sm text-muted">
-                    Login details are shown for reference and cannot be changed
-                    here.
-                </p>
-            </div>
-
-            <ProfileForm
-                initialDisplayName={account.displayName}
-                initialPreferredCity={account.preferredCity}
-            />
+            <Suspense fallback={<SectionLoading label="Loading profile..." />}>
+                <ProfileSection />
+            </Suspense>
         </section>
     );
 }

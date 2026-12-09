@@ -3,7 +3,21 @@
  * /api/auth/register:
  *   post:
  *     tags: [Accounts]
- *     summary: Register a new user account
+ *     summary: "🔓 PUBLIC — Register a new user account"
+ *     x-required-role: PUBLIC
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/AccountInput"
+ *           example:
+ *             email: new.user@example.com
+ *             username: new_user
+ *             displayName: New User
+ *             preferredCity: Provo
+ *             role: USER
+ *             password: TestPassword123!
  *     responses:
  *       "201":
  *         description: Account registered successfully.

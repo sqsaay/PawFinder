@@ -11,8 +11,9 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Conversations]
- *     summary: Get a participant conversation
+ *     summary: "🔒 PARTICIPANT — Get a participant conversation"
  *     description: Authentication is required and the signed-in account must participate.
+ *     x-required-role: PARTICIPANT
  *     responses:
  *       "200":
  *         description: Conversation retrieved.

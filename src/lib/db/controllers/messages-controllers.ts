@@ -9,16 +9,30 @@ import {
 import { getCurrentAccount } from "@/lib/auth/access";
 import { getConversationById } from "@/lib/db/models/conversations-models";
 import { validateNewData } from "@/lib/utils/validate";
+import { connection } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
     getAllMessages as listMessages,
     createMessage as insertMessage,
 } from "@/lib/db/models/messages-models";
 
+// Get all messages for a conversation belonging to the current authenticated account.
 export async function getMessages(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -51,11 +65,23 @@ export async function getMessages(
     });
 }
 
+// Create a message in a conversation belonging to the current authenticated account.
 export async function createMessage(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -85,6 +111,8 @@ export async function createMessage(
                 "Conversation not found.",
                 404,
             );
+        revalidatePath(`/inbox/${id}`);
+        revalidatePath("/inbox");
         return getApiResponse(201, "Message sent successfully.", message);
     });
 }

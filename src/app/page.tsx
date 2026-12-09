@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import PawIcon from "@/components/branding/PawIcon";
 import PetIllustration from "@/components/branding/PetIllustration";
+
+export const metadata: Metadata = {
+    title: "PawFinder | Find missing pets",
+    description:
+        "Browse missing, spotted, and temporarily cared-for pet reports in your community.",
+};
 
 export default function Home() {
     return (
@@ -31,7 +38,7 @@ export default function Home() {
                             href="/spotted"
                             className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                         >
-                            Share a sighting
+                            Search sightings
                         </Link>
                     </div>
                 </div>

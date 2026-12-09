@@ -17,7 +17,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Search public reports",
+        "summary": "🔓 PUBLIC — Search public reports",
+        "x-required-role": "PUBLIC",
         "parameters": [
           {
             "name": "query",
@@ -25,7 +26,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "Case-insensitive literal search."
+            "description": "Case-insensitive literal search.",
+            "example": "brown dog"
           },
           {
             "name": "section",
@@ -37,7 +39,8 @@
                 "spotted"
               ]
             },
-            "description": "Missing reports or Spotted/In temporary care reports."
+            "description": "Missing reports or Spotted/In temporary care reports.",
+            "example": "missing"
           },
           {
             "name": "city",
@@ -45,7 +48,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "Exact city match; use all or omit to include all locations."
+            "description": "Exact city match; use all or omit to include all locations.",
+            "example": "Provo"
           },
           {
             "name": "species",
@@ -53,7 +57,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "Case-insensitive exact species match."
+            "description": "Case-insensitive exact species match.",
+            "example": "Dog"
           },
           {
             "name": "dateFrom",
@@ -62,7 +67,8 @@
               "type": "string",
               "format": "date"
             },
-            "description": "Include reports occurring on or after this date."
+            "description": "Include reports occurring on or after this date.",
+            "example": "2026-12-01"
           },
           {
             "name": "dateTo",
@@ -71,7 +77,8 @@
               "type": "string",
               "format": "date"
             },
-            "description": "Include reports occurring on or before this date."
+            "description": "Include reports occurring on or before this date.",
+            "example": "2026-12-31"
           },
           {
             "name": "caseStatus",
@@ -83,7 +90,8 @@
                 "RESOLVED"
               ]
             },
-            "description": "Filter by case status."
+            "description": "Filter by case status.",
+            "example": "ACTIVE"
           },
           {
             "name": "page",
@@ -92,7 +100,8 @@
               "type": "integer",
               "minimum": 1,
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "limit",
@@ -100,9 +109,11 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 50,
-              "default": 6
-            }
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "Reports per page. Defaults to 10; request up to 100.",
+            "example": 10
           }
         ],
         "responses": {
@@ -121,8 +132,32 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Create a report",
+        "summary": "🔑 USER — Create a report",
         "description": "Authentication is required. The session account becomes the report author.",
+        "x-required-role": "USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportInput"
+              },
+              "example": {
+                "type": "MISSING",
+                "caseStatus": "ACTIVE",
+                "originReportId": null,
+                "species": "Dog",
+                "petName": "Scout",
+                "description": "Brown dog missing from the east side.",
+                "identifyingCharacteristics": "Blue collar and scar on left ear",
+                "occurredAt": "2026-12-07T18:30:00.000Z",
+                "latitude": 40.2338,
+                "longitude": -111.6585,
+                "city": "Provo"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Report created successfully."
@@ -159,7 +194,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Get a public report",
+        "summary": "🔓 PUBLIC — Get a public report",
+        "x-required-role": "PUBLIC",
         "responses": {
           "200": {
             "description": "Report details."
@@ -179,8 +215,32 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Replace an owned report",
+        "summary": "👤 OWNER — Replace an owned report",
         "description": "Authentication is required and the signed-in account must own the report.",
+        "x-required-role": "OWNER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportInput"
+              },
+              "example": {
+                "type": "MISSING",
+                "caseStatus": "ACTIVE",
+                "originReportId": null,
+                "species": "Dog",
+                "petName": "Scout",
+                "description": "Brown dog missing from the east side.",
+                "identifyingCharacteristics": "Blue collar and scar on left ear",
+                "occurredAt": "2026-12-07T18:30:00.000Z",
+                "latitude": 40.2338,
+                "longitude": -111.6585,
+                "city": "Provo"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Report updated."
@@ -209,8 +269,9 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Delete an owned report",
+        "summary": "👤 OWNER — Delete an owned report",
         "description": "Authentication is required and the signed-in account must own the report.",
+        "x-required-role": "OWNER",
         "responses": {
           "200": {
             "description": "Report deleted."
@@ -233,7 +294,7 @@
         }
       }
     },
-    "/api/reports/{id}/Photo": {
+    "/api/reports/{id}/photos": {
       "parameters": [
         {
           "name": "id",
@@ -250,7 +311,8 @@
         "tags": [
           "Photos"
         ],
-        "summary": "List a report's public photo metadata",
+        "summary": "🔓 PUBLIC — List a report's public photo metadata",
+        "x-required-role": "PUBLIC",
         "responses": {
           "200": {
             "description": "Photo metadata in display order."
@@ -270,8 +332,43 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Attach photo metadata",
+        "summary": "👤 OWNER — Attach photo metadata",
         "description": "Authentication and report ownership are required. No upload provider is configured.",
+        "x-required-role": "OWNER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "storageKey",
+                  "altText",
+                  "sortOrder"
+                ],
+                "properties": {
+                  "storageKey": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "altText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sortOrder": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "example": {
+                "storageKey": "reports/scout-main-photo.jpg",
+                "altText": "Scout wearing a blue collar",
+                "sortOrder": 0
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Photo metadata created."
@@ -294,7 +391,7 @@
         }
       }
     },
-    "/api/reports/{id}/Photo/{photoId}": {
+    "/api/reports/{id}/photos/{photoId}": {
       "parameters": [
         {
           "name": "id",
@@ -321,8 +418,9 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Remove photo metadata",
+        "summary": "👤 OWNER — Remove photo metadata",
         "description": "Authentication and report ownership are required.",
+        "x-required-role": "OWNER",
         "responses": {
           "200": {
             "description": "Photo metadata removed."
@@ -347,8 +445,9 @@
         "tags": [
           "Reports"
         ],
-        "summary": "List owned reports",
+        "summary": "🔑 USER — List owned reports",
         "description": "Authentication is required and only reports owned by the signed-in account are returned.",
+        "x-required-role": "USER",
         "responses": {
           "200": {
             "description": "Reports retrieved successfully."
@@ -373,8 +472,9 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Get the signed-in account",
+        "summary": "🔑 USER — Get the signed-in account",
         "description": "Authentication is required.",
+        "x-required-role": "USER",
         "responses": {
           "200": {
             "description": "Signed-in account retrieved successfully."
@@ -394,8 +494,27 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Update the signed-in account",
+        "summary": "🔑 USER — Update the signed-in account",
         "description": "Authentication is required. The signed-in account can update itself.",
+        "x-required-role": "USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              },
+              "example": {
+                "email": "user@example.com",
+                "username": "example_user",
+                "displayName": "Example User",
+                "preferredCity": "Provo",
+                "role": "USER",
+                "password": "TestPassword123!"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Signed-in account updated successfully."
@@ -427,8 +546,9 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Delete the signed-in account",
+        "summary": "🔑 USER — Delete the signed-in account",
         "description": "Authentication is required. The signed-in account can delete itself.",
+        "x-required-role": "USER",
         "responses": {
           "200": {
             "description": "Signed-in account deleted successfully."
@@ -445,8 +565,9 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Update the signed-in user's profile",
+        "summary": "🔑 USER — Update the signed-in user's profile",
         "description": "Authentication is required. Only displayName and preferredCity can be changed.",
+        "x-required-role": "USER",
         "requestBody": {
           "required": true,
           "content": {
@@ -467,6 +588,10 @@
                     "nullable": true
                   }
                 }
+              },
+              "example": {
+                "displayName": "Example User",
+                "preferredCity": "Provo"
               }
             }
           }
@@ -493,13 +618,64 @@
         }
       }
     },
+    "/api/location-search": {
+      "post": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "🔓 PUBLIC — Search public locations",
+        "description": "Search a public geocoder for report map locations.",
+        "x-required-role": "PUBLIC",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  }
+                }
+              },
+              "example": {
+                "query": "Provo, Utah"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matching public locations."
+          },
+          "400": {
+            "description": "Query is missing or outside the supported length."
+          },
+          "429": {
+            "description": "Provider rate limit delay is active."
+          },
+          "502": {
+            "description": "Location provider is unavailable."
+          },
+          "503": {
+            "description": "Location search is not configured."
+          }
+        }
+      }
+    },
     "/api/conversations": {
       "get": {
         "tags": [
           "Conversations"
         ],
-        "summary": "List participant conversations",
+        "summary": "🔑 USER — List participant conversations",
         "description": "Authentication is required and only conversations for the signed-in account are returned.",
+        "x-required-role": "USER",
         "responses": {
           "200": {
             "description": "Conversations retrieved."
@@ -519,8 +695,32 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Start a conversation",
+        "summary": "🔑 USER — Start a conversation",
         "description": "Authentication is required. The signed-in account becomes the initiator.",
+        "x-required-role": "USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reportId"
+                ],
+                "properties": {
+                  "reportId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 1
+                  }
+                }
+              },
+              "example": {
+                "reportId": 1
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Conversation created."
@@ -563,8 +763,9 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Get a participant conversation",
+        "summary": "🔒 PARTICIPANT — Get a participant conversation",
         "description": "Authentication is required and the signed-in account must participate.",
+        "x-required-role": "PARTICIPANT",
         "responses": {
           "200": {
             "description": "Conversation retrieved."
@@ -601,8 +802,9 @@
         "tags": [
           "Messages"
         ],
-        "summary": "List private messages",
+        "summary": "🔒 PARTICIPANT — List private messages",
         "description": "Authentication is required and the signed-in account must participate.",
+        "x-required-role": "PARTICIPANT",
         "responses": {
           "200": {
             "description": "Messages retrieved."
@@ -625,8 +827,32 @@
         "tags": [
           "Messages"
         ],
-        "summary": "Send a private message",
+        "summary": "🔒 PARTICIPANT — Send a private message",
         "description": "Authentication is required and the signed-in account must participate.",
+        "x-required-role": "PARTICIPANT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5000
+                  }
+                }
+              },
+              "example": {
+                "body": "I may have seen this pet near Central Park."
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Message sent."
@@ -654,8 +880,9 @@
         "tags": [
           "Cities"
         ],
-        "summary": "Suggest matching cities",
+        "summary": "🔓 PUBLIC — Suggest matching cities",
         "description": "Normalizes the query and returns up to 10 city-level matches from the configured geocoder.",
+        "x-required-role": "PUBLIC",
         "parameters": [
           {
             "in": "query",
@@ -665,7 +892,8 @@
               "type": "string",
               "minLength": 3,
               "maxLength": 160
-            }
+            },
+            "example": "Provo"
           }
         ],
         "responses": {
@@ -728,7 +956,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Handle NextAuth session and provider GET requests",
+        "summary": "🔓 PUBLIC/USER — Handle NextAuth session and provider GET requests",
+        "x-required-role": "PUBLIC_OR_USER",
         "responses": {
           "200": {
             "description": "NextAuth response returned successfully."
@@ -748,7 +977,52 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Handle NextAuth credentials login and callbacks",
+        "summary": "🔓 PUBLIC/USER — Handle NextAuth credentials login and callbacks",
+        "x-required-role": "PUBLIC_OR_USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "csrfToken",
+                  "identifier",
+                  "password",
+                  "callbackUrl",
+                  "redirect"
+                ],
+                "properties": {
+                  "csrfToken": {
+                    "type": "string",
+                    "example": "csrf-token"
+                  },
+                  "identifier": {
+                    "type": "string",
+                    "example": "admin"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "TestPassword123!"
+                  },
+                  "callbackUrl": {
+                    "type": "string",
+                    "example": "/dashboard"
+                  },
+                  "redirect": {
+                    "type": "string",
+                    "enum": [
+                      "true",
+                      "false"
+                    ],
+                    "example": "false"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Authentication request processed."
@@ -770,7 +1044,26 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Register a new user account",
+        "summary": "🔓 PUBLIC — Register a new user account",
+        "x-required-role": "PUBLIC",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              },
+              "example": {
+                "email": "new.user@example.com",
+                "username": "new_user",
+                "displayName": "New User",
+                "preferredCity": "Provo",
+                "role": "USER",
+                "password": "TestPassword123!"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Account registered successfully."
@@ -795,8 +1088,9 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "List accounts",
+        "summary": "🛡️ ADMIN — List accounts",
         "description": "Administrator access is required.",
+        "x-required-role": "ADMIN",
         "responses": {
           "200": {
             "description": "Accounts retrieved successfully."
@@ -816,8 +1110,27 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Register an account",
+        "summary": "🔓 PUBLIC — Register an account",
         "description": "Public registration creates a USER account.",
+        "x-required-role": "PUBLIC",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              },
+              "example": {
+                "email": "new.user@example.com",
+                "username": "new_user",
+                "displayName": "New User",
+                "preferredCity": "Provo",
+                "role": "USER",
+                "password": "TestPassword123!"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Account created successfully."
@@ -854,8 +1167,9 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Get an account",
+        "summary": "🔑 USER/ADMIN — Get an account",
         "description": "Authentication is required. Admins may view any account; users may view themselves.",
+        "x-required-role": "USER_OR_ADMIN",
         "responses": {
           "200": {
             "description": "Account retrieved successfully."
@@ -881,8 +1195,27 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Update an account",
+        "summary": "🔑 USER/ADMIN — Update an account",
         "description": "Authentication is required. Admins may update any account; users may update themselves.",
+        "x-required-role": "USER_OR_ADMIN",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              },
+              "example": {
+                "email": "user@example.com",
+                "username": "example_user",
+                "displayName": "Updated User",
+                "preferredCity": "Orem",
+                "role": "USER",
+                "password": "TestPassword123!"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Account updated successfully."
@@ -914,8 +1247,9 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Delete an account",
+        "summary": "🔑 USER/ADMIN — Delete an account",
         "description": "Authentication is required. Admins may delete any account; users may delete themselves.",
+        "x-required-role": "USER_OR_ADMIN",
         "responses": {
           "200": {
             "description": "Account deleted successfully."
@@ -1333,7 +1667,7 @@
           }
         }
       },
-      "LoginAccountInput": {
+      "AccountLogin": {
         "type": "object",
         "required": [
           "identifier",

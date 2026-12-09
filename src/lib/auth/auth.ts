@@ -1,9 +1,8 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "@/lib/auth/auth.config";
-import { getAccountByIdentifier } from "@/lib/db/models/accounts-models";
+import { getAccountByIdentifierAction } from "@/lib/actions/auth-account-actions";
 import { validateNewData, verifyPassword } from "@/lib/utils/validate";
-
 
 // Configure NextAuth with credentials authentication, JWT sessions, and callbacks to add custom account fields to the token and session.
 // This authenticates users with an email or username and password, and adds the account ID, username, role, and preferred city to the JWT token and session.
@@ -30,7 +29,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                     password: credentials.password,
                 });
                 if (!parsed.success) return null;
-                const account = await getAccountByIdentifier(
+                const account = await getAccountByIdentifierAction(
                     parsed.data.identifier,
                 );
                 if (!account) return null;

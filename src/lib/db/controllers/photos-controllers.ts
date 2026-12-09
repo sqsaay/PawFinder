@@ -9,12 +9,15 @@ import {
 import { getCurrentAccount } from "@/lib/auth/access";
 import { getReportById } from "@/lib/db/models/reports-models";
 import { validateNewData } from "@/lib/utils/validate";
+import { connection } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
     getPhotosByReportId,
     createPhoto as insertPhoto,
     deletePhotoById as removePhotoById,
 } from "@/lib/db/models/photos-models";
 
+// Get all photos for a report.
 export async function getAllPhotos(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -48,11 +51,23 @@ export async function getAllPhotos(
     }
 }
 
+// Create a photo for a report belonging to the current authenticated account.
 export async function createPhoto(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -82,6 +97,7 @@ export async function createPhoto(
                 "No owned report was found with that ID.",
                 404,
             );
+        revalidatePath(`/reports/${id}`);
         return getApiResponse(
             201,
             "Photo metadata created successfully.",
@@ -90,11 +106,23 @@ export async function createPhoto(
     });
 }
 
+// Delete a photo from a report belonging to the current authenticated account.
 export async function deletePhoto(
     _request: Request,
     { params }: { params: Promise<{ id: string; photoId: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -120,6 +148,7 @@ export async function deletePhoto(
                 "No photo was found on an owned report.",
                 404,
             );
+        revalidatePath(`/reports/${id}`);
         return getApiResponse(
             200,
             "Photo metadata deleted successfully.",

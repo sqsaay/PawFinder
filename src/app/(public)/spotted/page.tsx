@@ -1,23 +1,41 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import PublicReportListing from "@/components/reports/public-report-listing";
+import PublicReportListing from "@/components/reports/PublicReportListing";
+import SectionLoading from "@/components/ui/SectionLoading";
+import PawIcon from "@/components/branding/PawIcon";
+import type { SpottedPageProps } from "@/lib/db/interfaces/reports";
 
-type PageProps = {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
+export const metadata: Metadata = {
+    title: "Spotted pets | PawFinder",
+    description:
+        "Browse reports of pets spotted or in temporary care in your community.",
 };
 
-export default function SpottedPetsPage({ searchParams }: PageProps) {
+export const instant = false;
+
+export default function SpottedPetsPage({ searchParams }: SpottedPageProps) {
     return (
-        <Suspense
-            fallback={
-                <p role="status" className="py-12 text-center text-muted">
-                    Loading spotted pet reports...
+        <section className="space-y-8">
+            <header className="max-w-3xl space-y-3">
+                <p className="paw-eyebrow">
+                    <PawIcon className="h-4 w-4" />
+                    Community reports
                 </p>
-            }
-        >
-            <PublicReportListing
-                section="spotted"
-                searchParams={searchParams}
-            />
-        </Suspense>
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+                    Spotted &amp; in temporary care
+                </h1>
+                <p className="max-w-2xl text-base leading-7 text-muted">
+                    Browse animals who have been spotted or are currently in temporary care.
+                </p>
+            </header>
+            <Suspense
+                fallback={<SectionLoading label="Loading spotted pet reports..." />}
+            >
+                <PublicReportListing
+                    section="spotted"
+                    searchParams={searchParams}
+                />
+            </Suspense>
+        </section>
     );
 }

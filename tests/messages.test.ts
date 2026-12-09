@@ -157,5 +157,23 @@ describe("Message API", () => {
             thirdLogin.cookie,
         );
         expect(list.response.status).toBe(404);
+
+        const missingConversation = await api(
+            "GET",
+            "/api/conversations/2147483647/messages",
+            undefined,
+            visitorLogin.cookie,
+        );
+        expect(missingConversation.response.status).toBe(404);
+
+        const unsupportedMedia = await fetch(
+            `${process.env.API_TEST_URL}/api/conversations/${conversationId}/messages`,
+            {
+                method: "POST",
+                headers: { "content-type": "text/plain", cookie: visitorLogin.cookie },
+                body: "{}",
+            },
+        );
+        expect(unsupportedMedia.status).toBe(415);
     });
 });

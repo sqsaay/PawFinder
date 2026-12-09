@@ -244,6 +244,19 @@ describe("Account API", () => {
         });
         expect(unauthorized.response.status).toBe(401);
 
+        const unsupportedMedia = await fetch(
+            `${process.env.API_TEST_URL}/api/me/account`,
+            {
+                method: "PATCH",
+                headers: {
+                    "content-type": "text/plain",
+                    cookie: loginA.cookie,
+                },
+                body: "{}",
+            },
+        );
+        expect(unsupportedMedia.status).toBe(415);
+
         const before = await api(
             "GET",
             "/api/me/account",

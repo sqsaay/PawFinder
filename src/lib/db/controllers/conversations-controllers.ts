@@ -8,14 +8,28 @@ import {
 } from "@/lib/utils/helpers";
 import { getCurrentAccount } from "@/lib/auth/access";
 import { isDuplicateError, validateNewData } from "@/lib/utils/validate";
+import { connection } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
     getAllConversations as listConversations,
     getConversationById as findConversation,
     createConversation as insertConversation,
 } from "@/lib/db/models/conversations-models";
 
+// Get all conversations for the current authenticated account.
 export async function getConversations() {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -34,11 +48,23 @@ export async function getConversations() {
     });
 }
 
+// Get a conversation by ID for the current authenticated account.
 export async function getConversation(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -71,8 +97,20 @@ export async function getConversation(
     });
 }
 
+// Create a conversation for the current authenticated account.
 export async function createConversation(request: Request) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -101,6 +139,8 @@ export async function createConversation(request: Request) {
                     "The report was not found or belongs to you.",
                     404,
                 );
+            revalidatePath("/inbox");
+            revalidatePath(`/inbox/${conversation.id}`);
             return getApiResponse(
                 201,
                 "Conversation created successfully.",

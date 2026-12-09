@@ -21,6 +21,9 @@ const visitor = {
 let ownerLogin: Awaited<ReturnType<typeof login>>;
 let visitorLogin: Awaited<ReturnType<typeof login>>;
 let reportId: number;
+let originReportId: number;
+let careUpdateId: number;
+let spottedUpdateId: number;
 
 const reportBody = {
     type: "MISSING",
@@ -53,12 +56,23 @@ describe("Report API", () => {
         expect(list.response.status).toBe(200);
         expect(Array.isArray(list.data.data.reports)).toBe(true);
 
+        const withoutSection = await api(
+            "GET",
+            "/api/reports?limit=100",
+        );
+        expect(withoutSection.response.status).toBe(200);
+        expect(list.data.data.pagination.limit).toBe(10);
+        expect(withoutSection.data.data.pagination.limit).toBe(100);
+        expect(
+            withoutSection.data.data.filters.caseStatus,
+        ).toBeUndefined();
+
         for (const route of [
             "/api/reports/0",
             "/api/reports/not-an-id",
             "/api/reports/2147483648",
             "/api/reports?page=0",
-            "/api/reports?limit=51",
+            "/api/reports?limit=101",
         ]) {
             const invalid = await api("GET", route);
             expect(invalid.response.status).toBe(400);
@@ -157,16 +171,165 @@ describe("Report API", () => {
         expect(wrongDelete.response.status).toBe(404);
     });
 
-    it("deletes an owned report and returns not found afterward", async () => {
+    it("blocks deleting a resolved owned report", async () => {
         const deleted = await api(
             "DELETE",
             `/api/reports/${reportId}`,
             undefined,
             ownerLogin.cookie,
         );
-        expect(deleted.response.status).toBe(200);
+        expect(deleted.response.status).toBe(409);
 
-        const missing = await api("GET", `/api/reports/${reportId}`);
-        expect(missing.response.status).toBe(404);
+        const ownerUpdate = await api(
+            "PUT",
+            `/api/reports/${reportId}`,
+            reportBody,
+            ownerLogin.cookie,
+        );
+        expect(ownerUpdate.response.status).toBe(409);
+    });
+
+    it("links updates to an origin report and cascades resolution to care updates", async () => {
+        const origin = await api(
+            "POST",
+            "/api/reports",
+            {
+                ...reportBody,
+                petName: "Origin Cascade Test",
+                description: "API TEST: origin cascade",
+            },
+            ownerLogin.cookie,
+        );
+        expect(origin.response.status).toBe(201);
+        originReportId = origin.data.data.id;
+
+        const careUpdate = await api(
+            "POST",
+            "/api/reports",
+            {
+                ...reportBody,
+                type: "TEMPORARY_CARE",
+                petName: null,
+                description: "API TEST: care cascade",
+                originId: originReportId,
+            },
+            ownerLogin.cookie,
+        );
+        expect(careUpdate.response.status).toBe(201);
+        careUpdateId = careUpdate.data.data.id;
+        expect(careUpdate.data.data.originReportId).toBe(originReportId);
+
+        const spottedUpdate = await api(
+            "POST",
+            "/api/reports",
+            {
+                ...reportBody,
+                type: "SPOTTED",
+                petName: null,
+                description: "API TEST: spotted cascade",
+                originId: originReportId,
+            },
+            ownerLogin.cookie,
+        );
+        expect(spottedUpdate.response.status).toBe(201);
+        spottedUpdateId = spottedUpdate.data.data.id;
+
+        const resolved = await api(
+            "PUT",
+            `/api/reports/${originReportId}`,
+            {
+                ...reportBody,
+                petName: "Origin Cascade Test",
+                description: "API TEST: origin cascade",
+                caseStatus: "RESOLVED",
+                originReportId: null,
+            },
+            ownerLogin.cookie,
+        );
+        expect(resolved.response.status).toBe(200);
+        expect(resolved.data.data.caseStatus).toBe("RESOLVED");
+
+        const careDetail = await api(
+            "GET",
+            `/api/reports/${careUpdateId}`,
+        );
+        expect(careDetail.response.status).toBe(200);
+        expect(careDetail.data.data.caseStatus).toBe("RESOLVED");
+
+        const spottedDetail = await api(
+            "GET",
+            `/api/reports/${spottedUpdateId}`,
+        );
+        expect(spottedDetail.response.status).toBe(200);
+        expect(spottedDetail.data.data.caseStatus).toBe("ACTIVE");
+    });
+
+    it("rejects invalid origin updates and malformed report filters", async () => {
+        const missingOrigin = await api(
+            "POST",
+            "/api/reports",
+            {
+                ...reportBody,
+                description: "API TEST: missing origin",
+                originId: 2147483647,
+            },
+            ownerLogin.cookie,
+        );
+        expect(missingOrigin.response.status).toBe(404);
+        expect(missingOrigin.data.errors[0].code).toBe(
+            "ORIGIN_REPORT_UNAVAILABLE",
+        );
+
+        const activeOrigin = await api(
+            "POST",
+            "/api/reports",
+            {
+                ...reportBody,
+                petName: "Active Invalid Update Origin",
+                description: "API TEST: active invalid update origin",
+            },
+            ownerLogin.cookie,
+        );
+        expect(activeOrigin.response.status).toBe(201);
+        const activeOriginId = activeOrigin.data.data.id;
+
+        const invalidUpdateType = await api(
+            "POST",
+            "/api/reports",
+            {
+                ...reportBody,
+                description: "API TEST: invalid update type",
+                originId: activeOriginId,
+                type: "MISSING",
+            },
+            ownerLogin.cookie,
+        );
+        expect(invalidUpdateType.response.status).toBe(400);
+
+        for (const route of [
+            "/api/reports?section=invalid",
+            "/api/reports?city=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "/api/reports?species=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "/api/reports?dateFrom=2026-02-30",
+            "/api/reports?dateTo=2026-01-01&dateFrom=2026-02-01",
+            "/api/reports?caseStatus=UNKNOWN",
+        ]) {
+            const invalidFilter = await api("GET", route);
+            expect(invalidFilter.response.status).toBe(400);
+        }
+
+        const filtered = await api(
+            "GET",
+            "/api/reports?section=missing&city=Provo&species=Dog&caseStatus=RESOLVED",
+        );
+        expect(filtered.response.status).toBe(200);
+        expect(
+            filtered.data.data.reports.every(
+                (report: { type: string; city: string; species: string }) =>
+                    report.type === "MISSING" &&
+                    report.city.toLowerCase() === "provo" &&
+                    report.species.toLowerCase() === "dog",
+            ),
+        ).toBe(true);
     });
 });

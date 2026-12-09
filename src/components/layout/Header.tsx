@@ -78,7 +78,10 @@ export default function Header({ session }: { session: Session | null }) {
                     </Link>
                 </div>
                 <Suspense fallback={<div className="h-10 w-10 lg:hidden" />}>
-                    <NavLinks isAuthenticated={Boolean(session)} />
+                    <NavLinks
+                        isAuthenticated={Boolean(session)}
+                        role={session?.user.role}
+                    />
                 </Suspense>
             </div>
         </header>

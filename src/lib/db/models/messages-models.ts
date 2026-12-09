@@ -3,7 +3,7 @@ import {
     existingMessageSchema,
     newMessageSchema,
 } from "@/lib/db/models/schemas/messages-schemas";
-import type { ExistingMessage, NewMessageInput } from "@/types/messages-types";
+import type { ExistingMessage, NewMessage } from "@/lib/db/interfaces/messages";
 
 // GET ALL messages
 export async function getAllMessages(
@@ -25,7 +25,7 @@ export async function getAllMessages(
 export async function createMessage(
     conversationId: number,
     senderId: number,
-    message: NewMessageInput,
+    message: NewMessage,
 ): Promise<ExistingMessage | null> {
     message = newMessageSchema.parse(message);
     const sql = getDatabase();

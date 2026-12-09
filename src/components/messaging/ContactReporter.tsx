@@ -1,11 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ApiResponse } from "@/types/api-responses-types";
-import type { ExistingConversation } from "@/types/conversations-types";
+import {
+    createConversationAction,
+    getConversationAction,
+    getConversationsAction,
+} from "@/lib/actions/conversations-actions";
 
-export default function ContactReporter({ reportId }: { reportId: number }) {
+export default function ContactReporter({
+    reportId,
+    signedIn,
+}: {
+    reportId: number;
+    signedIn: boolean;
+}) {
     const router = useRouter();
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
@@ -14,34 +24,24 @@ export default function ContactReporter({ reportId }: { reportId: number }) {
         setPending(true);
         setError("");
         try {
-            const response = await fetch("/api/conversations", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ reportId }),
-            });
-            if (response.status === 401) {
-                router.push("/login");
-                return;
+            let conversation = await createConversationAction(reportId);
+            if (!conversation) {
+                const conversations = await getConversationsAction();
+                const existing = conversations.find(
+                    (item) => item.reportId === reportId,
+                );
+                if (existing) conversation = existing;
             }
-            if (response.status === 409) {
-                const list = await fetch("/api/conversations", { cache: "no-store" });
-                if (list.ok) {
-                    const payload: ApiResponse<ExistingConversation[]> = await list.json();
-                    const existing = payload.data?.find(
-                        (conversation) => conversation.reportId === reportId,
-                    );
-                    if (existing) {
-                        router.push(`/inbox/${existing.id}`);
-                        return;
-                    }
+            if (conversation) {
+                const verified = await getConversationAction(conversation.id);
+                if (!verified) {
+                    setError("Could not open a conversation.");
+                    return;
                 }
-            }
-            const payload: ApiResponse<ExistingConversation> = await response.json();
-            if (response.ok && payload.data) {
-                router.push(`/inbox/${payload.data.id}`);
+                router.push(`/inbox/${conversation.id}`);
                 return;
             }
-            setError(payload.errors?.[0]?.message ?? "Could not open a conversation.");
+            setError("Could not open a conversation.");
         } catch {
             setError("Could not open a conversation. Try again.");
         } finally {
@@ -49,13 +49,37 @@ export default function ContactReporter({ reportId }: { reportId: number }) {
         }
     }
 
+    let buttonLabel = "Contact reporter privately";
+    if (pending) buttonLabel = "Opening conversation…";
+
+    if (!signedIn) {
+        return (
+            <div className="mt-4">
+                <Link
+                    href="/login"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-brand px-4 text-brand"
+                >
+                    Sign in to contact reporter
+                </Link>
+            </div>
+        );
+    }
+
     return (
         <div className="mt-4">
-            <button type="button" onClick={openConversation} disabled={pending}
-                className="inline-flex min-h-11 items-center rounded-lg border border-brand px-4 text-brand disabled:opacity-60">
-                {pending ? "Opening conversation…" : "Contact reporter privately"}
+            <button
+                type="button"
+                onClick={openConversation}
+                disabled={pending}
+                className="inline-flex min-h-11 items-center rounded-lg border border-brand px-4 text-brand disabled:opacity-60"
+            >
+                {buttonLabel}
             </button>
-            {error && <p role="alert" className="mt-2 text-sm">{error}</p>}
+            {error && (
+                <p role="alert" className="mt-2 text-sm">
+                    {error}
+                </p>
+            )}
         </div>
     );
 }

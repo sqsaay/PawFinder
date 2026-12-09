@@ -6,10 +6,7 @@ import {
     getValidationErrorResponse,
     validateAccountId,
 } from "@/lib/utils/helpers";
-import {
-    canManageAccounts,
-    getCurrentAccount,
-} from "@/lib/auth/access";
+import { canManageAccounts, getCurrentAccount } from "@/lib/auth/access";
 import { validateNewData, isDuplicateError } from "@/lib/utils/validate";
 import {
     createAccount as insertAccount,
@@ -19,9 +16,23 @@ import {
     updateAccountProfile as saveProfile,
     updateAccount as replaceAccount,
 } from "@/lib/db/models/accounts-models";
+import { connection } from "next/server";
+import { revalidatePath } from "next/cache";
 
+// Get all accounts for administrators.
 export async function getAccount() {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -36,12 +47,33 @@ export async function getAccount() {
             403,
         );
     }
-    const accounts = await findAccounts();
-    return getApiResponse(200, "Accounts retrieved successfully.", accounts);
+    try {
+        const accounts = await findAccounts();
+        return getApiResponse(200, "Accounts retrieved successfully.", accounts);
+    } catch (error) {
+        console.error("Failed to retrieve accounts:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "Accounts could not be retrieved.",
+            500,
+        );
+    }
 }
 
+// Get the current authenticated account.
 export async function getMe() {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -52,11 +84,23 @@ export async function getMe() {
     return getAccountByAccountId(String(account.id), account.id);
 }
 
+// Get an account by ID for administrators or the account owner.
 export async function getAccountByIdRoute(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -83,11 +127,23 @@ export async function getAccountByIdRoute(
     return getAccountByAccountId(idParam, account.id);
 }
 
+// Update an account by ID for administrators or the account owner.
 export async function updateAccount(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -114,11 +170,23 @@ export async function updateAccount(
     return updateAccountByAccountId(request, idParam, account.id, account.role);
 }
 
+// Delete an account by ID for administrators or the account owner.
 export async function deleteAccount(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -145,8 +213,20 @@ export async function deleteAccount(
     return deleteAccountByAccountId(idParam, account.id);
 }
 
+// Update the current authenticated account.
 export async function updateMe(request: Request) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -162,41 +242,65 @@ export async function updateMe(request: Request) {
     );
 }
 
+// Update the profile of the current authenticated account.
 export async function updateMyProfile(request: Request) {
-    const account = await getCurrentAccount();
-    if (!account) {
-        return getErrorResponse(
-            "UNAUTHORIZED",
-            "Authentication is required.",
-            401,
-        );
-    }
-
-    const body = await readJsonBody(request);
-    if ("response" in body) return body.response;
-    const parsed = validateNewData("profileUpdate", body.data);
-    if (!parsed.success) {
-        return getValidationErrorResponse("INVALID_PROFILE", parsed.error);
-    }
-
-    return validateAccountId(account.id, async () => {
-        const profile = await saveProfile(account.id, parsed.data);
-        if (!profile) {
+    try {
+        const account = await getCurrentAccount();
+        if (!account) {
             return getErrorResponse(
-                "ACCOUNT_NOT_FOUND",
-                "No account was found with that ID.",
-                404,
+                "UNAUTHORIZED",
+                "Authentication is required.",
+                401,
             );
         }
-        return getApiResponse(200, "Profile updated successfully.", {
-            displayName: profile.displayName,
-            preferredCity: profile.preferredCity,
+
+        const body = await readJsonBody(request);
+        if ("response" in body) return body.response;
+        const parsed = validateNewData("profileUpdate", body.data);
+        if (!parsed.success) {
+            return getValidationErrorResponse("INVALID_PROFILE", parsed.error);
+        }
+
+        return validateAccountId(account.id, async () => {
+            const profile = await saveProfile(account.id, parsed.data);
+            if (!profile) {
+                return getErrorResponse(
+                    "ACCOUNT_NOT_FOUND",
+                    "No account was found with that ID.",
+                    404,
+                );
+            }
+            revalidatePath("/dashboard");
+            revalidatePath("/profile");
+            return getApiResponse(200, "Profile updated successfully.", {
+                displayName: profile.displayName,
+                preferredCity: profile.preferredCity,
+            });
         });
-    });
+    } catch (error) {
+        console.error("Failed to update profile:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The profile could not be updated.",
+            500,
+        );
+    }
 }
 
+// Delete the current authenticated account.
 export async function deleteMe(_request: Request) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -207,10 +311,8 @@ export async function deleteMe(_request: Request) {
     return deleteAccountByAccountId(String(account.id), account.id);
 }
 
-async function getAccountByAccountId(
-    idParam: string,
-    accountId: number,
-) {
+// Get an account by ID after validating the requesting account's permissions.
+export async function getAccountByAccountId(idParam: string, accountId: number) {
     return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null) {
@@ -228,10 +330,13 @@ async function getAccountByAccountId(
                 404,
             );
         }
+        revalidatePath("/dashboard");
+        revalidatePath("/profile");
         return getApiResponse(200, "Account retrieved successfully.", account);
     });
 }
 
+// Register a new account with the default USER role.
 export async function registerAccount(request: Request) {
     const body = await readJsonBody(request);
     if ("response" in body) return body.response;
@@ -244,6 +349,8 @@ export async function registerAccount(request: Request) {
             ...parsed.data,
             role: "USER",
         });
+        revalidatePath("/login");
+        revalidatePath("/dashboard");
         return getApiResponse(201, "Account registered successfully.", account);
     } catch (error) {
         if (isDuplicateError(error)) {
@@ -274,7 +381,8 @@ export async function registerAccount(request: Request) {
     }
 }
 
-async function updateAccountByAccountId(
+// Update an account by ID after validating the requesting account's permissions.
+export async function updateAccountByAccountId(
     request: Request,
     idParam: string,
     accountId: number,
@@ -352,10 +460,8 @@ async function updateAccountByAccountId(
     });
 }
 
-async function deleteAccountByAccountId(
-    idParam: string,
-    accountId: number,
-) {
+// Delete an account by ID after validating the requesting account's permissions.
+export async function deleteAccountByAccountId(idParam: string, accountId: number) {
     return validateAccountId(accountId, async () => {
         const id = parseId(idParam);
         if (id === null) {
@@ -365,14 +471,26 @@ async function deleteAccountByAccountId(
                 400,
             );
         }
-        const deleted = await removeAccount(id);
-        if (!deleted) {
+        try {
+            const deleted = await removeAccount(id);
+            if (!deleted) {
+                return getErrorResponse(
+                    "ACCOUNT_NOT_FOUND",
+                    "No account was found with that ID.",
+                    404,
+                );
+            }
+            revalidatePath("/");
+            revalidatePath("/dashboard");
+            revalidatePath("/profile");
+            return getApiResponse(200, "Account deleted successfully.", null);
+        } catch (error) {
+            console.error("Failed to delete account:", error);
             return getErrorResponse(
-                "ACCOUNT_NOT_FOUND",
-                "No account was found with that ID.",
-                404,
+                "INTERNAL_SERVER_ERROR",
+                "The account could not be deleted.",
+                500,
             );
         }
-        return getApiResponse(200, "Account deleted successfully.", null);
     });
 }

@@ -3,8 +3,9 @@
  * /api/me/reports:
  *   get:
  *     tags: [Reports]
- *     summary: List owned reports
+ *     summary: "🔑 USER — List owned reports"
  *     description: Authentication is required and only reports owned by the signed-in account are returned.
+ *     x-required-role: USER
  *     responses:
  *       "200":
  *         description: Reports retrieved successfully.

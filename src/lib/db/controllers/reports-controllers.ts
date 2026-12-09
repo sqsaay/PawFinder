@@ -4,37 +4,48 @@ import {
     parseId,
     readJsonBody,
     getValidationErrorResponse,
-    validateAccountId           ,
+    validateAccountId,
 } from "@/lib/utils/helpers";
 import { getCurrentAccount } from "@/lib/auth/access";
-import { isValidPositiveInteger, validateNewData } from "@/lib/utils/validate";
-import { parseReportFilters } from "@/lib/reports/report-filters";
+import { connection } from "next/server";
+import { revalidatePath } from "next/cache";
+import {
+    isValidPositiveInteger,
+    validateNewData,
+} from "@/lib/utils/validate";
 import {
     getReportById as findReportById,
     getReportsCount as findReportsCount,
     getPaginatedReports as findPaginatedReports,
-    ITEMS_PER_PAGE,
     getReportsByAuthor as findReportsByAuthor,
     createReport as insertReport,
     updateReportById as replaceReport,
+    resolveOriginReport as resolveOrigin,
     deleteReportById as removeReport,
 } from "@/lib/db/models/reports-models";
+import { parseReportFilterInput } from "@/lib/utils/reports-validation";
+
+const API_DEFAULT_LIMIT = 10;
+const API_MAX_LIMIT = 100;
 
+// Get all reports with optional search, filters, and pagination.
 export async function getAllReports(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
-        const parsedFilters = parseReportFilters(searchParams);
+        const parsedFilters = parseReportFilterInput(
+            Object.fromEntries(searchParams.entries()),
+        );
         if (!parsedFilters.success) {
             return getErrorResponse(
                 "INVALID_FILTERS",
-                parsedFilters.message,
+                parsedFilters.message ?? "Invalid filters.",
                 400,
             );
         }
         const pageParam = searchParams.get("page");
         const limitParam = searchParams.get("limit");
         let page = 1;
-        let limit = ITEMS_PER_PAGE;
+        let limit = API_DEFAULT_LIMIT;
         if (pageParam !== null) {
             if (!isValidPositiveInteger(pageParam) || Number(pageParam) < 1) {
                 return getErrorResponse(
@@ -49,11 +60,11 @@ export async function getAllReports(request: Request) {
             if (
                 !isValidPositiveInteger(limitParam) ||
                 Number(limitParam) < 1 ||
-                Number(limitParam) > 50
+                Number(limitParam) > API_MAX_LIMIT
             ) {
                 return getErrorResponse(
                     "INVALID_LIMIT",
-                    "Limit must be a whole number between 1 and 50.",
+                    `Limit must be a whole number between 1 and ${API_MAX_LIMIT}.`,
                     400,
                 );
             }
@@ -114,6 +125,7 @@ export async function getAllReports(request: Request) {
     }
 }
 
+// Get a report by ID.
 export async function getReportById(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
@@ -145,8 +157,20 @@ export async function getReportById(
         );
     }
 }
+// Get all reports for the current authenticated account.
 export async function getMyReports() {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -161,8 +185,20 @@ export async function getMyReports() {
     });
 }
 
+// Create a report for the current authenticated account.
 export async function createReport(request: Request) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -174,19 +210,78 @@ export async function createReport(request: Request) {
     return validateAccountId(accountId, async () => {
         const body = await readJsonBody(request);
         if ("response" in body) return body.response;
-        const parsed = validateNewData("report", body.data);
+        let payload: unknown = body.data;
+        let originId: number | undefined;
+        if (payload && typeof payload === "object") {
+            const data = payload as Record<string, unknown>;
+            if (typeof data.originId === "number") {
+                originId = data.originId;
+            }
+            payload = { ...data };
+            delete (payload as Record<string, unknown>).originId;
+            (payload as Record<string, unknown>).originReportId =
+                originId ?? null;
+        }
+        const parsed = validateNewData("report", payload);
         if (!parsed.success)
             return getValidationErrorResponse("INVALID_REPORT", parsed.error);
+        if (originId !== undefined) {
+            if (!parseId(String(originId))) {
+                return getErrorResponse(
+                    "INVALID_REPORT_ID",
+                    "The origin report ID is invalid.",
+                    400,
+                );
+            }
+            const origin = await findReportById(originId);
+            if (
+                !origin ||
+                origin.type !== "MISSING" ||
+                origin.caseStatus !== "ACTIVE"
+            ) {
+                return getErrorResponse(
+                    "ORIGIN_REPORT_UNAVAILABLE",
+                    "Updates can only be added to active missing reports.",
+                    404,
+                );
+            }
+            if (
+                parsed.data.type !== "SPOTTED" &&
+                parsed.data.type !== "TEMPORARY_CARE"
+            ) {
+                return getErrorResponse(
+                    "INVALID_UPDATE_REPORT",
+                    "Updates must be spotted or temporary-care reports.",
+                    400,
+                );
+            }
+        }
         const report = await insertReport(accountId, parsed.data);
+        revalidatePath("/dashboard");
+        revalidatePath("/reports");
+        revalidatePath("/missing");
+        revalidatePath("/spotted");
         return getApiResponse(201, "Report created successfully.", report);
     });
 }
 
+// Update a report belonging to the current authenticated account.
 export async function updateReport(
     request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -209,22 +304,94 @@ export async function updateReport(
         const parsed = validateNewData("report", body.data);
         if (!parsed.success)
             return getValidationErrorResponse("INVALID_REPORT", parsed.error);
-        const report = await replaceReport(id, accountId, parsed.data);
+        const existing = await findReportById(id);
+        if (existing && existing.authorId !== accountId) {
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        }
+        if (!existing)
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        if (existing.authorId !== accountId) {
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        }
+        if (existing.type !== "SPOTTED" && existing.caseStatus === "RESOLVED") {
+            return getErrorResponse(
+                "REPORT_RESOLVED",
+                "Resolved reports cannot be edited or deleted.",
+                409,
+            );
+        }
+        if (existing.type !== "MISSING" && parsed.data.type === "MISSING") {
+            return getErrorResponse(
+                "INVALID_UPDATE_REPORT",
+                "Sighting and temporary-care reports cannot become missing reports.",
+                400,
+            );
+        }
+        if (
+            existing.type === "MISSING" &&
+            parsed.data.type !== "MISSING" &&
+            parsed.data.caseStatus !== "RESOLVED"
+        ) {
+            return getErrorResponse(
+                "INVALID_REPORT_TYPE",
+                "A missing origin report cannot be changed into an update report.",
+                400,
+            );
+        }
+        let report;
+        if (parsed.data.caseStatus === "RESOLVED") {
+            if (existing.type === "MISSING") {
+                report = await resolveOrigin(id, accountId);
+            } else {
+                report = await replaceReport(id, accountId, parsed.data);
+            }
+        } else {
+            report = await replaceReport(id, accountId, parsed.data);
+        }
         if (!report)
             return getErrorResponse(
                 "REPORT_NOT_FOUND",
                 "No owned report was found with that ID.",
                 404,
             );
+        revalidatePath(`/reports/${id}`);
+        revalidatePath("/dashboard");
+        revalidatePath("/reports");
+        revalidatePath("/missing");
+        revalidatePath("/spotted");
         return getApiResponse(200, "Report updated successfully.", report);
     });
 }
 
+// Delete a report belonging to the current authenticated account.
 export async function deleteReport(
     _request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const account = await getCurrentAccount();
+    await connection();
+    let account;
+    try {
+        account = await getCurrentAccount();
+    } catch (error) {
+        console.error("Account lookup failed:", error);
+        return getErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "The account could not be retrieved.",
+            500,
+        );
+    }
     if (!account) {
         return getErrorResponse(
             "UNAUTHORIZED",
@@ -242,6 +409,25 @@ export async function deleteReport(
                 "The report ID is invalid.",
                 400,
             );
+        const existing = await findReportById(id);
+        if (existing && existing.authorId !== accountId) {
+            return getErrorResponse(
+                "REPORT_NOT_FOUND",
+                "No owned report was found with that ID.",
+                404,
+            );
+        }
+        if (
+            existing &&
+            existing.type !== "SPOTTED" &&
+            existing.caseStatus === "RESOLVED"
+        ) {
+            return getErrorResponse(
+                "REPORT_RESOLVED",
+                "Resolved reports cannot be deleted.",
+                409,
+            );
+        }
         const deleted = await removeReport(id, accountId);
         if (!deleted)
             return getErrorResponse(
@@ -249,6 +435,11 @@ export async function deleteReport(
                 "No owned report was found with that ID.",
                 404,
             );
+        revalidatePath("/dashboard");
+        revalidatePath("/reports");
+        revalidatePath("/missing");
+        revalidatePath("/spotted");
+        revalidatePath(`/reports/${id}`);
         return getApiResponse(200, "Report deleted successfully.", null);
     });
 }

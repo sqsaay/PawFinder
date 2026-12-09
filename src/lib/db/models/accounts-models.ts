@@ -7,16 +7,15 @@ import {
     updateAccountSchema,
 } from "@/lib/db/models/schemas/accounts-schemas";
 import type {
-    CredentialAccount,
+    AccountCredentials,
     ExistingAccount,
-    NewAccountInput,
-    ProfileUpdateInput,
-    UpdateAccountInput,
-} from "@/types/accounts-types";
+    NewAccount,
+    AccountProfileUpdate,
+    AccountUpdate,
+} from "@/lib/db/interfaces/accounts";
 import bcrypt from "bcryptjs";
 
-// Retrieve an account by its ID, returning null if no account is found.
-// Example use is to fetch an account by ID before returning it from an API.
+// GET account BY ID
 export async function getAccountById(
     id: number,
 ): Promise<ExistingAccount | null> {
@@ -32,8 +31,7 @@ export async function getAccountById(
     return existingAccountSchema.parse(rows[0]);
 }
 
-// Retrieve an account by its email, returning null if no account is found.
-// Example use is to fetch an account by email before checking its password.
+// GET account BY EMAIL
 export async function getAccountByEmail(
     email: string,
 ): Promise<ExistingAccount | null> {
@@ -49,6 +47,7 @@ export async function getAccountByEmail(
     return existingAccountSchema.parse(rows[0]);
 }
 
+// GET ALL accounts
 export async function getAccounts(): Promise<ExistingAccount[]> {
     const sql = getDatabase();
     const rows = await sql`
@@ -61,10 +60,52 @@ export async function getAccounts(): Promise<ExistingAccount[]> {
     return existingAccountSchema.array().parse(rows);
 }
 
-// Create a new account, hashing its password before inserting it into the database.
-// Example use is to create an account from validated registration data.
+// GET paginated accounts for the administrator dashboard.
+// Example use is in the admin users table with search and role filters.
+export async function getPaginatedAccounts(
+    query = "",
+    role: "ALL" | "USER" | "ADMIN" = "ALL",
+    page = 1,
+    limit = 10,
+): Promise<ExistingAccount[]> {
+    const sql = getDatabase();
+    const normalizedQuery = query.trim();
+    const roleFilter = role === "ALL" ? null : role;
+    const offset = (page - 1) * limit;
+    const rows = await sql`
+        SELECT a.id, a.email, a.username, a.displayname AS "displayName",
+            a.preferredcity AS "preferredCity", a.role,
+            a.createdat AS "createdAt"
+        FROM "Account" a
+        WHERE position(lower(${normalizedQuery}) in lower(concat_ws(' ', a.email, a.username, a.displayname, a.role::text))) > 0
+            AND (${roleFilter}::text IS NULL OR a.role = ${roleFilter})
+        ORDER BY a.createdat DESC, a.id DESC
+        LIMIT ${limit} OFFSET ${offset}
+    `;
+    return existingAccountSchema.array().parse(rows);
+}
+
+// GET the account total for the administrator dashboard.
+// Example use is when calculating account table pagination.
+export async function getAccountsCount(
+    query = "",
+    role: "ALL" | "USER" | "ADMIN" = "ALL",
+): Promise<number> {
+    const sql = getDatabase();
+    const normalizedQuery = query.trim();
+    const roleFilter = role === "ALL" ? null : role;
+    const rows = await sql`
+        SELECT count(*)::integer AS count
+        FROM "Account" a
+        WHERE position(lower(${normalizedQuery}) in lower(concat_ws(' ', a.email, a.username, a.displayname, a.role::text))) > 0
+            AND (${roleFilter}::text IS NULL OR a.role = ${roleFilter})
+    `;
+    return Number(rows[0].count);
+}
+
+// CREATE account
 export async function createAccount(
-    account: NewAccountInput,
+    account: NewAccount,
 ): Promise<ExistingAccount> {
     const parsed = newAccountSchema.parse(account);
     const passwordHash = await bcrypt.hash(parsed.password, 12);
@@ -81,11 +122,10 @@ export async function createAccount(
     return created;
 }
 
-// Update an existing account, hashing a new password if one is provided.
-// Example use is to update account data from a validated profile form.
+// UPDATE account BY ID
 export async function updateAccount(
     id: number,
-    account: UpdateAccountInput,
+    account: AccountUpdate,
 ): Promise<ExistingAccount | null> {
     const parsed = updateAccountSchema.parse(account);
     const sql = getDatabase();
@@ -122,9 +162,10 @@ export async function updateAccount(
     return getAccountById(id);
 }
 
+// UPDATE account PROFILE BY ID
 export async function updateAccountProfile(
     id: number,
-    profile: ProfileUpdateInput,
+    profile: AccountProfileUpdate,
 ): Promise<ExistingAccount | null> {
     const parsed = profileUpdateSchema.parse(profile);
     const sql = getDatabase();
@@ -147,8 +188,7 @@ export async function updateAccountProfile(
     return getAccountById(id);
 }
 
-// Delete an account by its ID, returning true if an account was deleted.
-// Example use is to delete an account after confirming the user is authorized to do so.
+// DELETE account BY ID
 export async function deleteAccount(id: number): Promise<boolean> {
     const sql = getDatabase();
     const rows = await sql`
@@ -157,11 +197,10 @@ export async function deleteAccount(id: number): Promise<boolean> {
     return rows.length > 0;
 }
 
-// Retrieve an account by its email or username, including its password hash.
-// Example use is to fetch an account by email or username before verifying its password.
+// GET account BY IDENTIFIER
 export async function getAccountByIdentifier(
     identifier: string,
-): Promise<CredentialAccount | null> {
+): Promise<AccountCredentials | null> {
     const sql = getDatabase();
     const rows = await sql`
         SELECT a.id, a.email, a.username, a.displayname AS "displayName",

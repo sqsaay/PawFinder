@@ -4,7 +4,8 @@ import {
     inboxConversationRowSchema,
     newConversationSchema,
 } from "@/lib/db/models/schemas/conversations-schemas";
-import type { ExistingConversation, InboxConversation } from "@/types/conversations-types";
+import type { ExistingConversation, InboxConversation } from "@/lib/db/interfaces/conversations";
+
 // GET ALL conversations
 export async function getAllConversations(
     accountId: number,

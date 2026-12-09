@@ -2,7 +2,7 @@ import type {
     ApiFieldError,
     ApiResponse,
     ApiResponseError,
-} from "@/types/api-responses-types";
+} from "@/lib/db/interfaces/api-responses";
 import { isValidPositiveInteger } from "@/lib/utils/validate";
 
 // Extract a string value from FormData.
@@ -149,5 +149,12 @@ export async function validateAccountId(
             500,
         );
     }
+}
+
+export function firstSearchParam(
+    value: string | string[] | undefined,
+): string | undefined {
+    if (Array.isArray(value)) return value[0];
+    return value;
 }
 
