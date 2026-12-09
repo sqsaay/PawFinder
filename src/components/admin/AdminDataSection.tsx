@@ -12,6 +12,7 @@ import AdminReportsTable from "./AdminReportsTable";
 import AdminDataPagination from "./AdminDataPagination";
 import AdminDataSearchFilter from "./AdminDataSearchFilter";
 import SectionLoading from "@/components/ui/SectionLoading";
+import Link from "next/link";
 
 async function AdminRecords({
     section,
@@ -31,10 +32,20 @@ async function AdminRecords({
     limit: number;
 }) {
     if (section === "users") {
-        let usersData = await getAdminAccountsAction({ query, role, page, limit });
+        let usersData = await getAdminAccountsAction({
+            query,
+            role,
+            page,
+            limit,
+        });
         if (page > usersData.totalPages) {
             page = usersData.totalPages;
-            usersData = await getAdminAccountsAction({ query, role, page, limit });
+            usersData = await getAdminAccountsAction({
+                query,
+                role,
+                page,
+                limit,
+            });
         }
         return (
             <>
@@ -89,7 +100,9 @@ async function AdminRecords({
     );
 }
 
-export default async function AdminDataSection({ searchParams }: AdminPageProps) {
+export default async function AdminDataSection({
+    searchParams,
+}: AdminPageProps) {
     await connection();
     const account = await getCurrentAccount();
     if (!account || !canManageAccounts(account.role)) notFound();
@@ -142,25 +155,32 @@ export default async function AdminDataSection({ searchParams }: AdminPageProps)
 
     return (
         <>
-            <nav aria-label="Admin data sections" className="flex gap-2 border-b border-border">
-                <a
+            <nav
+                aria-label="Admin data sections"
+                className="flex w-fit gap-2 rounded-full border border-border bg-white/80 p-1"
+            >
+                <Link
                     href="/admin?section=users"
                     aria-current={section === "users" ? "page" : undefined}
-                    className={section === "users"
-                        ? "border-b-2 border-brand px-4 py-3 text-sm font-semibold text-brand"
-                        : "border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-muted"}
+                    className={
+                        section === "users"
+                            ? "rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-white"
+                            : "rounded-full px-4 py-2 text-sm font-semibold text-muted hover:text-foreground"
+                    }
                 >
-                    Users
-                </a>
-                <a
+                    users
+                </Link>
+                <Link
                     href="/admin?section=reports"
                     aria-current={section === "reports" ? "page" : undefined}
-                    className={section === "reports"
-                        ? "border-b-2 border-brand px-4 py-3 text-sm font-semibold text-brand"
-                        : "border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-muted"}
+                    className={
+                        section === "reports"
+                            ? "rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-white"
+                            : "rounded-full px-4 py-2 text-sm font-semibold text-muted hover:text-foreground"
+                    }
                 >
-                    Reports
-                </a>
+                    reports
+                </Link>
             </nav>
             <AdminDataSearchFilter
                 section={section}
@@ -169,7 +189,9 @@ export default async function AdminDataSection({ searchParams }: AdminPageProps)
                 reportType={reportType}
                 caseStatus={caseStatus}
             />
-            <Suspense fallback={<SectionLoading label="Loading admin data..." />}>
+            <Suspense
+                fallback={<SectionLoading label="Loading admin data..." />}
+            >
                 <AdminRecords
                     section={section}
                     query={query}
