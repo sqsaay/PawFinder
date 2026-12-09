@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { registerFormAction } from "@/lib/actions/accounts-actions";
+import { BuddyCornerDock } from "@/components/branding/CardChrome";
 
 export default function RegisterForm() {
     const [errorMessage, formAction, isPending] = useActionState(
@@ -10,14 +11,11 @@ export default function RegisterForm() {
     );
 
     return (
-        <form
-            action={formAction}
-            className="mt-6 space-y-5"
-        >
+        <form action={formAction} className="mt-5 space-y-3.5 px-6 sm:px-8">
             <div>
                 <label
                     htmlFor="register-name"
-                    className="mb-1.5 block text-sm font-semibold text-foreground"
+                    className="mb-1 block text-xs font-semibold tracking-wide text-muted"
                 >
                     Name
                 </label>
@@ -26,7 +24,7 @@ export default function RegisterForm() {
                     name="name"
                     type="text"
                     autoComplete="name"
-                    className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    className="paw-field"
                     placeholder="Your name"
                     required
                 />
@@ -34,7 +32,7 @@ export default function RegisterForm() {
             <div>
                 <label
                     htmlFor="register-username"
-                    className="mb-1.5 block text-sm font-semibold text-foreground"
+                    className="mb-1 block text-xs font-semibold tracking-wide text-muted"
                 >
                     Username
                 </label>
@@ -43,7 +41,7 @@ export default function RegisterForm() {
                     name="username"
                     type="text"
                     autoComplete="username"
-                    className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    className="paw-field"
                     placeholder="Choose a username"
                     required
                 />
@@ -51,7 +49,7 @@ export default function RegisterForm() {
             <div>
                 <label
                     htmlFor="register-email"
-                    className="mb-1.5 block text-sm font-semibold text-foreground"
+                    className="mb-1 block text-xs font-semibold tracking-wide text-muted"
                 >
                     Email address
                 </label>
@@ -60,7 +58,7 @@ export default function RegisterForm() {
                     name="email"
                     type="email"
                     autoComplete="email"
-                    className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    className="paw-field"
                     placeholder="you@example.com"
                     required
                 />
@@ -68,7 +66,7 @@ export default function RegisterForm() {
             <div>
                 <label
                     htmlFor="register-password"
-                    className="mb-1.5 block text-sm font-semibold text-foreground"
+                    className="mb-1 block text-xs font-semibold tracking-wide text-muted"
                 >
                     Password
                 </label>
@@ -77,7 +75,7 @@ export default function RegisterForm() {
                     name="password"
                     type="password"
                     autoComplete="new-password"
-                    className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    className="paw-field"
                     placeholder="Create a password"
                     minLength={8}
                     maxLength={128}
@@ -87,18 +85,18 @@ export default function RegisterForm() {
             {errorMessage && (
                 <p
                     role="alert"
-                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                    className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
                 >
                     {errorMessage}
                 </p>
             )}
-            <button
+            <BuddyCornerDock
                 type="submit"
-                aria-disabled={isPending}
-                className="min-h-11 w-full rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-            >
-                Create account
-            </button>
+                label={isPending ? "creating account" : "create account"}
+                disabled={isPending}
+                backHref="/login"
+                backLabel="Back to sign in"
+            />
         </form>
     );
 }

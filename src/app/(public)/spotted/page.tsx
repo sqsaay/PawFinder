@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import PublicReportListing from "@/components/reports/PublicReportListing";
 import SectionLoading from "@/components/ui/SectionLoading";
-import PawIcon from "@/components/branding/PawIcon";
+import { BuddyPillHeading } from "@/components/branding/CardChrome";
 import type { SpottedPageProps } from "@/lib/db/interfaces/reports";
 
 export const metadata: Metadata = {
@@ -16,20 +16,19 @@ export const instant = false;
 export default function SpottedPetsPage({ searchParams }: SpottedPageProps) {
     return (
         <section className="space-y-8">
-            <header className="max-w-3xl space-y-3">
-                <p className="paw-eyebrow">
-                    <PawIcon className="h-4 w-4" />
-                    Community reports
-                </p>
-                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-                    Spotted &amp; in temporary care
-                </h1>
+            <header className="max-w-3xl space-y-3 pl-4 sm:pl-6">
+                <BuddyPillHeading as="h1">
+                    <span>spotted &amp; in care</span>
+                </BuddyPillHeading>
                 <p className="max-w-2xl text-base leading-7 text-muted">
-                    Browse animals who have been spotted or are currently in temporary care.
+                    browse animals who have been spotted or are currently in
+                    temporary care.
                 </p>
             </header>
             <Suspense
-                fallback={<SectionLoading label="Loading spotted pet reports..." />}
+                fallback={
+                    <SectionLoading label="Loading spotted pet reports..." />
+                }
             >
                 <PublicReportListing
                     section="spotted"

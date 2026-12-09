@@ -2,21 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type {
-    InboxConversation,
-} from "@/lib/db/interfaces/conversations";
+import type { InboxConversation } from "@/lib/db/interfaces/conversations";
 import type { ConversationInboxState } from "@/lib/db/types/conversations-types";
 import type { ReactNode } from "react";
 import { getConversationsAction } from "@/lib/actions/conversations-actions";
 import MessageThread from "./MessageThread";
 import SectionLoading from "@/components/ui/SectionLoading";
-
+import { ScarfDogPrompt } from "@/components/branding/BuddyMascots";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
-const focus = "focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
+const focus =
+    "focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
 
 export default function ConversationList({ activeId }: { activeId?: number }) {
-    const [inbox, setInbox] = useState<ConversationInboxState>({ status: "loading" });
+    const [inbox, setInbox] = useState<ConversationInboxState>({
+        status: "loading",
+    });
     const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
@@ -50,8 +51,7 @@ export default function ConversationList({ activeId }: { activeId?: number }) {
         setAttempt((previous) => previous + 1);
     }
 
-    let feedbackStatusText =
-        "We couldn't load your conversations.";
+    let feedbackStatusText = "We couldn't load your conversations.";
     if (inbox.status === "unavailable") {
         feedbackStatusText = "Messaging is temporarily unavailable.";
     }
@@ -61,17 +61,35 @@ export default function ConversationList({ activeId }: { activeId?: number }) {
                 <SectionLoading label="Loading conversations..." />
             )}
             {inbox.status === "ready" && conversations.length === 0 && (
-                <p role="status">No conversations yet.</p>
+                <div className="buddy-card-warm flex flex-col items-center gap-3 p-5 text-center">
+                    <ScarfDogPrompt className="h-24 w-24" />
+                    <div>
+                        <p role="status" className="font-bold text-foreground">
+                            no messages yet.
+                        </p>
+                        <p className="mt-1 text-sm leading-6 text-muted">
+                            conversations with report authors and responders
+                            will show up here.
+                        </p>
+                    </div>
+                </div>
             )}
             {inbox.status === "signed-out" && (
-                <Link href="/login" className={`font-semibold text-brand underline ${focus}`}>
+                <Link
+                    href="/login"
+                    className={`font-semibold text-brand underline ${focus}`}
+                >
                     Sign in to view your conversations
                 </Link>
             )}
             {(inbox.status === "unavailable" || inbox.status === "error") && (
                 <>
                     <p role="status">{feedbackStatusText}</p>
-                    <button type="button" onClick={retry} className={`min-h-11 font-semibold text-brand underline ${focus}`}>
+                    <button
+                        type="button"
+                        onClick={retry}
+                        className={`min-h-11 font-semibold text-brand underline ${focus}`}
+                    >
                         Try again
                     </button>
                 </>
@@ -110,7 +128,9 @@ export default function ConversationList({ activeId }: { activeId?: number }) {
                                     className="mt-1 block text-xs text-muted"
                                     dateTime={conversation.createdAt}
                                 >
-                                    {dateFormat.format(new Date(conversation.createdAt))}
+                                    {dateFormat.format(
+                                        new Date(conversation.createdAt),
+                                    )}
                                 </time>
                             </Link>
                         </li>
@@ -127,7 +147,9 @@ export default function ConversationList({ activeId }: { activeId?: number }) {
     if (selected) {
         let threadPane: ReactNode = feedback;
         if (active) {
-            threadPane = <MessageThread key={active.id} conversation={active} />;
+            threadPane = (
+                <MessageThread key={active.id} conversation={active} />
+            );
         } else if (inbox.status === "ready") {
             threadPane = (
                 <p role="status" className="p-5 text-sm text-muted">
@@ -170,12 +192,19 @@ export default function ConversationList({ activeId }: { activeId?: number }) {
     }
 
     return (
-        <section className="min-h-[65vh] overflow-hidden rounded-2xl border border-border bg-surface shadow-sm md:grid md:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)]">
-            <aside aria-label="Inbox" className={`${selected ? "hidden md:block" : ""} md:border-r md:border-border`}>
-                <h1 className="border-b border-border px-5 py-4 text-xl font-bold">Inbox</h1>
+        <section className="buddy-card min-h-[65vh] overflow-hidden md:grid md:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)]">
+            <aside
+                aria-label="Inbox"
+                className={`${selected ? "hidden md:block" : ""} md:border-r md:border-border`}
+            >
+                <h1 className="border-b border-border px-5 py-4 text-xl font-bold">
+                    inbox
+                </h1>
                 {conversationAside}
             </aside>
-            <div className={`${selected ? "flex" : "hidden md:flex"} min-w-0 flex-col`}>
+            <div
+                className={`${selected ? "flex" : "hidden md:flex"} min-w-0 flex-col`}
+            >
                 {mainPane}
             </div>
         </section>
