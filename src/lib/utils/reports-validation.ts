@@ -69,7 +69,9 @@ export function parseReportFilterInput(
     const caseStatusValue = getValue(params, "caseStatus");
     let caseStatus: "ACTIVE" | "RESOLVED" | undefined;
     if (!caseStatusValue) {
-        caseStatus = "ACTIVE";
+        if (fixedSection === "missing") {
+            caseStatus = "ACTIVE";
+        }
     } else if (caseStatusValue !== "ALL") {
         if (caseStatusValue !== "ACTIVE" && caseStatusValue !== "RESOLVED") {
             return { success: false, message: "Invalid case status." };

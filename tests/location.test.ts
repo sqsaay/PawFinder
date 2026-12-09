@@ -13,6 +13,16 @@ describe("Location search API", () => {
 
         const unsupportedMethod = await api("GET", "/api/location-search");
         expect(unsupportedMethod.response.status).toBe(405);
+
+        const unsupportedMedia = await fetch(
+            `${process.env.API_TEST_URL}/api/location-search`,
+            {
+                method: "POST",
+                headers: { "content-type": "text/plain" },
+                body: "{}",
+            },
+        );
+        expect(unsupportedMedia.status).toBe(415);
     });
 
     it("returns results or a documented unconfigured response", async () => {

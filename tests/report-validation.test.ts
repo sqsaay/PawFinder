@@ -83,6 +83,36 @@ describe("Report validation", () => {
         });
     });
 
+    it("does not default API-wide report listings to active reports", () => {
+        expect(
+            parseReportFilterInput(
+                new URLSearchParams({
+                    city: "Provo",
+                }),
+            ),
+        ).toEqual({
+            success: true,
+            filters: {
+                city: "Provo",
+            },
+        });
+
+        expect(
+            parseReportFilterInput(
+                new URLSearchParams({
+                    section: "missing",
+                }),
+                "missing",
+            ),
+        ).toEqual({
+            success: true,
+            filters: {
+                section: "missing",
+                caseStatus: "ACTIVE",
+            },
+        });
+    });
+
     it("rejects invalid filter sections, lengths, dates, and ranges", () => {
         expect(
             parseReportFilterInput({ section: "unknown" }).success,

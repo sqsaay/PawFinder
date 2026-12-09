@@ -109,10 +109,11 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 50,
-              "default": 6
+              "maximum": 100,
+              "default": 10
             },
-            "example": 6
+            "description": "Reports per page. Defaults to 10; request up to 100.",
+            "example": 10
           }
         ],
         "responses": {

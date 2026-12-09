@@ -17,7 +17,6 @@ import {
     getReportById as findReportById,
     getReportsCount as findReportsCount,
     getPaginatedReports as findPaginatedReports,
-    ITEMS_PER_PAGE,
     getReportsByAuthor as findReportsByAuthor,
     createReport as insertReport,
     updateReportById as replaceReport,
@@ -25,6 +24,9 @@ import {
     deleteReportById as removeReport,
 } from "@/lib/db/models/reports-models";
 import { parseReportFilterInput } from "@/lib/utils/reports-validation";
+
+const API_DEFAULT_LIMIT = 10;
+const API_MAX_LIMIT = 100;
 
 // Get all reports with optional search, filters, and pagination.
 export async function getAllReports(request: Request) {
@@ -43,7 +45,7 @@ export async function getAllReports(request: Request) {
         const pageParam = searchParams.get("page");
         const limitParam = searchParams.get("limit");
         let page = 1;
-        let limit = ITEMS_PER_PAGE;
+        let limit = API_DEFAULT_LIMIT;
         if (pageParam !== null) {
             if (!isValidPositiveInteger(pageParam) || Number(pageParam) < 1) {
                 return getErrorResponse(
@@ -58,11 +60,11 @@ export async function getAllReports(request: Request) {
             if (
                 !isValidPositiveInteger(limitParam) ||
                 Number(limitParam) < 1 ||
-                Number(limitParam) > 50
+                Number(limitParam) > API_MAX_LIMIT
             ) {
                 return getErrorResponse(
                     "INVALID_LIMIT",
-                    "Limit must be a whole number between 1 and 50.",
+                    `Limit must be a whole number between 1 and ${API_MAX_LIMIT}.`,
                     400,
                 );
             }

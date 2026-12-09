@@ -328,9 +328,10 @@
  *         schema:
  *           type: integer
  *           minimum: 1
- *           maximum: 50
- *           default: 6
- *         example: 6
+ *           maximum: 100
+ *           default: 10
+ *         description: Reports per page. Defaults to 10; request up to 100.
+ *         example: 10
  *     responses:
  *       "200":
  *         description: Reports and pagination, sorted by occurrence date descending.

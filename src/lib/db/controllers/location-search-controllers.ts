@@ -14,6 +14,19 @@ let nextRequestAt = 0;
 // Search public map locations for report location fields.
 // Example use is in the report form location picker.
 export async function searchLocations(request: Request) {
+    const contentType = request.headers
+        .get("content-type")
+        ?.split(";")[0]
+        .trim()
+        .toLowerCase();
+    if (contentType !== "application/json") {
+        return Response.json(
+            {
+                error: "Expected application/json.",
+            },
+            { status: 415 },
+        );
+    }
     const body = await request.json().catch(() => null);
     let query = "";
     if (typeof body?.query === "string") {

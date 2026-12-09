@@ -56,12 +56,23 @@ describe("Report API", () => {
         expect(list.response.status).toBe(200);
         expect(Array.isArray(list.data.data.reports)).toBe(true);
 
+        const withoutSection = await api(
+            "GET",
+            "/api/reports?limit=100",
+        );
+        expect(withoutSection.response.status).toBe(200);
+        expect(list.data.data.pagination.limit).toBe(10);
+        expect(withoutSection.data.data.pagination.limit).toBe(100);
+        expect(
+            withoutSection.data.data.filters.caseStatus,
+        ).toBeUndefined();
+
         for (const route of [
             "/api/reports/0",
             "/api/reports/not-an-id",
             "/api/reports/2147483648",
             "/api/reports?page=0",
-            "/api/reports?limit=51",
+            "/api/reports?limit=101",
         ]) {
             const invalid = await api("GET", route);
             expect(invalid.response.status).toBe(400);
