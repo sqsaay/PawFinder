@@ -9,7 +9,11 @@ import {
 import { parseReportFilters } from "@/lib/reports/report-filters";
 import type { ReportFilters, ReportSection } from "@/types/reports-types";
 import PawIcon from "@/components/branding/PawIcon";
-import PetIllustration from "@/components/branding/PetIllustration";
+import { FriendlyDogBurrow } from "@/components/branding/BuddyMascots";
+import {
+    BuddyCornerDock,
+    BuddyPillHeading,
+} from "@/components/branding/CardChrome";
 import ReportCard from "./report-card";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -51,25 +55,27 @@ function ReportFiltersForm({
     const action = section === "missing" ? "/missing" : "/spotted";
 
     return (
-        <form action={action} method="get" className="paw-panel p-5 sm:p-6">
-            <div className="mb-5 flex items-start gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+        <form action={action} method="get" className="buddy-card pt-6">
+            <div className="mb-5 flex items-start gap-3 px-6 sm:px-8">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-brand shadow-sm ring-1 ring-teal-700/10">
                     <PawIcon className="h-6 w-6" />
                 </span>
                 <div>
-                    <h2 className="text-lg font-bold">Find nearby reports</h2>
+                    <h2 className="text-lg font-bold text-foreground">
+                        find nearby reports
+                    </h2>
                     <p className="mt-1 text-sm text-muted">
-                        Narrow results by location, pet, status, or date.
+                        narrow results by location, pet, status, or date.
                     </p>
                 </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 px-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-3">
                 <div>
                     <label
                         htmlFor={`${section}-city`}
-                        className="mb-1.5 block text-sm font-semibold"
+                        className="mb-1.5 block text-xs font-semibold tracking-wide text-muted"
                     >
-                        City
+                        city
                     </label>
                     <input
                         id={`${section}-city`}
@@ -78,7 +84,7 @@ function ReportFiltersForm({
                         list={`${section}-cities`}
                         defaultValue={filters.city ?? ""}
                         maxLength={120}
-                        placeholder="All locations"
+                        placeholder="all locations"
                         className="paw-field"
                     />
                     <datalist id={`${section}-cities`}>
@@ -87,15 +93,15 @@ function ReportFiltersForm({
                         ))}
                     </datalist>
                     <p className="mt-1 text-xs text-muted">
-                        Choose a suggestion or leave blank for all locations.
+                        choose a suggestion or leave blank for all locations.
                     </p>
                 </div>
                 <div>
                     <label
                         htmlFor={`${section}-species`}
-                        className="mb-1.5 block text-sm font-semibold"
+                        className="mb-1.5 block text-xs font-semibold tracking-wide text-muted"
                     >
-                        Species
+                        species
                     </label>
                     <select
                         id={`${section}-species`}
@@ -114,9 +120,9 @@ function ReportFiltersForm({
                 <div>
                     <label
                         htmlFor={`${section}-status`}
-                        className="mb-1.5 block text-sm font-semibold"
+                        className="mb-1.5 block text-xs font-semibold tracking-wide text-muted"
                     >
-                        Case status
+                        case status
                     </label>
                     <select
                         id={`${section}-status`}
@@ -132,9 +138,9 @@ function ReportFiltersForm({
                 <div>
                     <label
                         htmlFor={`${section}-date-from`}
-                        className="mb-1.5 block text-sm font-semibold"
+                        className="mb-1.5 block text-xs font-semibold tracking-wide text-muted"
                     >
-                        Date from
+                        date from
                     </label>
                     <input
                         id={`${section}-date-from`}
@@ -148,9 +154,9 @@ function ReportFiltersForm({
                 <div>
                     <label
                         htmlFor={`${section}-date-to`}
-                        className="mb-1.5 block text-sm font-semibold"
+                        className="mb-1.5 block text-xs font-semibold tracking-wide text-muted"
                     >
-                        Date to
+                        date to
                     </label>
                     <input
                         id={`${section}-date-to`}
@@ -162,20 +168,18 @@ function ReportFiltersForm({
                     />
                 </div>
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button
-                    type="submit"
-                    className="paw-button-primary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                >
-                    Apply filters
-                </button>
-                <Link
-                    href={action}
-                    className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                >
-                    Clear filters
-                </Link>
-            </div>
+            <BuddyCornerDock
+                type="submit"
+                label="apply filters"
+                leftSlot={
+                    <Link
+                        href={action}
+                        className="text-xs font-semibold text-muted underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                        clear filters
+                    </Link>
+                }
+            />
         </form>
     );
 }
@@ -208,22 +212,21 @@ export default async function PublicReportListing({
         ? await getPaginatedReports("", page, ITEMS_PER_PAGE, filters)
         : [];
     const title =
-        section === "missing" ? "Missing pets" : "Spotted & in temporary care";
+        section === "missing" ? "missing pets" : "spotted & in care";
 
     return (
         <section className="space-y-8">
-            <header className="max-w-3xl space-y-3">
-                <p className="paw-eyebrow">
-                    <PawIcon className="h-4 w-4" />
-                    Community reports
-                </p>
-                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+            <header className="max-w-3xl space-y-3 pl-4 sm:pl-6">
+                <BuddyPillHeading
+                    as="h1"
+                    tone={section === "missing" ? "alert" : "brand"}
+                >
                     {title}
-                </h1>
+                </BuddyPillHeading>
                 <p className="max-w-2xl text-base leading-7 text-muted">
                     {section === "missing"
-                        ? "Browse active and resolved reports for pets who have gone missing."
-                        : "Browse animals who have been spotted or are currently in temporary care."}
+                        ? "browse active and resolved reports for pets who have gone missing."
+                        : "browse animals who have been spotted or are currently in temporary care."}
                 </p>
             </header>
 
@@ -246,8 +249,8 @@ export default async function PublicReportListing({
             {parsedFilters.success && (
                 <>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h2 className="text-xl font-bold tracking-tight">
-                            Recent reports
+                        <h2 className="text-xl font-bold tracking-tight text-foreground">
+                            recent reports
                         </h2>
                         <p
                             className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-muted shadow-sm ring-1 ring-border"
@@ -268,24 +271,24 @@ export default async function PublicReportListing({
                             ))}
                         </div>
                     ) : (
-                        <div className="paw-panel-soft flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:p-8 sm:text-left">
-                            <PetIllustration className="w-36 shrink-0" />
-                            <div>
-                                <h2 className="text-xl font-bold">
-                                    No matching reports
-                                </h2>
-                                <p className="mt-2 max-w-md text-sm leading-6 text-muted">
-                                    Try changing your filters, or take a look
-                                    across all locations. Your next clue could
-                                    be just around the corner.
-                                </p>
-                                <Link
-                                    href={pagePath}
-                                    className="paw-button-primary mt-4 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                                >
-                                    Clear filters
-                                </Link>
+                        <div className="buddy-card-warm pt-7 text-center sm:text-left">
+                            <div className="flex flex-col items-center gap-6 px-6 sm:flex-row sm:px-8">
+                                <FriendlyDogBurrow className="h-36 w-36 shrink-0" />
+                                <div>
+                                    <h2 className="text-2xl font-bold text-foreground">
+                                        no matching reports.
+                                    </h2>
+                                    <p className="mt-2 max-w-md text-sm leading-6 text-muted">
+                                        try changing your filters, or take a
+                                        look across all locations. your next
+                                        clue could be just around the corner.
+                                    </p>
+                                </div>
                             </div>
+                            <BuddyCornerDock
+                                href={pagePath}
+                                label="clear filters"
+                            />
                         </div>
                     )}
                     {totalPages > 1 && (

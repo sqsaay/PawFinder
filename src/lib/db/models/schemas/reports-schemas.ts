@@ -26,12 +26,23 @@ export const newReportSchema = z.strictObject({
     city: z.string().trim().min(1),
 });
 
+const dbCoordinate = (min: number, max: number) =>
+    z.preprocess(
+        (value) =>
+            typeof value === "string" && value.trim() !== ""
+                ? Number(value)
+                : value,
+        z.number().finite().min(min).max(max),
+    );
+
 // This schema validates report rows returned from the database.
 // This schema is used to validate report data retrieved from the database.
 // Example use would be validating query results before returning them from a report model.
 export const existingReportSchema = newReportSchema.extend({
     id: z.number().int().positive(),
     authorId: z.number().int().positive(),
+    latitude: dbCoordinate(-90, 90),
+    longitude: dbCoordinate(-180, 180),
     occurredAt: z.coerce.date().transform((date) => date.toISOString()),
     createdAt: z.coerce.date().transform((date) => date.toISOString()),
     updatedAt: z.coerce.date().transform((date) => date.toISOString()),

@@ -1,76 +1,114 @@
 import Link from "next/link";
+import { YarnCatIllustration } from "@/components/branding/BuddyMascots";
+import {
+    BuddyBrandMark,
+    BuddyCornerDock,
+    BuddyStepDots,
+} from "@/components/branding/CardChrome";
 
 export default function LoginPage() {
     return (
         <section
             aria-labelledby="login-title"
-            className="paw-panel w-full p-6 sm:p-9"
+            className="buddy-card w-full pt-7"
         >
-            <p className="paw-eyebrow">Welcome back</p>
-            <h1
-                id="login-title"
-                className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
-            >
-                Sign in to PawFinder
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-muted">
-                Sign in to manage your reports and messages.
-            </p>
+            <div className="flex justify-center px-6">
+                <BuddyBrandMark />
+            </div>
+
+            {/* Signature opposite edge-docked pills */}
+            <div className="mt-6 flex flex-col gap-3">
+                <div className="flex justify-start">
+                    <span className="buddy-edge-pill-left" aria-current="page">
+                        sign in
+                    </span>
+                </div>
+                <div className="flex justify-end">
+                    <Link href="/register" className="buddy-edge-pill-right">
+                        sign up
+                    </Link>
+                </div>
+            </div>
+
+            <div className="mt-3 flex justify-center px-6">
+                <YarnCatIllustration className="h-32 w-48 sm:h-36 sm:w-52" />
+            </div>
+
+            <div className="px-6 text-center sm:px-8">
+                <h1
+                    id="login-title"
+                    className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+                >
+                    hi human.
+                </h1>
+                <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted">
+                    sign in to manage your reports and neighborhood messages.
+                </p>
+                <BuddyStepDots total={3} active={1} className="mt-4" />
+            </div>
 
             <div
                 aria-describedby="auth-preview-note"
-                className="mt-6 space-y-5"
+                className="mt-5 space-y-3.5 px-6 sm:px-8"
             >
                 <div>
                     <label
                         htmlFor="login-email"
-                        className="mb-1.5 block text-sm font-semibold text-foreground"
+                        className="mb-1 block text-xs font-semibold tracking-wide text-muted"
                     >
-                        Email address
+                        email address
                     </label>
                     <input
                         id="login-email"
                         name="email"
                         type="email"
                         autoComplete="email"
-                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        className="paw-field"
                         placeholder="you@example.com"
                     />
                 </div>
                 <div>
                     <label
                         htmlFor="login-password"
-                        className="mb-1.5 block text-sm font-semibold text-foreground"
+                        className="mb-1 block text-xs font-semibold tracking-wide text-muted"
                     >
-                        Password
+                        password
                     </label>
                     <input
                         id="login-password"
                         name="password"
                         type="password"
                         autoComplete="current-password"
-                        className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                        placeholder="Enter your password"
+                        className="paw-field"
+                        placeholder="enter your password"
                     />
                 </div>
-                <button
-                    type="button"
-                    disabled
-                    className="min-h-11 w-full cursor-not-allowed rounded-lg bg-brand px-4 py-2.5 font-semibold text-white opacity-60"
+                <p
+                    id="auth-preview-note"
+                    className="text-center text-xs text-muted"
                 >
-                    Sign in
-                </button>
+                    Sign-in is currently a preview while account access is
+                    connected.{" "}
+                    <Link
+                        href="/register"
+                        className="font-semibold text-brand underline-offset-4 hover:underline"
+                    >
+                        create an account
+                    </Link>
+                </p>
             </div>
 
-            <p className="mt-6 text-center text-sm text-muted">
-                New to PawFinder?{" "}
-                <Link
-                    href="/register"
-                    className="font-semibold text-brand underline-offset-4 hover:underline"
-                >
-                    Create an account
-                </Link>
-            </p>
+            <BuddyCornerDock
+                label="continue"
+                disabled
+                backHref="/"
+                backLabel="Back to home"
+                leftSlot={
+                    <span className="text-xs font-medium text-muted">
+                        preview mode
+                    </span>
+                }
+            />
         </section>
     );
 }

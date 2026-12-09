@@ -1,56 +1,49 @@
 import Link from "next/link";
-import PawIcon from "@/components/branding/PawIcon";
-import PetIllustration from "@/components/branding/PetIllustration";
+import { SamoyedMascot } from "@/components/branding/BuddyMascots";
+import {
+    BuddyCornerDock,
+    BuddyPillHeading,
+} from "@/components/branding/CardChrome";
 
 export default function ReportsPage() {
     return (
-        <section aria-labelledby="reports-title" className="space-y-6">
+        <section aria-labelledby="reports-title" className="space-y-8">
             <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="flex-1">
-                        <p className="paw-eyebrow">
-                            <PawIcon className="h-4 w-4" />
-                            Your activity
-                        </p>
-                        <h1
-                            id="reports-title"
-                            className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl"
-                        >
-                            Your reports
-                        </h1>
-                        <p className="mt-2 max-w-2xl leading-7 text-muted">
-                            Manage and track all your pet reports in one place.
-                        </p>
-                    </div>
-                    <Link
-                        href="/reports/new"
-                        className="paw-button-primary whitespace-nowrap focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                    >
-                        Create report
-                    </Link>
+                <div className="space-y-3 pl-4 sm:pl-6">
+                    <BuddyPillHeading as="h1">
+                        <span id="reports-title">your reports</span>
+                    </BuddyPillHeading>
+                    <p className="max-w-2xl text-base leading-7 text-muted">
+                        manage and track all your pet reports in one place.
+                    </p>
                 </div>
+                <Link
+                    href="/reports/new"
+                    className="paw-button-primary whitespace-nowrap focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                >
+                    create report
+                </Link>
             </header>
 
-            <div className="paw-panel-soft flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:p-8 sm:text-left">
-                <PetIllustration className="w-36 shrink-0" />
-                <div>
-                    <p className="text-lg font-bold text-foreground">
-                        No reports yet
-                    </p>
-                    <p className="mt-1 max-w-md text-sm leading-6 text-muted">
-                        Your reports will appear here once you create one. Add
-                        the first details and let your neighbors help.
-                    </p>
+            <div className="buddy-card pt-8 text-center sm:text-left">
+                <div className="flex flex-col items-center gap-6 px-6 sm:flex-row sm:px-8">
+                    <SamoyedMascot className="h-36 w-36 shrink-0" />
+                    <div>
+                        <p className="text-2xl font-bold text-foreground">
+                            no reports yet.
+                        </p>
+                        <p className="mt-2 max-w-md text-sm leading-6 text-muted">
+                            your reports will appear here once you create one.
+                            add the first details and let your neighbors help.
+                        </p>
+                    </div>
                 </div>
-            </div>
-
-            <div className="pt-4">
-                <Link
-                    href="/dashboard"
-                    className="paw-button-secondary focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                >
-                    Back to dashboard
-                </Link>
+                <BuddyCornerDock
+                    href="/reports/new"
+                    label="create report"
+                    backHref="/dashboard"
+                    backLabel="Back to dashboard"
+                />
             </div>
         </section>
     );
