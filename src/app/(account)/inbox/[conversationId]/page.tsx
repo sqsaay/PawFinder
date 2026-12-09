@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import ConversationSection from "@/components/messaging/ConversationSection";
 import SectionLoading from "@/components/ui/SectionLoading";
 import type { ConversationPageProps } from "@/lib/db/interfaces/conversations";
+
+export const metadata: Metadata = {
+    title: "Conversation | PawFinder",
+    description: "View and reply to a conversation about a pet report.",
+    robots: { index: false, follow: false },
+};
 
 export const instant = false;
 

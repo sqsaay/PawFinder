@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import PublicReportListing from "@/components/reports/PublicReportListing";
 import SectionLoading from "@/components/ui/SectionLoading";
 import PawIcon from "@/components/branding/PawIcon";
 import type { MissingPageProps } from "@/lib/db/interfaces/reports";
+
+export const metadata: Metadata = {
+    title: "Missing pets | PawFinder",
+    description: "Browse missing pet reports and help reunite pets with their families.",
+};
 
 export const instant = false;
 

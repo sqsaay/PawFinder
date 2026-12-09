@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import "swagger-ui-react/swagger-ui.css";
 import ApiDocumentation from "@/components/ui/ApiDocumentation";
+
+export const metadata: Metadata = {
+    title: "API documentation | PawFinder",
+    description: "Explore and test the PawFinder API.",
+    robots: { index: false, follow: false },
+};
 
 export default function ApiDocsPage() {
     return (

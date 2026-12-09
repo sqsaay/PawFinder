@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import PublicReportListing from "@/components/reports/PublicReportListing";
 import SectionLoading from "@/components/ui/SectionLoading";
 import PawIcon from "@/components/branding/PawIcon";
 import type { SpottedPageProps } from "@/lib/db/interfaces/reports";
+
+export const metadata: Metadata = {
+    title: "Spotted pets | PawFinder",
+    description:
+        "Browse reports of pets spotted or in temporary care in your community.",
+};
 
 export const instant = false;
 

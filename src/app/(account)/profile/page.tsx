@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import ProfileSection from "@/components/account/ProfileSection";
 import SectionLoading from "@/components/ui/SectionLoading";
 import { Suspense } from "react";
+
+export const metadata: Metadata = {
+    title: "Profile and preferences | PawFinder",
+    description: "Manage your PawFinder profile and preferred city.",
+    robots: { index: false, follow: false },
+};
 
 export default function ProfilePage() {
     return (

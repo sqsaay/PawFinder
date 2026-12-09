@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import DashboardStatsSection from "@/components/account/DashboardStatsSection";
 import DashboardProfilePrompt from "@/components/account/DashboardProfilePrompt";
 import PawIcon from "@/components/branding/PawIcon";
 import SectionLoading from "@/components/ui/SectionLoading";
 import { Suspense } from "react";
+
+export const metadata: Metadata = {
+    title: "Dashboard | PawFinder",
+    description: "Keep track of your pet reports and conversations.",
+    robots: { index: false, follow: false },
+};
 
 export const instant = false;
 

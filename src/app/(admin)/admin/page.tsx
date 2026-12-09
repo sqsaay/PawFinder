@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import AdminDataSection from "@/components/admin/AdminDataSection";
 import SectionLoading from "@/components/ui/SectionLoading";
 import { Suspense } from "react";
 import type { AdminPageProps } from "@/lib/db/interfaces/admin";
+
+export const metadata: Metadata = {
+    title: "Admin dashboard | PawFinder",
+    description: "Review and manage PawFinder users and reports.",
+    robots: { index: false, follow: false },
+};
 
 export const instant = false;
 

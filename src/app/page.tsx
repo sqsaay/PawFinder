@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import PawIcon from "@/components/branding/PawIcon";
 import PetIllustration from "@/components/branding/PetIllustration";
+
+export const metadata: Metadata = {
+    title: "PawFinder | Find missing pets",
+    description:
+        "Browse missing, spotted, and temporarily cared-for pet reports in your community.",
+};
 
 export default function Home() {
     return (
