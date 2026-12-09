@@ -11,8 +11,9 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Messages]
- *     summary: List private messages (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: "🔒 PARTICIPANT — List private messages"
+ *     description: Authentication is required and the signed-in account must participate.
+ *     x-required-role: PARTICIPANT
  *     responses:
  *       "200":
  *         description: Messages retrieved.
@@ -24,12 +25,25 @@
  *         description: Conversation not found or inaccessible.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Authentication is not configured.
  *   post:
  *     tags: [Messages]
- *     summary: Send a private message (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: "🔒 PARTICIPANT — Send a private message"
+ *     description: Authentication is required and the signed-in account must participate.
+ *     x-required-role: PARTICIPANT
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [body]
+ *             properties:
+ *               body:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 5000
+ *           example:
+ *             body: I may have seen this pet near Central Park.
  *     responses:
  *       "201":
  *         description: Message sent.
@@ -43,8 +57,6 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Authentication is not configured.
  */
 export {
     getMessages as GET,

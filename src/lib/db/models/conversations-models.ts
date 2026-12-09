@@ -1,21 +1,31 @@
 import { getDatabase } from "@/lib/db/client";
 import {
     existingConversationSchema,
+    inboxConversationRowSchema,
     newConversationSchema,
 } from "@/lib/db/models/schemas/conversations-schemas";
-import type { ExistingConversation } from "@/types/conversations-types";
+import type { ExistingConversation, InboxConversation } from "@/lib/db/interfaces/conversations";
+
 // GET ALL conversations
 export async function getAllConversations(
     accountId: number,
-): Promise<ExistingConversation[]> {
+): Promise<InboxConversation[]> {
     const sql = getDatabase();
     const rows = await sql`
-        SELECT id, reportid AS "reportId", initiatorid AS "initiatorId",
-            authorid AS "authorId", createdat AS "createdAt"
-        FROM "Conversation" WHERE initiatorid = ${accountId} OR authorid = ${accountId}
-        ORDER BY createdat DESC, id DESC
+        SELECT c.id, c.reportid AS "reportId", c.initiatorid AS "initiatorId",
+            c.authorid AS "authorId", c.createdat AS "createdAt",
+            a.displayname AS "participantName", r.petname AS "reportName"
+        FROM "Conversation" c
+        JOIN "Account" a ON a.id =
+            CASE WHEN c.initiatorid = ${accountId} THEN c.authorid ELSE c.initiatorid END
+        LEFT JOIN "Report" r ON r.id = c.reportid
+        WHERE c.initiatorid = ${accountId} OR c.authorid = ${accountId}
+        ORDER BY c.createdat DESC, c.id DESC
     `;
-    return existingConversationSchema.array().parse(rows);
+    return inboxConversationRowSchema.array().parse(rows).map((row) => ({
+        ...row,
+        viewerId: accountId,
+    }));
 }
 
 // GET conversation BY ID

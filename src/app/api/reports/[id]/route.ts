@@ -11,7 +11,8 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Reports]
- *     summary: Get a public report
+ *     summary: "🔓 PUBLIC — Get a public report"
+ *     x-required-role: PUBLIC
  *     responses:
  *       "200":
  *         description: Report details.
@@ -23,8 +24,27 @@
  *         description: Internal server error.
  *   put:
  *     tags: [Reports]
- *     summary: Replace an owned report (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: "👤 OWNER — Replace an owned report"
+ *     description: Authentication is required and the signed-in account must own the report.
+ *     x-required-role: OWNER
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/ReportInput"
+ *           example:
+ *             type: MISSING
+ *             caseStatus: ACTIVE
+ *             originReportId: null
+ *             species: Dog
+ *             petName: Scout
+ *             description: Brown dog missing from the east side.
+ *             identifyingCharacteristics: Blue collar and scar on left ear
+ *             occurredAt: "2026-12-07T18:30:00.000Z"
+ *             latitude: 40.2338
+ *             longitude: -111.6585
+ *             city: Provo
  *     responses:
  *       "200":
  *         description: Report updated.
@@ -38,12 +58,13 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Service unavailable until authentication is implemented.
+ *       "403":
+ *         description: The signed-in account does not own the report.
  *   delete:
  *     tags: [Reports]
- *     summary: Delete an owned report (unavailable until authentication)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: "👤 OWNER — Delete an owned report"
+ *     description: Authentication is required and the signed-in account must own the report.
+ *     x-required-role: OWNER
  *     responses:
  *       "200":
  *         description: Report deleted.
@@ -55,11 +76,11 @@
  *         description: Report not found.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Service unavailable until authentication is implemented.
+ *       "403":
+ *         description: The signed-in account does not own the report.
  */
 export {
-    getReport as GET,
+    getReportById as GET,
     updateReport as PUT,
     deleteReport as DELETE,
 } from "@/lib/db/controllers/reports-controllers";

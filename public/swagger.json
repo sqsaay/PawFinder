@@ -12,12 +12,13 @@
     }
   ],
   "paths": {
-    "/api/Report": {
+    "/api/reports": {
       "get": {
         "tags": [
           "Reports"
         ],
-        "summary": "Search public reports",
+        "summary": "🔓 PUBLIC — Search public reports",
+        "x-required-role": "PUBLIC",
         "parameters": [
           {
             "name": "query",
@@ -25,7 +26,72 @@
             "schema": {
               "type": "string"
             },
-            "description": "Case-insensitive literal search."
+            "description": "Case-insensitive literal search.",
+            "example": "brown dog"
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "spotted"
+              ]
+            },
+            "description": "Missing reports or Spotted/In temporary care reports.",
+            "example": "missing"
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact city match; use all or omit to include all locations.",
+            "example": "Provo"
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Case-insensitive exact species match.",
+            "example": "Dog"
+          },
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Include reports occurring on or after this date.",
+            "example": "2026-12-01"
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Include reports occurring on or before this date.",
+            "example": "2026-12-31"
+          },
+          {
+            "name": "caseStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "RESOLVED"
+              ]
+            },
+            "description": "Filter by case status.",
+            "example": "ACTIVE"
           },
           {
             "name": "page",
@@ -34,7 +100,8 @@
               "type": "integer",
               "minimum": 1,
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "limit",
@@ -42,9 +109,11 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 50,
-              "default": 6
-            }
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "Reports per page. Defaults to 10; request up to 100.",
+            "example": 10
           }
         ],
         "responses": {
@@ -63,8 +132,32 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Create a report (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "🔑 USER — Create a report",
+        "description": "Authentication is required. The session account becomes the report author.",
+        "x-required-role": "USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportInput"
+              },
+              "example": {
+                "type": "MISSING",
+                "caseStatus": "ACTIVE",
+                "originReportId": null,
+                "species": "Dog",
+                "petName": "Scout",
+                "description": "Brown dog missing from the east side.",
+                "identifyingCharacteristics": "Blue collar and scar on left ear",
+                "occurredAt": "2026-12-07T18:30:00.000Z",
+                "latitude": 40.2338,
+                "longitude": -111.6585,
+                "city": "Provo"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Report created successfully."
@@ -80,14 +173,11 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Report creation is unavailable."
           }
         }
       }
     },
-    "/api/Report/{id}": {
+    "/api/reports/{id}": {
       "parameters": [
         {
           "name": "id",
@@ -104,7 +194,8 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Get a public report",
+        "summary": "🔓 PUBLIC — Get a public report",
+        "x-required-role": "PUBLIC",
         "responses": {
           "200": {
             "description": "Report details."
@@ -124,8 +215,32 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Replace an owned report (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "👤 OWNER — Replace an owned report",
+        "description": "Authentication is required and the signed-in account must own the report.",
+        "x-required-role": "OWNER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportInput"
+              },
+              "example": {
+                "type": "MISSING",
+                "caseStatus": "ACTIVE",
+                "originReportId": null,
+                "species": "Dog",
+                "petName": "Scout",
+                "description": "Brown dog missing from the east side.",
+                "identifyingCharacteristics": "Blue collar and scar on left ear",
+                "occurredAt": "2026-12-07T18:30:00.000Z",
+                "latitude": 40.2338,
+                "longitude": -111.6585,
+                "city": "Provo"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Report updated."
@@ -136,6 +251,9 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "The signed-in account does not own the report."
+          },
           "404": {
             "description": "Report not found."
           },
@@ -144,9 +262,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Service unavailable until authentication is implemented."
           }
         }
       },
@@ -154,8 +269,9 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Delete an owned report (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "👤 OWNER — Delete an owned report",
+        "description": "Authentication is required and the signed-in account must own the report.",
+        "x-required-role": "OWNER",
         "responses": {
           "200": {
             "description": "Report deleted."
@@ -166,19 +282,19 @@
           "401": {
             "description": "Authentication required."
           },
+          "403": {
+            "description": "The signed-in account does not own the report."
+          },
           "404": {
             "description": "Report not found."
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Service unavailable until authentication is implemented."
           }
         }
       }
     },
-    "/api/Report/{id}/Photo": {
+    "/api/reports/{id}/photos": {
       "parameters": [
         {
           "name": "id",
@@ -195,7 +311,8 @@
         "tags": [
           "Photos"
         ],
-        "summary": "List a report's public photo metadata",
+        "summary": "🔓 PUBLIC — List a report's public photo metadata",
+        "x-required-role": "PUBLIC",
         "responses": {
           "200": {
             "description": "Photo metadata in display order."
@@ -215,8 +332,43 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Attach photo metadata (unavailable until authentication; no upload provider is configured)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "👤 OWNER — Attach photo metadata",
+        "description": "Authentication and report ownership are required. No upload provider is configured.",
+        "x-required-role": "OWNER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "storageKey",
+                  "altText",
+                  "sortOrder"
+                ],
+                "properties": {
+                  "storageKey": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "altText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sortOrder": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "example": {
+                "storageKey": "reports/scout-main-photo.jpg",
+                "altText": "Scout wearing a blue collar",
+                "sortOrder": 0
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Photo metadata created."
@@ -235,14 +387,11 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Photo metadata attachment is unavailable."
           }
         }
       }
     },
-    "/api/Report/{id}/Photo/{photoid}": {
+    "/api/reports/{id}/photos/{photoId}": {
       "parameters": [
         {
           "name": "id",
@@ -269,8 +418,9 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Remove photo metadata (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "👤 OWNER — Remove photo metadata",
+        "description": "Authentication and report ownership are required.",
+        "x-required-role": "OWNER",
         "responses": {
           "200": {
             "description": "Photo metadata removed."
@@ -286,20 +436,18 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Photo metadata removal is unavailable."
           }
         }
       }
     },
-    "/api/me/Report": {
+    "/api/me/reports": {
       "get": {
         "tags": [
           "Reports"
         ],
-        "summary": "List owned reports (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "🔑 USER — List owned reports",
+        "description": "Authentication is required and only reports owned by the signed-in account are returned.",
+        "x-required-role": "USER",
         "responses": {
           "200": {
             "description": "Reports retrieved successfully."
@@ -315,20 +463,219 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication service unavailable."
           }
         }
       }
     },
-    "/api/Conversation": {
+    "/api/me/account": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔑 USER — Get the signed-in account",
+        "description": "Authentication is required.",
+        "x-required-role": "USER",
+        "responses": {
+          "200": {
+            "description": "Signed-in account retrieved successfully."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔑 USER — Update the signed-in account",
+        "description": "Authentication is required. The signed-in account can update itself.",
+        "x-required-role": "USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              },
+              "example": {
+                "email": "user@example.com",
+                "username": "example_user",
+                "displayName": "Example User",
+                "preferredCity": "Provo",
+                "role": "USER",
+                "password": "TestPassword123!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed-in account updated successfully."
+          },
+          "400": {
+            "description": "Invalid account JSON or account data."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "The signed-in user may not change their account role."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "409": {
+            "description": "The email or username belongs to another account."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔑 USER — Delete the signed-in account",
+        "description": "Authentication is required. The signed-in account can delete itself.",
+        "x-required-role": "USER",
+        "responses": {
+          "200": {
+            "description": "Signed-in account deleted successfully."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "404": {
+            "description": "Account not found."
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔑 USER — Update the signed-in user's profile",
+        "description": "Authentication is required. Only displayName and preferredCity can be changed.",
+        "x-required-role": "USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "preferredCity": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "nullable": true
+                  }
+                }
+              },
+              "example": {
+                "displayName": "Example User",
+                "preferredCity": "Provo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed-in user's profile updated successfully."
+          },
+          "400": {
+            "description": "Invalid JSON or profile data."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/location-search": {
+      "post": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "🔓 PUBLIC — Search public locations",
+        "description": "Search a public geocoder for report map locations.",
+        "x-required-role": "PUBLIC",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  }
+                }
+              },
+              "example": {
+                "query": "Provo, Utah"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matching public locations."
+          },
+          "400": {
+            "description": "Query is missing or outside the supported length."
+          },
+          "429": {
+            "description": "Provider rate limit delay is active."
+          },
+          "502": {
+            "description": "Location provider is unavailable."
+          },
+          "503": {
+            "description": "Location search is not configured."
+          }
+        }
+      }
+    },
+    "/api/conversations": {
       "get": {
         "tags": [
           "Conversations"
         ],
-        "summary": "List participant conversations (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "🔑 USER — List participant conversations",
+        "description": "Authentication is required and only conversations for the signed-in account are returned.",
+        "x-required-role": "USER",
         "responses": {
           "200": {
             "description": "Conversations retrieved."
@@ -341,9 +688,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       },
@@ -351,8 +695,32 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Start a conversation (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "🔑 USER — Start a conversation",
+        "description": "Authentication is required. The signed-in account becomes the initiator.",
+        "x-required-role": "USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reportId"
+                ],
+                "properties": {
+                  "reportId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 1
+                  }
+                }
+              },
+              "example": {
+                "reportId": 1
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Conversation created."
@@ -374,14 +742,11 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       }
     },
-    "/api/Conversation/{id}": {
+    "/api/conversations/{id}": {
       "parameters": [
         {
           "name": "id",
@@ -398,8 +763,9 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Get a participant conversation (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "🔒 PARTICIPANT — Get a participant conversation",
+        "description": "Authentication is required and the signed-in account must participate.",
+        "x-required-role": "PARTICIPANT",
         "responses": {
           "200": {
             "description": "Conversation retrieved."
@@ -415,14 +781,11 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       }
     },
-    "/api/Conversation/{id}/Message": {
+    "/api/conversations/{id}/messages": {
       "parameters": [
         {
           "name": "id",
@@ -439,8 +802,9 @@
         "tags": [
           "Messages"
         ],
-        "summary": "List private messages (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "🔒 PARTICIPANT — List private messages",
+        "description": "Authentication is required and the signed-in account must participate.",
+        "x-required-role": "PARTICIPANT",
         "responses": {
           "200": {
             "description": "Messages retrieved."
@@ -456,9 +820,6 @@
           },
           "500": {
             "description": "Internal server error."
-          },
-          "503": {
-            "description": "Authentication is not configured."
           }
         }
       },
@@ -466,8 +827,32 @@
         "tags": [
           "Messages"
         ],
-        "summary": "Send a private message (unavailable until authentication)",
-        "description": "Currently returns 503. Other responses describe intended behavior after authentication is connected.",
+        "summary": "🔒 PARTICIPANT — Send a private message",
+        "description": "Authentication is required and the signed-in account must participate.",
+        "x-required-role": "PARTICIPANT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5000
+                  }
+                }
+              },
+              "example": {
+                "body": "I may have seen this pet near Central Park."
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Message sent."
@@ -486,9 +871,403 @@
           },
           "500": {
             "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/cities": {
+      "get": {
+        "tags": [
+          "Cities"
+        ],
+        "summary": "🔓 PUBLIC — Suggest matching cities",
+        "description": "Normalizes the query and returns up to 10 city-level matches from the configured geocoder.",
+        "x-required-role": "PUBLIC",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160
+            },
+            "example": "Provo"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "City suggestions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "country",
+                          "label"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "country": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query is missing or outside the supported length."
+          },
+          "502": {
+            "description": "City provider is unavailable or returned invalid data."
           },
           "503": {
-            "description": "Authentication is not configured."
+            "description": "City search is not configured."
+          }
+        }
+      }
+    },
+    "/api/auth/{action}": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔓 PUBLIC/USER — Handle NextAuth session and provider GET requests",
+        "x-required-role": "PUBLIC_OR_USER",
+        "responses": {
+          "200": {
+            "description": "NextAuth response returned successfully."
+          },
+          "400": {
+            "description": "Invalid NextAuth action or request."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔓 PUBLIC/USER — Handle NextAuth credentials login and callbacks",
+        "x-required-role": "PUBLIC_OR_USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "csrfToken",
+                  "identifier",
+                  "password",
+                  "callbackUrl",
+                  "redirect"
+                ],
+                "properties": {
+                  "csrfToken": {
+                    "type": "string",
+                    "example": "csrf-token"
+                  },
+                  "identifier": {
+                    "type": "string",
+                    "example": "admin"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "TestPassword123!"
+                  },
+                  "callbackUrl": {
+                    "type": "string",
+                    "example": "/dashboard"
+                  },
+                  "redirect": {
+                    "type": "string",
+                    "enum": [
+                      "true",
+                      "false"
+                    ],
+                    "example": "false"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authentication request processed."
+          },
+          "400": {
+            "description": "Invalid login request."
+          },
+          "401": {
+            "description": "Invalid credentials."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔓 PUBLIC — Register a new user account",
+        "x-required-role": "PUBLIC",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              },
+              "example": {
+                "email": "new.user@example.com",
+                "username": "new_user",
+                "displayName": "New User",
+                "preferredCity": "Provo",
+                "role": "USER",
+                "password": "TestPassword123!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account registered successfully."
+          },
+          "400": {
+            "description": "Invalid account data or JSON."
+          },
+          "409": {
+            "description": "Email or username already exists."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/accounts": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🛡️ ADMIN — List accounts",
+        "description": "Administrator access is required.",
+        "x-required-role": "ADMIN",
+        "responses": {
+          "200": {
+            "description": "Accounts retrieved successfully."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Administrator access is required."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔓 PUBLIC — Register an account",
+        "description": "Public registration creates a USER account.",
+        "x-required-role": "PUBLIC",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              },
+              "example": {
+                "email": "new.user@example.com",
+                "username": "new_user",
+                "displayName": "New User",
+                "preferredCity": "Provo",
+                "role": "USER",
+                "password": "TestPassword123!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created successfully."
+          },
+          "400": {
+            "description": "Invalid account data or JSON."
+          },
+          "409": {
+            "description": "An account already exists with that email or username."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/accounts/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔑 USER/ADMIN — Get an account",
+        "description": "Authentication is required. Admins may view any account; users may view themselves.",
+        "x-required-role": "USER_OR_ADMIN",
+        "responses": {
+          "200": {
+            "description": "Account retrieved successfully."
+          },
+          "400": {
+            "description": "Invalid account ID."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "The signed-in user may not view this account."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔑 USER/ADMIN — Update an account",
+        "description": "Authentication is required. Admins may update any account; users may update themselves.",
+        "x-required-role": "USER_OR_ADMIN",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              },
+              "example": {
+                "email": "user@example.com",
+                "username": "example_user",
+                "displayName": "Updated User",
+                "preferredCity": "Orem",
+                "role": "USER",
+                "password": "TestPassword123!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account updated successfully."
+          },
+          "400": {
+            "description": "Invalid account ID, JSON, or account data."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "The signed-in user may not change account roles or update another account."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "409": {
+            "description": "The email or username belongs to another account."
+          },
+          "415": {
+            "description": "Expected application/json."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "🔑 USER/ADMIN — Delete an account",
+        "description": "Authentication is required. Admins may delete any account; users may delete themselves.",
+        "x-required-role": "USER_OR_ADMIN",
+        "responses": {
+          "200": {
+            "description": "Account deleted successfully."
+          },
+          "400": {
+            "description": "Invalid account ID."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "The signed-in user may not delete this account."
+          },
+          "404": {
+            "description": "Account not found."
+          },
+          "500": {
+            "description": "Internal server error."
           }
         }
       }
@@ -839,7 +1618,164 @@
           },
           "read": {
             "type": "boolean",
-            "description": "True when readAt is set."
+            "description": "Whether the recipient has read the message."
+          }
+        }
+      },
+      "AccountInput": {
+        "type": "object",
+        "required": [
+          "email",
+          "username",
+          "displayName",
+          "preferredCity",
+          "role",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 30,
+            "pattern": "^[a-zA-Z0-9_]+$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "preferredCity": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        }
+      },
+      "AccountLogin": {
+        "type": "object",
+        "required": [
+          "identifier",
+          "password"
+        ],
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Username or email address."
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        }
+      },
+      "Account": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "email",
+              "username",
+              "displayName",
+              "preferredCity",
+              "role"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
+              "username": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "preferredCity": {
+                "type": "string",
+                "nullable": true
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "USER",
+                  "ADMIN"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "createdAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "LoginResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "username",
+          "displayName",
+          "preferredCity",
+          "role",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "preferredCity": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }

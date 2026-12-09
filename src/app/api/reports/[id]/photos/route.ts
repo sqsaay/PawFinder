@@ -11,7 +11,8 @@
  *         maximum: 2147483647
  *   get:
  *     tags: [Photos]
- *     summary: List a report's public photo metadata
+ *     summary: "🔓 PUBLIC — List a report's public photo metadata"
+ *     x-required-role: PUBLIC
  *     responses:
  *       "200":
  *         description: Photo metadata in display order.
@@ -23,9 +24,30 @@
  *         description: Internal server error.
  *   post:
  *     tags: [Photos]
- *     summary: Attach photo metadata (unavailable until authentication; no upload
- *       provider is configured)
- *     description: Currently returns 503. Other responses describe intended behavior after authentication is connected.
+ *     summary: "👤 OWNER — Attach photo metadata"
+ *     description: Authentication and report ownership are required. No upload provider is configured.
+ *     x-required-role: OWNER
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [storageKey, altText, sortOrder]
+ *             properties:
+ *               storageKey:
+ *                 type: string
+ *                 minLength: 1
+ *               altText:
+ *                 type: string
+ *                 minLength: 1
+ *               sortOrder:
+ *                 type: integer
+ *                 minimum: 0
+ *           example:
+ *             storageKey: reports/scout-main-photo.jpg
+ *             altText: Scout wearing a blue collar
+ *             sortOrder: 0
  *     responses:
  *       "201":
  *         description: Photo metadata created.
@@ -39,10 +61,8 @@
  *         description: Expected application/json.
  *       "500":
  *         description: Internal server error.
- *       "503":
- *         description: Photo metadata attachment is unavailable.
  */
 export {
-    getPhotos as GET,
+    getAllPhotos as GET,
     createPhoto as POST,
 } from "@/lib/db/controllers/photos-controllers";

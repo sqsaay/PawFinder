@@ -23,8 +23,5 @@ export const existingMessageSchema = newMessageSchema
                 if (date === null) return null;
                 return date.toISOString();
             }),
-    })
-    .transform((message) => ({
-        ...message,
-        read: message.readAt !== null,
-    }));
+        read: z.boolean(),
+    });

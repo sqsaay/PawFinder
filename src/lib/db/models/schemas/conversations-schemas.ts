@@ -16,3 +16,10 @@ export const existingConversationSchema = newConversationSchema.extend({
     authorId: z.number().int().positive(),
     createdAt: z.coerce.date().transform((date) => date.toISOString()),
 });
+
+// This schema validates inbox conversation rows returned from the database.
+// Example use would be validating inbox query results before returning them from a conversation model.
+export const inboxConversationRowSchema = existingConversationSchema.extend({
+    participantName: z.string().trim().min(1),
+    reportName: z.string().nullable(),
+});

@@ -2,10 +2,11 @@ import type {
     ApiFieldError,
     ApiResponse,
     ApiResponseError,
-} from "@/types/api-responses-types";
+} from "@/lib/db/interfaces/api-responses";
 import { isValidPositiveInteger } from "@/lib/utils/validate";
 
 // Extract a string value from FormData.
+// Example use is to retrieve a text field from a form, returning an empty string if it is missing or not a string.
 export function getFormString(formData: FormData, name: string): string {
     const value = formData.get(name);
     if (typeof value !== "string") {
@@ -15,6 +16,7 @@ export function getFormString(formData: FormData, name: string): string {
 }
 
 // Format a date string for display.
+// Example use is to display a date in a human-readable format in the UI.
 export function formatDate(date: string): string {
     return new Intl.DateTimeFormat("en-US", {
         weekday: "long",
@@ -26,6 +28,7 @@ export function formatDate(date: string): string {
 }
 
 // Build a standardized API response.
+// Example use is to return a consistent JSON response with a status code, message, data, and optional errors.
 export function getApiResponse<T>(
     statusCode: number,
     message: string,
@@ -37,6 +40,7 @@ export function getApiResponse<T>(
 }
 
 // Build a standardized API error response.
+// Example use is to return a consistent JSON response for an error, with optional field validation errors.
 export function getErrorResponse(
     code: string,
     message: string,
@@ -51,6 +55,7 @@ export function getErrorResponse(
 }
 
 // Read a JSON request body and return a standardized error response if invalid.
+// Example use is to parse a request body before validating it against a schema.
 export async function readJsonBody(
     request: Request,
 ): Promise<{ data: unknown } | { response: Response }> {
@@ -81,6 +86,7 @@ export async function readJsonBody(
 }
 
 // Parse a positive integer ID, returning null if invalid.
+// Example use is to convert a route parameter into a number before querying the database.
 export function parseId(id: string): number | null {
     if (!isValidPositiveInteger(id)) {
         return null;
@@ -93,6 +99,7 @@ export function parseId(id: string): number | null {
 }
 
 // Build a standardized API error response from field validation errors.
+// Example use is to return field-specific errors when request data fails schema validation.
 export function getValidationErrorResponse(
     code: string,
     error: { issues: readonly { path: PropertyKey[]; message: string }[] },
@@ -108,6 +115,8 @@ export function getValidationErrorResponse(
     );
 }
 
+// Return a standardized error response indicating that the endpoint is unavailable until authentication is configured.
+// Example use is to return a 503 response when authentication is not configured.
 export function protectedEndpointUnavailable() {
     return getErrorResponse(
         "AUTHENTICATION_UNAVAILABLE",
@@ -116,7 +125,9 @@ export function protectedEndpointUnavailable() {
     );
 }
 
-export async function runAccountOperation(
+// Validate the account ID, run the operation, and return a standardized error response if it fails.
+// Example use is to validate an account ID before running an operation and return a 500 response if it fails.
+export async function validateAccountId(
     accountId: number,
     operation: () => Promise<Response>,
 ) {
@@ -127,6 +138,7 @@ export async function runAccountOperation(
             400,
         );
     }
+
     try {
         return await operation();
     } catch (error) {
@@ -138,3 +150,11 @@ export async function runAccountOperation(
         );
     }
 }
+
+export function firstSearchParam(
+    value: string | string[] | undefined,
+): string | undefined {
+    if (Array.isArray(value)) return value[0];
+    return value;
+}
+

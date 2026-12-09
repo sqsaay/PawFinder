@@ -1,50 +1,29 @@
-import Link from "next/link";
-import { SamoyedMascot } from "@/components/branding/BuddyMascots";
-import {
-    BuddyCornerDock,
-    BuddyPillHeading,
-} from "@/components/branding/CardChrome";
+import type { Metadata } from "next";
+import type { ReportsPageProps } from "@/lib/db/interfaces/reports";
+import OwnedReportsSection from "@/components/account/OwnedReportsSection";
+import SectionLoading from "@/components/ui/SectionLoading";
+import { Suspense } from "react";
 
-export default function ReportsPage() {
+export const metadata: Metadata = {
+    title: "Your reports | PawFinder",
+    description: "Manage your open and resolved pet reports.",
+    robots: { index: false, follow: false },
+};
+
+export const instant = false;
+
+export default function ReportsPage({ searchParams }: ReportsPageProps) {
     return (
-        <section aria-labelledby="reports-title" className="space-y-8">
-            <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div className="space-y-3 pl-4 sm:pl-6">
-                    <BuddyPillHeading as="h1">
-                        <span id="reports-title">your reports</span>
-                    </BuddyPillHeading>
-                    <p className="max-w-2xl text-base leading-7 text-muted">
-                        manage and track all your pet reports in one place.
-                    </p>
-                </div>
-                <Link
-                    href="/reports/new"
-                    className="paw-button-primary whitespace-nowrap focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                >
-                    create report
-                </Link>
+        <section aria-labelledby="reports-page-title" className="space-y-6">
+            <header className="space-y-2">
+                <p className="paw-eyebrow">Your activity</p>
+                <h1 id="reports-page-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
+                    Your reports
+                </h1>
             </header>
-
-            <div className="buddy-card pt-8 text-center sm:text-left">
-                <div className="flex flex-col items-center gap-6 px-6 sm:flex-row sm:px-8">
-                    <SamoyedMascot className="h-36 w-36 shrink-0" />
-                    <div>
-                        <p className="text-2xl font-bold text-foreground">
-                            no reports yet.
-                        </p>
-                        <p className="mt-2 max-w-md text-sm leading-6 text-muted">
-                            your reports will appear here once you create one.
-                            add the first details and let your neighbors help.
-                        </p>
-                    </div>
-                </div>
-                <BuddyCornerDock
-                    href="/reports/new"
-                    label="create report"
-                    backHref="/dashboard"
-                    backLabel="Back to dashboard"
-                />
-            </div>
+            <Suspense fallback={<SectionLoading label="Loading your reports..." />}>
+                <OwnedReportsSection searchParams={searchParams} />
+            </Suspense>
         </section>
     );
 }

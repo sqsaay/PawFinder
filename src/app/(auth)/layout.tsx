@@ -1,75 +1,59 @@
-import type { ReactNode } from "react";
-import {
-    FriendlyDogBurrow,
-    GrumpyCatPeeking,
-} from "@/components/branding/BuddyMascots";
-import {
-    BuddyBrandMark,
-    BuddyCornerDock,
-    BuddyPillHeading,
-    BuddyStepDots,
-} from "@/components/branding/CardChrome";
+import { Suspense, type ReactNode } from "react";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { auth } from "@/lib/auth/auth";
+import PetIllustration from "@/components/branding/PetIllustration";
+
+export const instant = false;
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-8 py-2">
-            <div className="pl-4 sm:pl-6">
-                <BuddyPillHeading as="p">login</BuddyPillHeading>
-            </div>
+        <Suspense fallback={null}>
+            <AuthContent>{children}</AuthContent>
+        </Suspense>
+    );
+}
 
-            <div className="grid items-stretch gap-7 lg:grid-cols-[0.95fr_1.05fr]">
-                <div className="flex flex-col justify-between gap-6">
-                    {/* Welcome mascot card mirroring the 'hi pal.' screen */}
-                    <aside className="buddy-card pt-7 text-center">
-                        <BuddyBrandMark className="mx-auto" />
-                        <div className="mt-4 flex justify-center px-6">
-                            <FriendlyDogBurrow className="h-40 w-40 sm:h-44 sm:w-44" />
-                        </div>
-                        <div className="px-6 pt-2">
-                            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                                hi pal.
-                            </h2>
-                            <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted">
-                                ready to help a lost neighbor find their way
-                                back home?
-                            </p>
-                            <BuddyStepDots
-                                total={3}
-                                active={0}
-                                className="mt-4"
-                            />
-                        </div>
-                        <BuddyCornerDock href="/missing" label="woof!" />
-                    </aside>
-
-                    {/* Story card with grumpy cat peeking over the top edge */}
-                    <aside className="relative mt-14 pt-12">
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -top-2 left-6 z-10"
-                        >
-                            <GrumpyCatPeeking className="h-28 w-36 drop-shadow-sm" />
-                        </div>
-                        <div className="buddy-card-warm px-6 pb-6 pt-12 sm:px-8">
-                            <h3 className="text-xl font-bold leading-snug text-foreground">
-                                &lsquo;human, finally.&rsquo;
-                            </h3>
-                            <p className="mt-2.5 text-sm leading-6 text-muted">
-                                friendly dogs and independent cats each have
-                                their own personality — PawFinder brings
-                                neighbors together to keep every buddy safe.
-                            </p>
-                            <p className="mt-4 text-xs font-bold tracking-wide text-foreground">
-                                meow.
-                            </p>
-                        </div>
-                    </aside>
+async function AuthContent({
+    children,
+}: {
+    children: ReactNode;
+}) {
+    await connection();
+    const session = await auth();
+    if (session) {
+        redirect("/dashboard");
+    }
+    return (
+        <div className="mx-auto grid w-full max-w-5xl gap-5 py-4 lg:grid-cols-[.92fr_1.08fr] lg:items-stretch">
+            <aside className="relative flex min-h-64 flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-teal-100 bg-brand-soft p-5 text-center sm:p-8 lg:min-h-[620px]">
+                <div
+                    aria-hidden="true"
+                    className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber-100"
+                />
+                <PetIllustration className="relative z-10 w-48 drop-shadow-[0_12px_12px_rgba(15,23,42,0.12)] sm:w-56 lg:w-full lg:max-w-sm" />
+                <div className="relative z-10 max-w-sm">
+                    <p className="mt-1 text-sm font-bold uppercase tracking-[0.14em] text-brand">
+                        A little help goes a long way
+                    </p>
+                    <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
+                        Good neighbors make happy reunions.
+                    </h2>
+                    <p className="mt-3 text-sm leading-6 text-muted">
+                        Keep your reports and conversations together while your
+                        community helps pets find their way home.
+                    </p>
+                    <div
+                        className="mt-5 flex justify-center gap-1.5"
+                        aria-hidden="true"
+                    >
+                        <span className="h-1.5 w-7 rounded-full bg-brand" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-teal-200" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-teal-200" />
+                    </div>
                 </div>
-
-                <div className="flex items-start lg:items-stretch">
-                    {children}
-                </div>
-            </div>
+            </aside>
+            <div className="flex min-h-[65vh] items-center">{children}</div>
         </div>
     );
 }

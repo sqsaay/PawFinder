@@ -1,14 +1,25 @@
-/* Shared validation utilities for all validation modules. */
-import { newReportSchema } from "@/lib/db/models/schemas/reports-schemas";
-import { newPhotoSchema } from "@/lib/db/models/schemas/photos-schemas";
+/* Shared non-Zod validation utilities. */
+import bcrypt from "bcryptjs";
+import {
+    newAccountSchema,
+    loginAccountSchema,
+    profileUpdateSchema,
+    updateAccountSchema,
+} from "@/lib/db/models/schemas/accounts-schemas";
 import { newConversationSchema } from "@/lib/db/models/schemas/conversations-schemas";
 import { newMessageSchema } from "@/lib/db/models/schemas/messages-schemas";
+import { newPhotoSchema } from "@/lib/db/models/schemas/photos-schemas";
+import { newReportSchema } from "@/lib/db/models/schemas/reports-schemas";
 
 const newSchemas = {
     report: newReportSchema,
     photo: newPhotoSchema,
     conversation: newConversationSchema,
     message: newMessageSchema,
+    account: newAccountSchema,
+    loginAccount: loginAccountSchema,
+    updateAccount: updateAccountSchema,
+    profileUpdate: profileUpdateSchema,
 };
 
 export function validateNewData<T extends keyof typeof newSchemas>(
@@ -18,6 +29,13 @@ export function validateNewData<T extends keyof typeof newSchemas>(
     return newSchemas[type].safeParse(data) as ReturnType<
         (typeof newSchemas)[T]["safeParse"]
     >;
+}
+
+export async function verifyPassword(
+    password: string,
+    passwordHash: string,
+): Promise<boolean> {
+    return bcrypt.compare(password, passwordHash);
 }
 
 export function isValidPositiveInteger(value: string): boolean {
@@ -51,14 +69,11 @@ export function isValidISODate(value: string): boolean {
     }
 
     const date = new Date(`${value}T00:00:00.000Z`);
-
     if (Number.isNaN(date.getTime())) {
         return false;
     }
-
     if (date.toISOString().slice(0, 10) !== value) {
         return false;
     }
-
     return true;
 }

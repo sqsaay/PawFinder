@@ -3,7 +3,7 @@ import {
     existingPhotoSchema,
     newPhotoSchema,
 } from "@/lib/db/models/schemas/photos-schemas";
-import type { ExistingPhoto, NewPhotoInput } from "@/types/photos-types";
+import type { ExistingPhoto, NewPhoto } from "@/lib/db/interfaces/photos";
 
 // GET photos BY REPORT
 export async function getPhotosByReportId(
@@ -22,7 +22,7 @@ export async function getPhotosByReportId(
 export async function createPhoto(
     reportId: number,
     authorId: number,
-    photo: NewPhotoInput,
+    photo: NewPhoto,
 ): Promise<ExistingPhoto | null> {
     photo = newPhotoSchema.parse(photo);
     const sql = getDatabase();
@@ -37,7 +37,7 @@ export async function createPhoto(
     return existingPhotoSchema.parse(rows[0]);
 }
 
-// DELETE photo
+// DELETE photo BY ID
 export async function deletePhotoById(
     id: number,
     reportId: number,
@@ -45,7 +45,7 @@ export async function deletePhotoById(
 ): Promise<boolean> {
     const sql = getDatabase();
     const rows = await sql`
-        DELETE FROM "Photo" AS p USING "Report" AS r
+        DELETE FROM "Photo" p USING "Report" r
         WHERE p.id = ${id} AND p.reportid = ${reportId}
             AND r.id = p.reportid AND r.authorid = ${authorId}
         RETURNING p.id

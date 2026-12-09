@@ -1,14 +1,19 @@
 // This module defines Zod schemas for validating report payloads and database rows.
 import { z } from "zod";
 
-
-
 // This schema validates report payloads, including required fields and date formats.
 // This schema is used to validate incoming report data before it is stored in the database.
 // Example use would be validating a report payload before creating or updating a report.
 export const newReportSchema = z.strictObject({
     type: z.enum(["MISSING", "SPOTTED", "TEMPORARY_CARE"]),
     caseStatus: z.enum(["ACTIVE", "RESOLVED"]),
+    originReportId: z
+        .number()
+        .int()
+        .positive()
+        .nullable()
+        .optional()
+        .default(null),
     species: z.string().trim().min(1),
     petName: z.string().trim().min(1).nullable(),
     description: z.string().trim().min(1),

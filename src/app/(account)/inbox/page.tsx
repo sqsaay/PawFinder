@@ -1,39 +1,26 @@
-import { ScarfDogPrompt } from "@/components/branding/BuddyMascots";
-import {
-    BuddyCornerDock,
-    BuddyPillHeading,
-} from "@/components/branding/CardChrome";
+import type { Metadata } from "next";
+import ConversationList from "@/components/messaging/ConversationList";
+import SectionLoading from "@/components/ui/SectionLoading";
+import { Suspense } from "react";
+
+export const metadata: Metadata = {
+    title: "Inbox | PawFinder",
+    description: "View your conversations about pet reports.",
+    robots: { index: false, follow: false },
+};
 
 export default function InboxPage() {
     return (
-        <section aria-labelledby="inbox-title" className="space-y-8">
-            <header className="space-y-3 pl-4 sm:pl-6">
-                <BuddyPillHeading as="h1">
-                    <span id="inbox-title">inbox</span>
-                </BuddyPillHeading>
-                <p className="max-w-2xl text-base leading-7 text-muted">
-                    private conversations with report authors and responders.
-                </p>
+        <section aria-labelledby="inbox-title" className="space-y-6">
+            <header className="space-y-2">
+                <p className="paw-eyebrow">Messages</p>
+                <h1 id="inbox-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
+                    Inbox
+                </h1>
             </header>
-
-            <div className="buddy-card-warm pt-8 text-center sm:text-left">
-                <div className="flex flex-col items-center gap-6 px-6 sm:flex-row sm:px-8">
-                    <ScarfDogPrompt className="h-32 w-32 shrink-0" />
-                    <div>
-                        <p className="text-2xl font-bold text-foreground">
-                            no messages yet.
-                        </p>
-                        <p className="mt-2 max-w-md text-sm leading-6 text-muted">
-                            your conversations with report authors and
-                            responders will show up here.
-                        </p>
-                    </div>
-                </div>
-                <BuddyCornerDock
-                    href="/dashboard"
-                    label="back to dashboard"
-                />
-            </div>
+            <Suspense fallback={<SectionLoading label="Loading inbox..." />}>
+                <ConversationList />
+            </Suspense>
         </section>
     );
 }
