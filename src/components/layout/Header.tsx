@@ -54,7 +54,7 @@ export default function Header({ session }: { session: Session | null }) {
     return (
         <header
             onFocusCapture={() => setIsHidden(false)}
-            className={`sticky top-0 z-10 border-b border-border bg-white/95 shadow-sm backdrop-blur-xl transition-transform duration-300 ease-out motion-reduce:transition-none lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-72 lg:translate-y-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0 lg:shadow-none lg:transition-none ${isHidden ? "-translate-y-full" : "translate-y-0"}`}
+            className={`sticky top-0 z-40 border-b border-border bg-white/95 shadow-sm backdrop-blur-xl transition-transform duration-300 ease-out motion-reduce:transition-none lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-72 lg:translate-y-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0 lg:shadow-none lg:transition-none ${isHidden ? "-translate-y-full" : "translate-y-0"}`}
         >
             <div className="flex items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:block lg:px-7 lg:py-9">
                 <div className="min-w-0">
