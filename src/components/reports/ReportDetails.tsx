@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PawIcon from "@/components/branding/PawIcon";
+import { BuddyPillHeading } from "@/components/branding/CardChrome";
 import ContactReporter from "@/components/messaging/ContactReporter";
 import ReportUpdateCard from "@/components/reports/ReportUpdateCard";
 import ResolveReportButton from "@/components/reports/ResolveReportButton";
@@ -84,8 +85,10 @@ export default function ReportDetails({
                 className={`p-6 sm:p-8 ${
                     report.type !== "SPOTTED" &&
                     report.caseStatus === "RESOLVED"
-                        ? "paw-panel-soft grayscale-[15%]"
-                        : "paw-panel-soft"
+                        ? "buddy-card-warm grayscale-[15%]"
+                        : report.type === "MISSING"
+                          ? "buddy-card-warm"
+                          : "buddy-card"
                 }`}
             >
                 <p className="paw-eyebrow">
@@ -101,9 +104,14 @@ export default function ReportDetails({
                             Resolved
                         </div>
                     )}
-                <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-                    {report.petName || report.species}
-                </h1>
+                <div className="mt-5 pl-3">
+                    <BuddyPillHeading
+                        as="h1"
+                        tone={report.type === "MISSING" ? "alert" : "brand"}
+                    >
+                        {report.petName || report.species}
+                    </BuddyPillHeading>
+                </div>
                 <p className="mt-2 text-muted">{report.species}</p>
                 <p className="mt-5 text-base leading-7">{report.description}</p>
             </header>
@@ -112,8 +120,8 @@ export default function ReportDetails({
                 className={`p-6 sm:p-8 ${
                     report.type !== "SPOTTED" &&
                     report.caseStatus === "RESOLVED"
-                        ? "paw-panel border-slate-200 bg-slate-100 text-slate-600"
-                        : "paw-panel"
+                        ? "buddy-card-warm grayscale-[15%]"
+                        : "buddy-card"
                 }`}
             >
                 <h2 id="report-details-heading" className="text-xl font-bold">

@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
-import type {
-    AdminDataSearchFilterProps,
-} from "@/lib/db/interfaces/accounts";
+import type { AdminDataSearchFilterProps } from "@/lib/db/interfaces/accounts";
 
 export default function AdminDataSearchFilter({
     section,
@@ -35,13 +33,14 @@ export default function AdminDataSearchFilter({
                 params.set("role", nextRole);
             }
         } else {
-            if (nextReportType === "MISSING" ||
+            if (
+                nextReportType === "MISSING" ||
                 nextReportType === "SPOTTED" ||
-                nextReportType === "TEMPORARY_CARE") {
+                nextReportType === "TEMPORARY_CARE"
+            ) {
                 params.set("reportType", nextReportType);
             }
-            if (nextCaseStatus === "ACTIVE" ||
-                nextCaseStatus === "RESOLVED") {
+            if (nextCaseStatus === "ACTIVE" || nextCaseStatus === "RESOLVED") {
                 params.set("caseStatus", nextCaseStatus);
             }
         }
@@ -49,23 +48,20 @@ export default function AdminDataSearchFilter({
         router.push(`/admin?${params.toString()}`);
     }
 
-    const debouncedSearch = useDebouncedCallback(
-        (nextQuery: string) => {
-            updateFilters(
-                nextQuery,
-                selectedRole,
-                selectedReportType,
-                selectedCaseStatus,
-            );
-        },
-        300,
-    );
+    const debouncedSearch = useDebouncedCallback((nextQuery: string) => {
+        updateFilters(
+            nextQuery,
+            selectedRole,
+            selectedReportType,
+            selectedCaseStatus,
+        );
+    }, 300);
 
     return (
-        <div className="paw-panel p-4 sm:p-5">
+        <div className="paw-panel p-5 sm:p-7">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,1fr)_12rem_12rem] lg:items-end">
                 <label className="block">
-                    <span className="mb-1.5 block text-sm font-semibold">
+                    <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
                         Search
                     </span>
                     <input
@@ -87,15 +83,15 @@ export default function AdminDataSearchFilter({
                 </label>
                 {section === "users" && (
                     <label className="block">
-                        <span className="mb-1.5 block text-sm font-semibold">
+                        <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
                             Role
                         </span>
                         <select
                             name="role"
                             value={selectedRole}
                             onChange={(event) => {
-                                const nextRole =
-                                    event.target.value as "ALL" | "USER" | "ADMIN";
+                                const nextRole = event.target.value as
+                                    "ALL" | "USER" | "ADMIN";
                                 setSelectedRole(nextRole);
                                 updateFilters(
                                     searchQuery,
@@ -115,19 +111,19 @@ export default function AdminDataSearchFilter({
                 {section === "reports" && (
                     <>
                         <label className="block">
-                            <span className="mb-1.5 block text-sm font-semibold">
+                            <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
                                 Report type
                             </span>
                             <select
                                 name="reportType"
                                 value={selectedReportType}
                                 onChange={(event) => {
-                                    const nextReportType =
-                                        event.target.value as
-                                            | "ALL"
-                                            | "MISSING"
-                                            | "SPOTTED"
-                                            | "TEMPORARY_CARE";
+                                    const nextReportType = event.target
+                                        .value as
+                                        | "ALL"
+                                        | "MISSING"
+                                        | "SPOTTED"
+                                        | "TEMPORARY_CARE";
                                     setSelectedReportType(nextReportType);
                                     updateFilters(
                                         searchQuery,
@@ -147,18 +143,15 @@ export default function AdminDataSearchFilter({
                             </select>
                         </label>
                         <label className="block">
-                            <span className="mb-1.5 block text-sm font-semibold">
+                            <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
                                 Case status
                             </span>
                             <select
                                 name="caseStatus"
                                 value={selectedCaseStatus}
                                 onChange={(event) => {
-                                    const nextCaseStatus =
-                                        event.target.value as
-                                            | "ALL"
-                                            | "ACTIVE"
-                                            | "RESOLVED";
+                                    const nextCaseStatus = event.target
+                                        .value as "ALL" | "ACTIVE" | "RESOLVED";
                                     setSelectedCaseStatus(nextCaseStatus);
                                     updateFilters(
                                         searchQuery,

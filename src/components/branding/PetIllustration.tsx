@@ -9,7 +9,7 @@ export default function PetIllustration({
 }) {
     return (
         <Image
-            src="/images/dog.webp"
+            src="/images/dog.png"
             alt=""
             width={626}
             height={626}

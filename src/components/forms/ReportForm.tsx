@@ -11,10 +11,13 @@ import {
     createReportAction,
     updateReportAction,
 } from "@/lib/actions/reports-actions";
-import type {
-    ExistingReport,
-    NewReport,
-} from "@/lib/db/interfaces/reports";
+import type { ExistingReport, NewReport } from "@/lib/db/interfaces/reports";
+import {
+    BuddyBrandMark,
+    BuddyCornerDock,
+    BuddyPillHeading,
+    BuddyStepDots,
+} from "@/components/branding/CardChrome";
 
 export default function ReportForm({
     initialCity = "",
@@ -55,13 +58,13 @@ export default function ReportForm({
     ): Promise<ReportFormActionState> {
         if (!point) {
             return {
-                message: "Choose a public map point before creating your report.",
+                message:
+                    "Choose a public map point before creating your report.",
                 fieldErrors: [],
             };
         }
 
-        const read = (key: string) =>
-            String(formData.get(key) ?? "").trim();
+        const read = (key: string) => String(formData.get(key) ?? "").trim();
         const date = new Date(read("occurredAt"));
         if (!Number.isFinite(date.getTime())) {
             return {
@@ -121,7 +124,7 @@ export default function ReportForm({
     const issues: ApiFieldError[] = state.fieldErrors;
     const error = state.message;
 
-    const field = "w-full rounded-lg border border-border bg-surface px-3 py-2";
+    const field = "paw-field";
     let occurredAtDefault = "";
     if (initialReport) {
         occurredAtDefault = new Date(initialReport.occurredAt)
@@ -171,12 +174,32 @@ export default function ReportForm({
     if (pending) buttonText = submitPendingLabel;
 
     return (
-        <section className="space-y-6">
-            <h1 className="text-3xl font-bold">{formTitle}</h1>
-            <form action={formAction} className="max-w-3xl space-y-5">
-                <fieldset disabled={pending} className="space-y-5">
+        <section className="space-y-8">
+            <header className="space-y-3 pl-4 sm:pl-6">
+                <BuddyPillHeading as="h1" tone="alert">
+                    <span>{formTitle.toLowerCase()}</span>
+                </BuddyPillHeading>
+                <p className="max-w-2xl text-base leading-7 text-muted">
+                    report a missing pet, spotted animal, or one you&apos;re
+                    temporarily caring for.
+                </p>
+            </header>
+            <form
+                action={formAction}
+                className="buddy-card mx-auto w-full max-w-3xl pt-7"
+            >
+                <div className="flex items-center justify-between px-6 sm:px-8">
+                    <BuddyBrandMark />
+                    <BuddyStepDots total={3} active={1} />
+                </div>
+                <fieldset
+                    disabled={pending}
+                    className="mt-6 space-y-5 px-6 sm:px-8"
+                >
                     <label className="block">
-                        <span className="font-semibold">Report type</span>
+                        <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
+                            report type
+                        </span>
                         <select
                             name="type"
                             className={field}
@@ -192,7 +215,9 @@ export default function ReportForm({
                         </select>
                     </label>
                     <label className="block">
-                        <span className="font-semibold">Species</span>
+                        <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
+                            animal species
+                        </span>
                         <input
                             name="species"
                             required
@@ -203,7 +228,9 @@ export default function ReportForm({
                         />
                     </label>
                     <label className="block">
-                        <span className="font-semibold">Pet name</span>
+                        <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
+                            pet name
+                        </span>
                         <input
                             name="petName"
                             required={type === "MISSING"}
@@ -214,19 +241,19 @@ export default function ReportForm({
                         />
                     </label>
                     <label className="block">
-                        <span className="font-semibold">
-                            Public description
+                        <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
+                            public description
                         </span>
                         <textarea
                             name="description"
                             required
                             defaultValue={initialReport?.description}
-                            className={field}
+                            className={`${field} min-h-28`}
                         />
                     </label>
                     <label className="block">
-                        <span className="font-semibold">
-                            Identifying characteristics
+                        <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
+                            identifying characteristics
                         </span>
                         <input
                             name="identifyingCharacteristics"
@@ -238,7 +265,9 @@ export default function ReportForm({
                         />
                     </label>
                     <label className="block">
-                        <span className="font-semibold">{dateLabel}</span>
+                        <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
+                            {dateLabel.toLowerCase()}
+                        </span>
                         <input
                             name="occurredAt"
                             type="datetime-local"
@@ -248,7 +277,9 @@ export default function ReportForm({
                         />
                     </label>
                     <label className="block">
-                        <span className="font-semibold">City</span>
+                        <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted">
+                            city
+                        </span>
                         <input
                             name="city"
                             required
@@ -259,9 +290,14 @@ export default function ReportForm({
                         />
                     </label>
                 </fieldset>
-                <LocationPicker value={point} onChange={setPoint} />
+                <div className="mt-5 px-6 sm:px-8">
+                    <LocationPicker value={point} onChange={setPoint} />
+                </div>
                 {(error || issues.length > 0) && (
-                    <div role="alert">
+                    <div
+                        role="alert"
+                        className="mx-6 mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:mx-8"
+                    >
                         {error && <p>{error}</p>}
                         {issues.length > 0 && (
                             <ul>
@@ -274,16 +310,21 @@ export default function ReportForm({
                         )}
                     </div>
                 )}
-                <div className="flex gap-4">
-                    <button
-                        type="submit"
-                        disabled={pending}
-                        className="rounded-lg bg-brand px-4 py-2 text-white disabled:opacity-60"
-                    >
-                        {buttonText}
-                    </button>
-                    <Link href={cancelHref}>Cancel</Link>
-                </div>
+                <BuddyCornerDock
+                    type="submit"
+                    label={buttonText.toLowerCase()}
+                    disabled={pending}
+                    backHref={cancelHref}
+                    backLabel="Cancel and go back"
+                    leftSlot={
+                        <Link
+                            href={cancelHref}
+                            className="text-xs font-semibold text-muted underline-offset-4 hover:text-foreground hover:underline"
+                        >
+                            cancel
+                        </Link>
+                    }
+                />
             </form>
         </section>
     );

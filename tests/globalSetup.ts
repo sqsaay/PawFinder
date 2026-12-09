@@ -63,7 +63,11 @@ export async function setup() {
         ],
         {
             cwd: process.cwd(),
-            env: { ...process.env, NODE_ENV: "production" },
+            env: {
+                ...process.env,
+                AUTH_TRUST_HOST: "true",
+                NODE_ENV: "production",
+            },
             stdio: ["ignore", "inherit", "inherit"],
         },
     );

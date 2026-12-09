@@ -20,8 +20,7 @@ export default function AdminDataPagination({
     if (caseStatus !== "ALL") params.set("caseStatus", caseStatus);
     params.set("limit", String(limit));
 
-    const startItem =
-        totalItems === 0 ? 0 : (page - 1) * limit + 1;
+    const startItem = totalItems === 0 ? 0 : (page - 1) * limit + 1;
     const endItem = Math.min(page * limit, totalItems);
 
     function pageHref(targetPage: number) {
@@ -45,7 +44,7 @@ export default function AdminDataPagination({
                         Previous
                     </Link>
                 )}
-                <span className="grid min-h-11 place-items-center rounded-lg border border-border px-3">
+                <span className="grid min-h-11 place-items-center rounded-full border border-border bg-white px-4">
                     {page} / {totalPages}
                 </span>
                 {page < totalPages && (

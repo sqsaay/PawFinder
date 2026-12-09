@@ -14,16 +14,8 @@ export const instant = false;
 
 export default function ReportsPage({ searchParams }: ReportsPageProps) {
     return (
-        <section aria-labelledby="reports-page-title" className="space-y-6">
-            <header className="space-y-2">
-                <p className="paw-eyebrow">Your activity</p>
-                <h1 id="reports-page-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
-                    Your reports
-                </h1>
-            </header>
-            <Suspense fallback={<SectionLoading label="Loading your reports..." />}>
-                <OwnedReportsSection searchParams={searchParams} />
-            </Suspense>
-        </section>
+        <Suspense fallback={<SectionLoading label="Loading your reports..." />}>
+            <OwnedReportsSection searchParams={searchParams} />
+        </Suspense>
     );
 }

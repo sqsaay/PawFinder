@@ -1,5 +1,9 @@
 import Link from "next/link";
 import type { DashboardStatsProps } from "@/lib/db/interfaces/accounts";
+import {
+    BuddyCornerDock,
+    BuddyStepDots,
+} from "@/components/branding/CardChrome";
 
 export default function DashboardStats({
     reportCount,
@@ -41,36 +45,40 @@ export default function DashboardStats({
 
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <article className="paw-panel p-5">
-                <p className="text-sm font-medium text-muted">Open reports</p>
-                <p className="mt-3 text-3xl font-bold text-foreground">
-                    {reportCount ?? "—"}
-                </p>
-                <p className="mt-1 text-sm text-muted">{reportSummary}</p>
-                <div className="mt-3 flex gap-2">
-                    <Link
-                        href="/reports?status=open"
-                        className="paw-button-secondary flex-1 text-sm"
-                    >
-                        View all
-                    </Link>
-                    <Link
-                        href="/reports/new"
-                        className="paw-button-primary flex-1 text-sm"
-                    >
-                        Create report
-                    </Link>
+            <article className="buddy-card pt-6">
+                <div className="px-6">
+                    <p className="text-xs font-semibold tracking-wide text-muted">
+                        your reports
+                    </p>
+                    <p className="mt-3 text-4xl font-bold text-foreground">
+                        {reportCount ?? "—"}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">{reportSummary}</p>
                 </div>
+                <BuddyCornerDock
+                    href="/reports/new"
+                    label="create report"
+                    leftSlot={
+                        <Link
+                            href="/reports?status=open"
+                            className="text-xs font-semibold text-brand underline-offset-4 hover:underline"
+                        >
+                            view all
+                        </Link>
+                    }
+                />
             </article>
-            <article className="paw-panel p-5">
-                <p className="text-sm font-medium text-muted">Inbox</p>
-                <p className="mt-3 text-3xl font-bold text-foreground">
-                    {inboxCount ?? "—"}
-                </p>
-                <p className="mt-1 text-sm text-muted">{inboxSummary}</p>
-                <Link href="/inbox" className="paw-button-secondary mt-3">
-                    Open inbox
-                </Link>
+            <article className="buddy-card-warm pt-6">
+                <div className="px-6">
+                    <p className="text-xs font-semibold tracking-wide text-muted">
+                        inbox
+                    </p>
+                    <p className="mt-3 text-4xl font-bold text-foreground">
+                        {inboxCount ?? "—"}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">{inboxSummary}</p>
+                </div>
+                <BuddyCornerDock href="/inbox" label="open inbox" />
             </article>
             <article className="paw-panel p-5 sm:col-span-2 lg:col-span-1">
                 <p className="text-sm font-medium text-muted">
@@ -88,6 +96,11 @@ export default function DashboardStats({
                 >
                     View reports
                 </Link>
+                <BuddyStepDots
+                    total={3}
+                    active={2}
+                    className="mt-5 self-start"
+                />
             </article>
         </div>
     );
